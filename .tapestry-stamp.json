@@ -162,6 +162,8 @@
     "organs/integration/retention.fixture.mjs": "818ad0355814782d0fab0da79e13209e47fce059b09ff5a75fe42448b7428bcb",
     "organs/integration/retention.mjs": "0b2186e795d0a3147bc7f4b31f047279d2be3ccc7c527a0458f6f823f669cf4f",
     "organs/integration/retention.test.mjs": "ee1e605f4c8aa8ff424531124220d2fdb7bbaaa64804af489fc152ffb2b77f4d",
+    "organs/janus-reasoners.mjs": "d243a4c0ce6a61d7fa239d0b7db7b301eff090104f59094cdbaf21dabd8b1d90",
+    "organs/janus-reasoners.test.mjs": "76fc3e32c6c33598d5ca5f8f7946fc58cc23bf8aa48639d8e928ab182ed4a506",
     "organs/kernel-reach.mjs": "7541b9689e2644d1dab60264778ac7f4eee55095e02f07c4186576d8c58b6d91",
     "organs/kernel-reach.test.mjs": "896a67e47d4690f8593df9f166f752ef73838e5f25d4021004642034d5fea8c3",
     "organs/kin-telling-check.mjs": "24b03d76110dd68a1e76a7aae9eaa6a6712038c5629c77668f85b69e883b3e69",

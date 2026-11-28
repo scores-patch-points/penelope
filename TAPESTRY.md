@@ -390,7 +390,8 @@
 ║     @ o/grounded-composition.mjs g/essay-composed.mjs                      ║
 ║■DSY 1 △◈ ‡ derive-say                                                      ║
 ║     @ o/derive-say.mjs o/derive-say.test.mjs o/function-battery.test.mjs   ║
-║     @ GL-DS-01 GL-DS-02                                                    ║
+║     @ o/janus-reasoners.mjs o/janus-reasoners.test.mjs GL-DS-01 GL-DS-02   ║
+║     @ GL-DS-03                                                             ║
 ║■GDR 1 →◆ § generation-door                                                 ║
 ║     @ o/generation-door.mjs o/generation-door.test.mjs GL-WV-05 GL-RT-05   ║
 ║■PYT 1 ●◆ § pythia                                                          ║
