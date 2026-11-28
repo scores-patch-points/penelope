@@ -1131,6 +1131,25 @@
    ]
   },
   {
+   "id": "DSY",
+   "name": "derive-say",
+   "st": "■",
+   "lvl": 1,
+   "op": "SYN",
+   "grain": "Pattern",
+   "typing": "‡",
+   "refs": [
+    "o/derive-say.mjs",
+    "o/derive-say.test.mjs",
+    "o/function-battery.test.mjs",
+    "o/janus-reasoners.mjs",
+    "o/janus-reasoners.test.mjs",
+    "GL-DS-01",
+    "GL-DS-02",
+    "GL-DS-03"
+   ]
+  },
+  {
    "id": "GDR",
    "name": "generation-door",
    "st": "■",
