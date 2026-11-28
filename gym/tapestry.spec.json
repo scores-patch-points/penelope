@@ -1612,6 +1612,22 @@
    ]
   },
   {
+   "id": "RFR",
+   "name": "role-decision",
+   "st": "■",
+   "lvl": 0,
+   "op": "REC",
+   "grain": "Figure",
+   "typing": "‡",
+   "refs": [
+    "o/role-decision.mjs",
+    "o/role-decision.test.mjs",
+    "g/role-decision-run.mjs",
+    "g/role-decision-run.test.mjs",
+    "GL-RF-01"
+   ]
+  },
+  {
    "id": "ANC",
    "name": "anaphor-commit",
    "st": "■",
