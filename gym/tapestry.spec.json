@@ -1141,7 +1141,9 @@
    "refs": [
     "o/derive-say.mjs",
     "o/derive-say.test.mjs",
-    "GL-DS-01"
+    "o/function-battery.test.mjs",
+    "GL-DS-01",
+    "GL-DS-02"
    ]
   },
   {
