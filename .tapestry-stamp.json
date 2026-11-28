@@ -110,6 +110,8 @@
     "organs/cube.mjs": "7f2d765fba943afd30442c74bbd6b71b76f977fdb0d147024fcbd362d14882af",
     "organs/data/giver-ud-english-clitics.json": "5b73570a7063bbc1c48d34286d35cb803ececd067362a3cbea56ed2ed59889a5",
     "organs/data/pos-sniff-eng2.json": "bbfdcf8a4d73dfc6604fc795b4725d00cb11b5deb4f2fc1f6741db099d1b3457",
+    "organs/derive-say.mjs": "5f49049a6b978eb1309f85e1da89607d101bf64fee96b2f6d4bd2b86709fa7f7",
+    "organs/derive-say.test.mjs": "dc454d3bb79b2daf0f95247b08aa666e5e854c8b197b25af15bdf00f317679f9",
     "organs/detail-fetch.mjs": "cd1fd912d4d207129933f5ec5d3368a2e12482375c8182141030e9695dc5cc77",
     "organs/edit-decision.mjs": "3b7ce08923292b8487d92c50ff40fe19d55a9683667b2dfafe4e12ed3ef8fe35",
     "organs/edit-decision.test.mjs": "2eaf75afae3c5af6b2fd917bf431b44a668686de9dc0a90591aaa0b1d4244650",

@@ -137,8 +137,11 @@ const sourceSet = (log, hl) => hl.foldNotes(log).map((n) => ({ id: n.id, witness
  *   sentences  the premise sentences, each read on its own (one source each)
  *   relation   the verb LEMMA the giver declares composable ("succeed"); other relations are heard and never composed
  *   giver      who vouches the closure; null is the measured-zero control (a candidate yields nothing)
+ *   shape      WHAT THE GIVER CLAIMS the relation is: "adjacency" (default; the closure of an ordered, 1:1 succession, so the kernel
+ *              also refutes it where the premises break uniqueness or loop) or "transitive" (a bare transitive relation: only a loop
+ *              refutes it). The default is the one DS-1 ran; the giver chooses, never this file.
  */
-export async function deriveSay({ sentences, relation, giver = null, floor = { sources: 1, instruments: 0 }, maxSteps = 24, lang = "en", K = null } = {}) {
+export async function deriveSay({ sentences, relation, giver = null, shape = "adjacency", floor = { sources: 1, instruments: 0 }, maxSteps = 24, lang = "en", K = null } = {}) {
   if (lang !== "en") return { schema: DERIVE_SAY_SCHEMA, said: [], refused: [{ type: "no_codec", lang, why: `no parser and no attested forms for "${lang}": a language with no codec is a typed gap, never English by default` }], withheld: [], vetoed: [], premises: [] };
   K = K ?? await loadKhora();
   const refused = [], premises = [];
@@ -160,7 +163,10 @@ export async function deriveSay({ sentences, relation, giver = null, floor = { s
 
   // RELATE — the declaration is the giver's, and only a GIVEN one licenses a composition.
   let decl = K.DECL.createDeclarationLog();
-  const cand = K.DECL.proposeCandidate(decl, { kind: "composes", rel: relation, yields: relation, acquisition: `declared composable for this pass: ${relation}`, source: "derive-say" });
+  if (shape !== "adjacency" && shape !== "transitive") throw new TypeError(`deriveSay: shape is "adjacency" or "transitive", the giver's claim about the relation (got ${shape})`);
+  const cand = K.DECL.proposeCandidate(decl, shape === "adjacency"
+    ? { kind: "composes", rel: relation, yields: relation, acquisition: `declared composable (ordered adjacency) for this pass: ${relation}`, source: "derive-say" }
+    : { kind: "transitive", rel: relation, acquisition: `declared transitive for this pass: ${relation}`, source: "derive-say" });
   decl = cand.log;
   if (giver) { const pr = K.DECL.promote(decl, cand.id, { giver }); decl = pr.log; }
   const run = K.deriv.derive(log, { declarations: decl, floor, carry: true, maxSteps });

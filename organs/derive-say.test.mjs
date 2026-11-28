@@ -97,6 +97,24 @@ T("TENSE is read off the surface form: 'followed' (tagger feats '_') and the irr
   assert.ok(k.refused.some((x) => x.type === "relation_unheard"), "the hole is named, not silent: " + JSON.stringify(k.refused));
 });
 
+T("SHAPE is the giver's claim: a tree is vetoed as an ordered adjacency and composed as a bare transitive relation; a loop is vetoed under both", async () => {
+  const tree = ["Zorblat succeeded Quenlo.", "Zorblat succeeded Marivel.", "Quenlo succeeded Pell."];
+  const adj = await deriveSay({ sentences: tree, relation: "succeed", giver: GIVER, shape: "adjacency" });
+  assert.equal(adj.said.length, 0);
+  assert.ok(adj.refused.some((x) => x.type === "vetoed" && x.why.includes("uniqueness")), JSON.stringify(adj.refused));
+  const tr = await deriveSay({ sentences: tree, relation: "succeed", giver: GIVER, shape: "transitive" });
+  assert.deepEqual(said(tr), ["Zorblat succeeded Pell."], "exactly the one product the tree licenses: Zorblat→Quenlo→Pell");
+  const diamond = ["Zorblat succeeded Quenlo.", "Zorblat succeeded Marivel.", "Quenlo succeeded Pell.", "Marivel succeeded Pell."];
+  assert.deepEqual(said(await deriveSay({ sentences: diamond, relation: "succeed", giver: GIVER, shape: "transitive" })), ["Zorblat succeeded Pell."], "two paths, one product");
+  const loop = ["Zorblat succeeded Quenlo.", "Quenlo succeeded Zorblat.", "Quenlo succeeded Marivel."];
+  for (const shape of ["adjacency", "transitive"]) {
+    const r = await deriveSay({ sentences: loop, relation: "succeed", giver: GIVER, shape });
+    assert.equal(r.said.length, 0, shape);
+    assert.ok(r.refused.some((x) => x.type === "vetoed"), shape);
+  }
+  await assert.rejects(() => deriveSay({ sentences: tree, relation: "succeed", giver: GIVER, shape: "equivalence" }), /shape/);
+});
+
 T("CONTROL unreadable: a verb the reader never saw is a typed refusal, not a guess (a recorded limit of the reader)", async () => {
   const r = await deriveSay({ sentences: ["Zorblat outranks Quenlo.", "Quenlo outranks Marivel."], relation: "outrank", giver: GIVER });
   assert.equal(r.said.length, 0);
