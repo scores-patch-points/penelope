@@ -1,0 +1,26 @@
+const N = 'khora/identity/novels/';
+export const repo = 'khora';
+export const aliases = { P19: N + 'PREREG-ROUND19.md', R19: N + 'NOVELS-RESULTS-ROUND19.md', P18: N + 'PREREG-ROUND18.md', R18: N + 'NOVELS-RESULTS-ROUND18.md', P17: N + 'PREREG-ROUND17.md', R17: N + 'NOVELS-RESULTS-ROUND17.md' };
+const D = '2026-11-18';
+const p = (round, o) => ({ date: D, round, prereg: true, pre: o.f ? true : null, ...o });
+const S19 = 'MATT, MARK, LUKE (test books; a NEW hypothesis on SIGHTED books); JOHN (development)';
+const S18 = 'Zenodotus English originals, 34 texts in four slices by declared year; single run';
+const S17 = 'UD English GUM test (gold UPOS), a different corpus from the prior; one run';
+export const rows = [
+  p(19, { id: 'khora:R19:G1', c: 'P19:12|G1: FULL-subject|reported.', split: S19, sc: 'dev+reused', v: 'R19:17', vw: 'G1 HOLDS', n: '359 / 318, 0.530 … 384 / 286, 0.573', nr: 'R19:13-14', out: 'survived', kind: 'scores_higher', note: 'no interval; on the development book the same arm was lower (0.729 against 0.741)' }),
+  p(19, { id: 'khora:R19:G2', c: 'P19:13|G2: FULL-subject+coarg precision >= FULL-subject.', split: S19, sc: 'dev+reused', v: 'R19:17', vw: 'G2 FAILS on the test books', n: '0.555 < 0.573', out: 'falsified', kind: 'scores_higher' }),
+  p(19, { id: 'khora:R19:G3', c: 'P19:14|G3: coverage|each arm.', split: S19, sc: 'dev+reused', v: 'R19:17', vw: 'every arm is above its null', n: 'Null (referents permuted): 0.400 on test, 0.640 on JOHN.', nr: 'R19:16', out: 'survived', kind: 'control_must_do_worse' }),
+  p(19, { id: 'khora:R19:rule', c: 'P19:15|Rule for making|on JOHN.', f: 'P19:15|Otherwise the default stays "off" and the machinery ships dark.', split: S19, sc: 'dev+reused', v: 'R19:18', vw: 'the role machinery ships dark', n: '0.729 < 0.741', out: 'falsified', kind: 'no_harm', note: 'an adoption rule stated before the run: the test gain had to hold on the development book too' }),
+  p(19, { id: 'khora:R19:sanskrit', c: 'P19:16|Sanskrit: no gold|before and after;', split: 'four local Sanskrit texts; no gold; gold-free falsifier', sc: 'exploratory', v: 'R19:23', vw: 'Roles changed nothing measurable here', n: 'bound 424 (38.3%) with roles off, 417 (37.7%) subject, 416 (37.6%) subject+coarg', out: 'inconclusive', kind: 'measurement_reported' }),
+  p(18, { id: 'khora:R18:B1', c: 'P18:13|B1 (basin)|one-sided).', f: 'P18:13|more often than under a permutation of the form labels (10000 permutations, p < 0.05, one-sided).', split: S18, sc: 'other', v: 'R18:12', vw: 'B1 HOLDS in every slice', n: 'p = 0.002, 0.000, 0.002, 0.003', dev: 'R18:20|after the run, the script was edited in one line|that ran.', out: 'survived', kind: 'control_must_do_worse', rev: 'khora:R18:sanity', note: '"Because the controls failed, B1 is evidence that the thou-forms share contexts, not that the measure sees paradigms"' }),
+  p(18, { id: 'khora:R18:B2', c: 'P18:14|B2 (thinning)|last slice.', split: S18, sc: 'other', v: 'R18:13', vw: 'B2 HOLDS', n: '11.18 to 10.65 to 3.28 to 2.03 per 10,000 words', out: 'survived', kind: 'mechanism' }),
+  p(18, { id: 'khora:R18:B3', c: 'P18:15|B3 (neighbour)|permutation null.', split: S18, sc: 'other', v: 'R18:14', vw: 'B3 NOT EVALUABLE', out: 'inconclusive', kind: 'control_must_do_worse' }),
+  p(18, { id: 'khora:R18:B4', c: 'P18:16|B4 (loss)|either way.', split: S18, sc: 'other', v: 'R18:15', vw: 'B4 FAILS', n: 'p = 0.003', out: 'falsified', kind: 'stated_expectation' }),
+  p(18, { id: 'khora:R18:sanity', c: 'P18:17|the same analysis|every slice).', split: S18, sc: 'other', v: 'R18:16', vw: 'The sanity controls FAILED', n: '0.25, 0.0, 0.0, 0.25; p 0.31, 1.0, 1.0, 0.29', out: 'falsified', kind: 'invariant', note: 'a positive control: known paradigms had to form basins and did not' }),
+  p(17, { id: 'khora:R17:Q1', c: 'P17:16|Q1:|above zero.', split: S17, sc: 'held-out', v: 'R17:11', vw: 'Q1 HOLDS', n: 'P0 - B1 = [+0.399, +0.485]', out: 'survived', kind: 'scores_higher' }),
+  p(17, { id: 'khora:R17:Q2', c: 'P17:17|Q2:|beyond the word.', split: S17, sc: 'held-out', v: 'R17:12', vw: 'Q2 FAILS', n: 'P1 - P0 = [-0.069, -0.022]', out: 'falsified', kind: 'mechanism' }),
+  p(17, { id: 'khora:R17:Q3', c: 'P17:18|Q3: PROPN|smell.', split: S17, sc: 'held-out', v: 'R17:13', vw: 'Q3 HOLDS', n: 'P0 recalls 61.0% of them at 80.6% precision', out: 'survived', kind: 'scores_higher' }),
+  p(17, { id: 'khora:R17:Q4', c: 'P17:19|Q4: B2|(falsifier).', f: 'P17:19|Q4: B2|(falsifier).', split: S17, sc: 'held-out', v: 'R17:14', vw: 'Q4 HOLDS', n: '20 shuffled-label centroid sets get 0.055 on OOV (best 0.103)', out: 'survived', kind: 'control_must_do_worse' }),
+  p(17, { id: 'khora:R17:Q5', c: 'P17:20|Q5: on IN tokens|above chance;', split: S17, sc: 'held-out', v: 'R17:15', vw: 'Q5 holds weakly', n: '49.5% of the time (chance 16.5%)', out: 'survived', kind: 'control_must_do_worse' }),
+  { date: D, round: 17, prereg: false, pre: null, id: 'khora:R17:posthoc-null-bound', c: 'R17:18|the null bound|right from wrong', split: 'Exploratory, after the run (not preregistered)', sc: 'exploratory', v: 'R17:18', vw: 'does not separate right from wrong', n: 'claimed 0.637, unclaimed 0.615', out: 'falsified', kind: 'negative_recorded' },
+];
