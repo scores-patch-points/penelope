@@ -1144,9 +1144,14 @@
     "o/function-battery.test.mjs",
     "o/janus-reasoners.mjs",
     "o/janus-reasoners.test.mjs",
+    "o/reasoner-router.mjs",
+    "o/reasoner-router.test.mjs",
+    "o/derive-say-reasoned.mjs",
+    "o/derive-say-reasoned.test.mjs",
     "GL-DS-01",
     "GL-DS-02",
-    "GL-DS-03"
+    "GL-DS-03",
+    "GL-DS-04"
    ]
   },
   {
