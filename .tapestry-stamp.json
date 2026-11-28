@@ -101,6 +101,8 @@
     "organs/agenda-shape.mjs": "9783bce5c21f1a06309af80fab2328b099f4a4bf154acb8d07a6ffd8e8a21f68",
     "organs/anaphor-commit.mjs": "0576c63fc7a856fbf14dc40282e9d4a64438553fa2dc797cf81aac895e137311",
     "organs/anaphor-commit.test.mjs": "cb581ce340ab68072bb2e8c4edf8cde48f4f019a79617be35a3c93531577343a",
+    "organs/anaphor-reason.mjs": "f061acff4ed42891ee1b48ed4e70b5863adf1e2c528b15e6ae5bed0114e984f2",
+    "organs/anaphor-reason.test.mjs": "f5be53c383033f1944588f973c102a4f4dff2db040bcb12c628b99148e68e27f",
     "organs/anaphor-weigh.mjs": "a39c844b2c2497ab9313ff91a41d7ea4159b19d2e9a9077f40b2ce0c31ebc675",
     "organs/anaphor-weigh.test.mjs": "83c500600890f35a9594df874f75f12e3568727d073c635742f7a0ac4947df8c",
     "organs/asker-dmd.mjs": "18b1d0610b4b6e3332a6e74d18cc0bf7fcd4b6d43c9be22625cfa71694ba2c11",
