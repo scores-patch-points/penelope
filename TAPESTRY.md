@@ -75,7 +75,7 @@
 ║  │ ∀  │ = ∩∀                │ ⊨ ≈∀                │ ↬ ∪∀                │  ║
 ║  │    │ ■STL ■CUB ■LAW ■GLA │ ■PRB ■TST ■CGT ■BHC │ ■SPR ■BOX ·RSM ·DEM │  ║
 ║  │    │ ·GAT ·STM ■RSR ·STR │ ■FRS ■LDR ■NBK ·RUT │ ■SLF ■FCL ■WBL ■TLS │  ║
-║  │    │ ■FAP ■HMA ■ANC      │ □GAR □PTH ·MAR ·VIS │ ■KTL ■ETR ■RFR      │  ║
+║  │    │ ■FAP ■HMA ■ANC      │ □GAR □PTH ·MAR ·VIS │ ■KTL ■ETR ■RFR ■SHF │  ║
 ║  │    │                     │ ·APO ·ANS ·POL ·CRV │                     │  ║
 ║  │    │                     │ ■CFX ■VRF ■ESC ■WNB │                     │  ║
 ║  │    │                     │ ■WRP ■MND ■EQV ■SMV │                     │  ║
@@ -108,7 +108,7 @@
 ║  │    │                     │ ·VIS ·POL ■CFX ■VRF │ ·DEM □PTH ·ANS ·CRV │  ║
 ║  │    │                     │ ■ESC ■MND ■EQV ■SMV │ ·STM ■RSR ·STR ■FAP │  ║
 ║  │    │                     │ ■PVD ■TXV ■FRV ■ETR │ ■SLF ■HMA ■WNB ■FCL │  ║
-║  │    │                     │ ■RFR ■ANC ■AGS      │ ■WBL ■WRP ■TLS ■KTL │  ║
+║  │    │                     │ ■RFR ■SHF ■ANC ■AGS │ ■WBL ■WRP ■TLS ■KTL │  ║
 ║  │    │                     │                     │ □UDL □LAG □LBD □LCB │  ║
 ║  │    │                     │                     │ □LCD □LEN □LHM □LIM │  ║
 ║  │    │                     │                     │ □LLD □LMO □LOG □LPS │  ║
@@ -139,7 +139,7 @@
 ║  │    │ ■SBF                │ ■CHT □TKB ·HOR ·SWT │ ■ADC ■ADP ■TAP □CDB │  ║
 ║  │    │                     │ ·VOC ■PYT ■STG ■ESS │ □BPG ·PAG ·DEM ·LFL │  ║
 ║  │    │                     │ ■POD ■NLG ■ETR ■RFR │ ■CCL ■OVW ■CPL ■GDC │  ║
-║  │    │                     │ ■WRT ■MJS           │ ■SLF ■FCL ■WBL ■WPG │  ║
+║  │    │                     │ ■SHF ■WRT ■MJS      │ ■SLF ■FCL ■WBL ■WPG │  ║
 ║  │    │                     │                     │ ■TLS ■KTL ■FLN      │  ║
 ║  └────┴─────────────────────┴─────────────────────┴─────────────────────┘  ║
 ╠═[ ↑ ↓ ]════════════════════════════════════════════════════════════════════╣
@@ -159,7 +159,7 @@
 ║ │    ■SLF↬◈ ■STG△◆ ■VRF⊨◆ ■SIX●∘ ■HMA=◈ ■ESS△◆ ■POD△◆ ■ESC⊨◆ ■NLG●◆        ║
 ║ │    ■WRT△◆ ■MJS△◆ ■LDG⊨◈                                                  ║
 ║ ↓ 0  ■MTH●◆ ■SPR↬◆ □GAR⊨◆ ■WMK○∘ ■EQV⊨◆ ■SMV⊨◆ ■PVD⊨◆ ■TXV⊨◆ ■FRV⊨◆        ║
-║ │    ■ETR↬◆ ■RFR↬◆ ■ANC=◆ ■FLN△◈                                           ║
+║ │    ■ETR↬◆ ■RFR↬◆ ■SHF↬◆ ■ANC=◆ ■FLN△◈                                    ║
 ╠═[ ▫ ■ ]════════════════════════════════════════════════════════════════════╣
 ║   ∅     ▫ ▫ ▫ ▫ ▫ ▫                                                        ║
 ║   ≡∨↻∨●  ≡ ≡ ↻ ● ✗ ▫                                                       ║
@@ -479,6 +479,9 @@
 ║■RFR 0 ↬◆ ‡ role-decision                                                   ║
 ║     @ o/role-decision.mjs o/role-decision.test.mjs g/role-decision-run.mjs ║
 ║     @ g/role-decision-run.test.mjs GL-RF-01                                ║
+║■SHF 0 ↬◆ ‡ three-shifts                                                    ║
+║     @ o/shifts.mjs o/shifts.test.mjs g/shifts-run.mjs g/shifts-run.test.mjs║
+║     @ GL-SH-01                                                             ║
 ║■ANC 0 =◆ ‡ anaphor-commit                                                  ║
 ║     @ o/anaphor-commit.mjs o/anaphor-commit.test.mjs g/anaphor-run.mjs     ║
 ║     @ g/anaphor-run.test.mjs g/anaphor-mutants.mjs GL-AC-01                ║

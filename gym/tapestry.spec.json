@@ -1628,6 +1628,22 @@
    ]
   },
   {
+   "id": "SHF",
+   "name": "three-shifts",
+   "st": "■",
+   "lvl": 0,
+   "op": "REC",
+   "grain": "Figure",
+   "typing": "‡",
+   "refs": [
+    "o/shifts.mjs",
+    "o/shifts.test.mjs",
+    "g/shifts-run.mjs",
+    "g/shifts-run.test.mjs",
+    "GL-SH-01"
+   ]
+  },
+  {
    "id": "ANC",
    "name": "anaphor-commit",
    "st": "■",
