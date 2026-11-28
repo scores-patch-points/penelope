@@ -111,6 +111,8 @@
     "organs/code-pipeline.mjs": "cc35849a5b23c6666e092a7c9c8667f38e670770df23bd98a17d2f85969d828a",
     "organs/code-pipeline.test.mjs": "2327c8432710eaf710c15110f513373f9f49a6bcabb7f08b0bcdadc9b54162c0",
     "organs/consensus-gate.mjs": "40a8b8f936418822c5d8614b70f50103d23585d29810f4f90317462a51411862",
+    "organs/converse.mjs": "82157b48a299b97f2a6b395fbe5897b75130ac36aac1d282ea124df171e8bb7b",
+    "organs/converse.test.mjs": "9082501da3d61af1c329600dc625674dfcba671b9016e307ac657426820e7a2a",
     "organs/cube.mjs": "7f2d765fba943afd30442c74bbd6b71b76f977fdb0d147024fcbd362d14882af",
     "organs/data/giver-ud-english-clitics.json": "5b73570a7063bbc1c48d34286d35cb803ececd067362a3cbea56ed2ed59889a5",
     "organs/data/pos-sniff-eng2.json": "bbfdcf8a4d73dfc6604fc795b4725d00cb11b5deb4f2fc1f6741db099d1b3457",

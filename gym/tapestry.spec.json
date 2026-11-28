@@ -1148,10 +1148,13 @@
     "o/reasoner-router.test.mjs",
     "o/derive-say-reasoned.mjs",
     "o/derive-say-reasoned.test.mjs",
+    "o/converse.mjs",
+    "o/converse.test.mjs",
     "GL-DS-01",
     "GL-DS-02",
     "GL-DS-03",
-    "GL-DS-04"
+    "GL-DS-04",
+    "GL-DS-05"
    ]
   },
   {
