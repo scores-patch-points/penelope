@@ -1,0 +1,39 @@
+1|survived|control_must_do_worse
+2|survived|control_must_do_worse
+3|falsified|scores_higher
+4|falsified|negative_recorded|the claim as worded is the negative finding (independence of frames refused)
+5|falsified|control_must_do_worse
+6|falsified|scores_higher
+7|falsified|control_must_do_worse|the control is an informed adversary; the ladder did not hold against it
+8|falsified|measurement_reported|listed under "Tried and refused"
+9|falsified|mechanism
+10|survived|invariant|coverage 6% fr / 17% de (LEDGER row)
+11|inconclusive|mechanism
+12|falsified|mechanism
+13|falsified|mechanism
+14|falsified|mechanism
+15|survived|control_must_do_worse
+16|falsified|mechanism|mixed (figure informative) but listed under "Tried and refused"
+17|inconclusive|control_must_do_worse|the entity register was a string stand-in, later ruled out by the referent rule
+18|survived|control_must_do_worse
+19|inconclusive|generalises|0 eligible claimants: "neither confirmed nor refuted"
+20|inconclusive|measurement_reported
+21|falsified|generalises
+22|falsified|scores_higher
+23|inconclusive|control_must_do_worse|separates natural impostors; the LEDGER row adds that an informed impostor forges it
+24|inconclusive|mechanism
+25|inconclusive|measurement_reported
+26|falsified|control_must_do_worse|rev=BRIEF:27|natural impostors were rejected; listed under "Tried and refused" after row 27's informed impostor
+27|falsified|control_must_do_worse
+28|inconclusive|measurement_reported
+29|falsified|negative_recorded
+30|falsified|scores_higher
+31|falsified|negative_recorded
+32|inconclusive|measurement_reported
+33|inconclusive|measurement_reported
+34|falsified|identity_reuse
+35|inconclusive|measurement_reported
+36|inconclusive|mechanism
+37|inconclusive|mechanism|falsifier RA hit narrowly in de, RB not hit, RC unjudgeable (LEDGER row)
+38|inconclusive|mechanism|every one of the 82 pairs is Hold: the comparator decides nothing
+39|inconclusive|scores_higher|F1 not hit for the paraphrase query, F2 HIT for the word fold, F4 hit, F6 literal HIT (LEDGER row)

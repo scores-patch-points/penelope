@@ -1,0 +1,105 @@
+GL-UD-11@2398|survived|control_must_do_worse|other|T|GL-UD-15||"the control is not the one that was asked for"; a later entry withdrew the folder-level label these readings rested on
+GL-UD-12@2408|inconclusive|generalises|other|T|||two pre-registered claims failed and are reported as failures
+GL-UD-13@2419|inconclusive|generalises|other|T|||the Haitian validation is not achieved
+GL-UD-14@2430|survived|invariant|test-suite|F
+GL-UD-15@2442|unknown|correction_recorded|none|F
+GL-UD-16@2453|falsified|negative_recorded|other|F
+GL-TL-01@2469|survived|invariant|test-suite|F|||nothing claims that any artifact changed any perceiver
+GL-TL-02@2477|survived|invariant|test-suite|F
+GL-KT-01@2485|inconclusive|invariant|held-out|T||ONE registered bar fails|every sentence addressed and clean; bar B4 failed because the window had no kin fact to shuffle
+GL-KT-02@2493|inconclusive|invariant|fresh|T||passes ten of eleven|round 2 failed four bars from one checker fault; round 3 fails R4 for want of a kin relation to shuffle
+GL-WM-01@2501|survived|invariant|test-suite|F|||no mark has been woven into a live log through this door
+GL-EQ-01@2509|inconclusive|mechanism|dev|T||21 of 56 pairs decided at both rungs|"Nothing shows the judge tells paraphrases from non-paraphrases"
+GL-SV-01@2517|survived|invariant|test-suite|F
+GL-PV-01@2525|survived|invariant|test-suite|F
+GL-FV-01@2532|survived|invariant|test-suite|F|||GL-DF-01 later pins the relation fold's percentile rule as a known defect but says it supersedes nothing on this record
+GL-FN-01@2539|survived|invariant|test-suite|F
+GL-WR-01@2546|survived|invariant|test-suite|F
+GL-HS-01@2553|survived|invariant|test-suite|F
+GL-LG-01@2560|survived|invariant|test-suite|F
+GL-LG-02@2567|survived|invariant|test-suite|F
+GL-SB-01@2574|survived|invariant|test-suite|F
+GL-PE-01@2581|inconclusive|mechanism|fresh|F||0.911 (fr) / 0.868 (de)|separates natural impostors; an informed adversary makes it say equivalent for every impostor
+GL-PE-02@2588|survived|invariant|test-suite|F
+GL-KR-02@2595|survived|rule_ratified|test-suite|F
+GL-PE-03@2603|survived|invariant|test-suite|F|||found by a proof run through a real log, then pinned by tests
+GL-AC-01@2611|survived|invariant|test-suite|F
+GL-ID-01@2619|survived|rule_ratified|test-suite|F
+GL-TP-06@2628|survived|rule_ratified|test-suite|F
+GL-TP-07@2636|survived|rule_ratified|test-suite|F
+GL-QR-01@2644|survived|invariant|test-suite|F|||measured by tests and mutants, not yet by a scored run
+GL-QR-02@2652|survived|invariant|test-suite|F
+GL-QR-03@2660|survived|invariant|test-suite|F
+GL-QR-04@2668|survived|invariant|test-suite|F|||the scored comparison is not yet read
+GL-TK-01@2676|survived|invariant|test-suite|F|||run on test doubles: no evidence is on the real log yet
+GL-TK-02@2684|survived|invariant|test-suite|F|||run on test doubles
+GL-TK-03@2692|survived|invariant|test-suite|F|||on doubles of preliminary numbers
+GL-TK-04@2700|survived|rule_ratified|test-suite|F
+GL-EV-01@2708|survived|invariant|test-suite|F
+GL-SN-01@2713|inconclusive|identity_reuse|other|T|GL-SN-02||the port is faithful to the original; the claim of much better POS than the tagger is NOT shown
+GL-SN-02@2718|falsified|scores_higher|fresh|T
+GL-EP-01@2723|survived|control_must_do_worse|exploratory|T
+GL-EP-02@2729|inconclusive|mechanism|exploratory|T
+GL-GN-01@2735|survived|control_must_do_worse|exploratory|T|GL-GN-02
+GL-GN-02@2742|falsified|control_must_do_worse|fresh|T||13 planted possessive, 12 noise
+GL-SM-01@2749|survived|control_must_do_worse|fresh|T||noun 0.609 (null 0.517
+GL-CL-01@2756|survived|mechanism|fresh|T||0 of 55 glued forms nameable
+GL-SM-02@2763|survived|generalises|fresh+reused|T||SEVEN of Thrax's eight classes|seven of eight classes; Greek is REUSED, Mandarin FRESH
+GL-SM-03@2770|inconclusive|measurement_reported|reused|T
+GL-SM-04@2778|inconclusive|measurement_reported|fresh|T||multi-class accuracy 0.357 vs a shuffle maximum of 0.163
+GL-RV-01@2785|inconclusive|framework_assertion|other|F
+GL-CB-01@2795|survived|mechanism|exploratory|T||Figure grain 0.593, Pattern 0.197, Ground 0.152
+GL-TH-01@2802|not_run|framework_assertion|none|F
+GL-EX-01@2809|inconclusive|mechanism|reused|F|GL-EL-01||the next entry reads the same 17 of 21 cells as null cells that produce no kāraka
+GL-EL-01@2816|inconclusive|measurement_reported|reused|F
+GL-NK-01@2823|inconclusive|framework_assertion|reused|F
+GL-TH-02@2830|not_run|framework_assertion|none|F
+GL-NK-02@2837|not_run|framework_assertion|none|F
+GL-TH-03@2843|not_run|framework_assertion|none|F
+GL-TH-04@2848|not_run|framework_assertion|none|F
+GL-NK-03@2854|inconclusive|framework_assertion|reused|F
+GL-NK-04@2860|not_run|framework_assertion|none|F
+GL-PK-01@2866|inconclusive|measurement_reported|other|F
+GL-SN-03@2872|inconclusive|measurement_reported|other|F
+GL-RV-02@2878|unknown|invariant|none|F
+GL-RV-03@2884|inconclusive|measurement_reported|other|F
+GL-TH-05@2890|not_run|framework_assertion|none|F
+GL-VD-01@2896|unknown|mechanism|none|F
+GL-PP-01@2902|unknown|mechanism|none|F
+GL-PP-02@2908|unknown|framework_assertion|none|F
+GL-PP-03@2914|inconclusive|measurement_reported|other|F
+GL-RV-04@2920|not_run|rule_ratified|none|F
+GL-EQ-01@2926|falsified|negative_recorded|other|F
+GL-TH-06@2932|not_run|framework_assertion|none|F
+GL-TH-07@2938|falsified|negative_recorded|other|F
+GL-TH-08@2944|falsified|mechanism|other|F|GL-TH-09||read at 100% on hand-written paragraphs; the verdict is the next entry's||2951|collapses to ~4% coverage on real prose
+GL-TH-09@2950|falsified|negative_recorded|other|F
+GL-TH-10@2956|falsified|mechanism|other|F|GL-TH-13||claimed with no control; the verdict is a later entry's||2975|FALSIFIED by its own control
+GL-TH-11@2962|unknown|mechanism|none|F
+GL-TH-12@2968|falsified|mechanism|other|F|GL-TH-13||the coreference level is the part falsified||2975|FALSIFIED by its own control
+GL-TH-13@2974|falsified|negative_recorded|other|F||Three shuffle-null controls, all failed
+GL-TH-14@2980|unknown|mechanism|none|F
+GL-PH-01@2986|unknown|framework_assertion|none|F
+GL-TH-15@2992|not_run|rule_ratified|none|F
+GL-CO-01@2998|inconclusive|measurement_reported|other|F
+GL-CO-02@3004|unknown|correction_recorded|none|F
+GL-CO-03@3010|inconclusive|measurement_reported|other|F||promotes 21 of 22 heard rows|opt-in; the entry gives no CorefUD score for it
+GL-CO-07@3016|unknown|correction_recorded|none|F
+GL-CO-08@3022|falsified|negative_recorded|other|F|GL-CO-09
+GL-CO-09@3028|inconclusive|mechanism|other|F
+GL-CO-10@3034|unknown|mechanism|none|F
+GL-MR-01@3040|unknown|mechanism|none|F
+GL-CO-11@3046|falsified|negative_recorded|other|F||maps only 8 of ~60 chapter names (Jaccard 0.010)
+GL-MR-02@3052|unknown|mechanism|none|F
+GL-MR-03@3058|unknown|mechanism|none|F
+GL-MR-04@3064|unknown|mechanism|none|F
+GL-MR-05@3070|inconclusive|measurement_reported|other|F
+GL-MR-06@3076|unknown|mechanism|none|F
+GL-MR-07@3082|survived|scores_higher|dev|F||scores 44.15 CoNLL F1 on the LitBank dev, against the round-24 LitBank baseline of 36.8 (+7.35)|dev only; the entry's own control names the full macro-averaged dev set as owed
+GL-MR-08@3088|survived|invariant|test-suite|F||50 identity edges, 0 contested
+GL-DF-01@3094|falsified|negative_recorded|exploratory|F||110 of 110 random unrelated pairs|what failed is the older percentile rule, pinned as a known defect; the replacement is tested on synthetic folds only
+GL-ED-01@3102|survived|invariant|test-suite|F|||exploratory: one text; the tests pin behaviour, not accuracy
+GL-TV-01@3109|survived|invariant|test-suite|F|||exploratory: two texts; agreement with a human judgement not measured
+GL-RF-01@3116|survived|invariant|test-suite|F|||exploratory: one text, no real asker
+GL-SH-01@3123|inconclusive|invariant|test-suite|F|||tests pass; as a judge of sameness both grounds failed on DEV (khora:R38:corroboration, khora:R38:token-ground); the ladder ships unratified
+GL-AW-01@3131|inconclusive|scores_higher|dev|F||the canonical fold 54.75; with her weighing over salience, name gender, person-kind counts and the two trials 55.07|"+0.32 is NOT a finding": no interval, no held-out run
