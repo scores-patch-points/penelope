@@ -130,13 +130,13 @@ append-only, always revisable).
 ║  │    │                     │ ·APO ·ANS ·POL ·CRV │                     │  ║
 ║  │    │                     │ ■CFX ■VRF ■ESC ■WNB │                     │  ║
 ║  │    │                     │ ■WRP ■MND ■EQV ■SMV │                     │  ║
-║  │    │                     │ ■PVD ■TXV ■FRV □UDL │                     │  ║
-║  │    │                     │ □LAG □LBD □LCB □LCD │                     │  ║
-║  │    │                     │ □LEN □LHM □LIM □LLD │                     │  ║
-║  │    │                     │ □LMO □LOG □LPS □LQA │                     │  ║
-║  │    │                     │ □LRR □LRS □LTP □LWK │                     │  ║
-║  │    │                     │ □LWP □LWV ■AGS ■LDG │                     │  ║
-║  │    │                     │ ■RRT                │                     │  ║
+║  │    │                     │ ■PVD ■TXV ■FRV ■AWG │                     │  ║
+║  │    │                     │ □UDL □LAG □LBD □LCB │                     │  ║
+║  │    │                     │ □LCD □LEN □LHM □LIM │                     │  ║
+║  │    │                     │ □LLD □LMO □LOG □LPS │                     │  ║
+║  │    │                     │ □LQA □LRR □LRS □LTP │                     │  ║
+║  │    │                     │ □LWK □LWP □LWV ■AGS │                     │  ║
+║  │    │                     │ ■LDG ■RRT           │                     │  ║
 ║  └────┴─────────────────────┴─────────────────────┴─────────────────────┘  ║
 ║  ┌────┬─────────────────────┬─────────────────────┬─────────────────────┐  ║
 ║  │ ▲  │          ∘          │          ◆          │          ◈          │  ║
@@ -159,8 +159,8 @@ append-only, always revisable).
 ║  │    │                     │ ·VIS ·POL ■CFX ■VRF │ ·DEM □PTH ·ANS ·CRV │  ║
 ║  │    │                     │ ■ESC ■MND ■EQV ■SMV │ ·STM ■RSR ·STR ■FAP │  ║
 ║  │    │                     │ ■PVD ■TXV ■FRV ■ETR │ ■SLF ■HMA ■WNB ■FCL │  ║
-║  │    │                     │ ■RFR ■SHF ■ANC ■AGS │ ■WBL ■WRP ■TLS ■KTL │  ║
-║  │    │                     │                     │ □UDL □LAG □LBD □LCB │  ║
+║  │    │                     │ ■RFR ■SHF ■AWG ■ANC │ ■WBL ■WRP ■TLS ■KTL │  ║
+║  │    │                     │ ■AGS                │ □UDL □LAG □LBD □LCB │  ║
 ║  │    │                     │                     │ □LCD □LEN □LHM □LIM │  ║
 ║  │    │                     │                     │ □LLD □LMO □LOG □LPS │  ║
 ║  │    │                     │                     │ □LQA □LRR □LRS □LTP │  ║
@@ -182,8 +182,8 @@ append-only, always revisable).
 ║  │    │                     │ ·SCR ·POL ■WND ■AGD │ □LBD □LCB □LCD □LEN │  ║
 ║  │    │                     │ ■AGC ■CFX ■GDR ■VRF │ □LHM □LIM □LLD □LMO │  ║
 ║  │    │                     │ ■ESC ■MND ■EQV ■SMV │ □LOG □LPS □LQA □LRR │  ║
-║  │    │                     │ ■PVD ■TXV ■FRV ■AGS │ □LRS □LTP □LWK □LWP │  ║
-║  │    │                     │                     │ □LWV ■LDG ■RRT      │  ║
+║  │    │                     │ ■PVD ■TXV ■FRV ■AWG │ □LRS □LTP □LWK □LWP │  ║
+║  │    │                     │ ■AGS                │ □LWV ■LDG ■RRT      │  ║
 ║  ├────┼─────────────────────┼─────────────────────┼─────────────────────┤  ║
 ║  │ ∪  │ ∪∘                  │ ∪◆                  │ ∪◈                  │  ║
 ║  │    │ ■HNT ■LIB ·RSM ■SIX │ ■RDU ■MTH ■SPR ■EOT │ ■SEL ■BOX ■BLD ■ASK │  ║
@@ -210,7 +210,7 @@ append-only, always revisable).
 ║ │    ■SLF↬◈ ■STG△◆ ■VRF⊨◆ ■SIX●∘ ■HMA=◈ ■ESS△◆ ■POD△◆ ■ESC⊨◆ ■NLG●◆        ║
 ║ │    ■WRT△◆ ■MJS△◆ ■LDG⊨◈                                                  ║
 ║ ↓ 0  ■MTH●◆ ■SPR↬◆ □GAR⊨◆ ■WMK○∘ ■EQV⊨◆ ■SMV⊨◆ ■PVD⊨◆ ■TXV⊨◆ ■FRV⊨◆        ║
-║ │    ■ETR↬◆ ■RFR↬◆ ■SHF↬◆ ■ANC=◆ ■FLN△◈                                    ║
+║ │    ■ETR↬◆ ■RFR↬◆ ■SHF↬◆ ■AWG⊨◆ ■ANC=◆ ■FLN△◈                             ║
 ╠═[ ▫ ■ ]════════════════════════════════════════════════════════════════════╣
 ║   ∅     ▫ ▫ ▫ ▫ ▫ ▫                                                        ║
 ║   ≡∨↻∨●  ≡ ≡ ↻ ● ✗ ▫                                                       ║
@@ -535,6 +535,8 @@ append-only, always revisable).
 ║■SHF 0 ↬◆ ‡ three-shifts                                                    ║
 ║     @ o/shifts.mjs o/shifts.test.mjs g/shifts-run.mjs g/shifts-run.test.mjs║
 ║     @ GL-SH-01                                                             ║
+║■AWG 0 ⊨◆ ‡ anaphor-weigh                                                   ║
+║     @ o/anaphor-weigh.mjs o/anaphor-weigh.test.mjs GL-AW-01                ║
 ║■ANC 0 =◆ ‡ anaphor-commit                                                  ║
 ║     @ o/anaphor-commit.mjs o/anaphor-commit.test.mjs g/anaphor-run.mjs     ║
 ║     @ g/anaphor-run.test.mjs g/anaphor-mutants.mjs GL-AC-01                ║

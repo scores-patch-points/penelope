@@ -1644,6 +1644,20 @@
    ]
   },
   {
+   "id": "AWG",
+   "name": "anaphor-weigh",
+   "st": "■",
+   "lvl": 0,
+   "op": "EVA",
+   "grain": "Figure",
+   "typing": "‡",
+   "refs": [
+    "o/anaphor-weigh.mjs",
+    "o/anaphor-weigh.test.mjs",
+    "GL-AW-01"
+   ]
+  },
+  {
    "id": "ANC",
    "name": "anaphor-commit",
    "st": "■",
