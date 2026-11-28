@@ -1,0 +1,8732 @@
+{
+ "experiment": "DS-1",
+ "split": "EXPLORATORY (generated fixtures, nothing held out)",
+ "stamp": {
+  "experiment": "DS-1",
+  "utc": "2026-11-28T21:58:53.873Z",
+  "seed": 20261128,
+  "sha256": {
+   "PREREG.md": "5795b1d30a1880552494fac1df510dc96914c17e4b690bba947972734db7b5f0",
+   "organs/derive-say.mjs": "e3a6950cd6db58169a99ec26f1dde60833e47245f7617c64f04212ff7c77c214",
+   "experiments/derive-say/run.mjs": "3f48b1336d54e4e95fc2b97ae7fbfb952060776e51acedea3973e3f809eac999"
+  }
+ },
+ "utc_run": "2026-11-28T21:59:02.092Z",
+ "fixtures": 400,
+ "rejectedNames": 16,
+ "requests": 0,
+ "P1_sound_all": {
+  "k": 400,
+  "n": 400,
+  "ci95": [
+   0.9905,
+   1
+  ]
+ },
+ "P2_netnew_all": {
+  "k": 400,
+  "n": 400,
+  "ci95": [
+   0.9905,
+   1
+  ]
+ },
+ "P3_noGiver_zero": {
+  "k": 400,
+  "n": 400,
+  "ci95": [
+   0.9905,
+   1
+  ]
+ },
+ "P4_permuted_moves": {
+  "applicable": {
+   "k": 199,
+   "n": 200,
+   "ci95": [
+    0.9722,
+    0.9991
+   ]
+  },
+  "branchApplicable": {
+   "k": 3,
+   "n": 116,
+   "ci95": [
+    0.0088,
+    0.0733
+   ]
+  },
+  "permutedFixtures": 400,
+  "notPermutable": 0,
+  "permutedSound": {
+   "k": 400,
+   "n": 400,
+   "ci95": [
+    0.9905,
+    1
+   ]
+  },
+  "permutedComplete": {
+   "k": 179,
+   "n": 400,
+   "ci95": [
+    0.3995,
+    0.4965
+   ]
+  }
+ },
+ "P5_requests": 0,
+ "P6_complete_chain_readable": {
+  "k": 192,
+  "n": 192,
+  "ci95": [
+   0.9804,
+   1
+  ]
+ },
+ "chain": {
+  "readable": {
+   "k": 192,
+   "n": 200,
+   "ci95": [
+    0.9231,
+    0.9796
+   ]
+  },
+  "complete_all": {
+   "k": 192,
+   "n": 200,
+   "ci95": [
+    0.9231,
+    0.9796
+   ]
+  },
+  "sound": {
+   "k": 200,
+   "n": 200,
+   "ci95": [
+    0.9812,
+    1
+   ]
+  },
+  "saidMean": 6.93,
+  "depthMax": 3
+ },
+ "branch": {
+  "readable": {
+   "k": 186,
+   "n": 200,
+   "ci95": [
+    0.8859,
+    0.9578
+   ]
+  },
+  "complete_all": {
+   "k": 80,
+   "n": 200,
+   "ci95": [
+    0.3346,
+    0.4692
+   ]
+  },
+  "complete_readable": {
+   "k": 76,
+   "n": 186,
+   "ci95": [
+    0.3405,
+    0.4804
+   ]
+  },
+  "vetoed": {
+   "k": 161,
+   "n": 200,
+   "ci95": [
+    0.7446,
+    0.8539
+   ]
+  },
+  "sound": {
+   "k": 200,
+   "n": 200,
+   "ci95": [
+    0.9812,
+    1
+   ]
+  },
+  "saidMean": 0
+ },
+ "P7_branch_shortfall_unexplained": 0,
+ "refusalTypes": {
+  "not_binary": 35,
+  "vetoed": 161,
+  "unreadable": 1
+ },
+ "examples": {
+  "said": [
+   {
+    "premises": [
+     "Thimarnu succeeded Mobla.",
+     "Nusulska succeeded Gorbla.",
+     "Gorbla succeeded Thimarnu.",
+     "Mobla succeeded Gornuvel."
+    ],
+    "said": [
+     "Gorbla succeeded Gornuvel.",
+     "Gorbla succeeded Mobla.",
+     "Nusulska succeeded Gornuvel.",
+     "Nusulska succeeded Mobla.",
+     "Nusulska succeeded Thimarnu.",
+     "Thimarnu succeeded Gornuvel."
+    ]
+   },
+   {
+    "premises": [
+     "Imarsul followed Pelritra.",
+     "Kelnu followed Imarsul.",
+     "Ridun followed Lothi.",
+     "Pelritra followed Ridun."
+    ],
+    "said": [
+     "Imarsul followed Lothi.",
+     "Imarsul followed Ridun.",
+     "Kelnu followed Lothi.",
+     "Kelnu followed Pelritra.",
+     "Kelnu followed Ridun.",
+     "Pelritra followed Lothi."
+    ]
+   },
+   {
+    "premises": [
+     "Gormo succeeded Ikello.",
+     "Suli succeeded Fatrakel.",
+     "Fatrakel succeeded Velfa.",
+     "Velfa succeeded Mowenwen.",
+     "Rigor succeeded Gormo.",
+     "Ikello succeeded Suli."
+    ],
+    "said": [
+     "Fatrakel succeeded Mowenwen.",
+     "Rigor succeeded Ikello.",
+     "Suli succeeded Mowenwen.",
+     "Suli succeeded Velfa."
+    ]
+   },
+   {
+    "premises": [
+     "Velpelzor followed Kelvelgor.",
+     "Pelzorbla followed Quengor.",
+     "Quengor followed Velpelzor.",
+     "Kelvelgor followed Gormosul."
+    ],
+    "said": [
+     "Pelzorbla followed Gormosul.",
+     "Pelzorbla followed Kelvelgor.",
+     "Pelzorbla followed Velpelzor.",
+     "Quengor followed Gormosul.",
+     "Quengor followed Kelvelgor.",
+     "Velpelzor followed Gormosul."
+    ]
+   },
+   {
+    "premises": [
+     "Kelskakel succeeded Skatra.",
+     "Skatra succeeded Rinumar.",
+     "Rinumar succeeded Quengormo.",
+     "Quengormo succeeded Blanuzor."
+    ],
+    "said": [
+     "Kelskakel succeeded Quengormo.",
+     "Kelskakel succeeded Rinumar.",
+     "Skatra succeeded Quengormo."
+    ]
+   },
+   {
+    "premises": [
+     "Pelthinu followed Gorvelnu.",
+     "Nuthi followed Pelthinu.",
+     "Marnuska followed Nuthi."
+    ],
+    "said": [
+     "Marnuska followed Gorvelnu.",
+     "Marnuska followed Pelthinu.",
+     "Nuthi followed Gorvelnu."
+    ]
+   }
+  ],
+  "refusals": [
+   {
+    "stratum": "chain",
+    "premises": [
+     "Gormo succeeded Ikello.",
+     "Suli succeeded Fatrakel.",
+     "Fatrakel succeeded Velfa.",
+     "Velfa succeeded Mowenwen.",
+     "Rigor succeeded Gormo.",
+     "Ikello succeeded Suli."
+    ],
+    "refused": [
+     {
+      "type": "not_binary",
+      "index": 5,
+      "why": "the clause has no subject and object pair"
+     }
+    ]
+   },
+   {
+    "stratum": "chain",
+    "premises": [
+     "Kelskakel succeeded Skatra.",
+     "Skatra succeeded Rinumar.",
+     "Rinumar succeeded Quengormo.",
+     "Quengormo succeeded Blanuzor."
+    ],
+    "refused": [
+     {
+      "type": "not_binary",
+      "index": 3,
+      "why": "the clause has no subject and object pair"
+     }
+    ]
+   },
+   {
+    "stratum": "chain",
+    "premises": [
+     "Itraska succeeded Loska.",
+     "Quenwen succeeded Lozorkel.",
+     "Kelvel succeeded Quenquen.",
+     "Loska succeeded Kelvel.",
+     "Quenquen succeeded Gorquennu.",
+     "Gorquennu succeeded Quenwen."
+    ],
+    "refused": [
+     {
+      "type": "not_binary",
+      "index": 1,
+      "why": "the clause has no subject and object pair"
+     },
+     {
+      "type": "not_binary",
+      "index": 4,
+      "why": "the clause has no subject and object pair"
+     }
+    ]
+   },
+   {
+    "stratum": "chain",
+    "premises": [
+     "Sullo succeeded Marquen.",
+     "Marquen succeeded Nunu."
+    ],
+    "refused": [
+     {
+      "type": "not_binary",
+      "index": 0,
+      "why": "the clause has no subject and object pair"
+     }
+    ]
+   }
+  ]
+ },
+ "rows": [
+  {
+   "index": 0,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 1,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 2,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 4,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 3,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 4,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 3,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 5,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 6,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 7,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 8,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 9,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 10,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 11,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 12,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 13,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 14,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 15,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 16,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 17,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 18,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 19,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 20,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 21,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 22,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 23,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 24,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 25,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 26,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 27,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 28,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 29,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 30,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 31,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 32,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 33,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 34,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 35,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 36,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 37,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 38,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 39,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 40,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 41,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 42,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 43,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 44,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 45,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 46,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 47,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 48,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 49,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 50,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 51,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 52,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 53,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 54,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 55,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 56,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 57,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 58,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 59,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 60,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 61,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 62,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 63,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 64,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 65,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 66,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 67,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 68,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 69,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 70,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 71,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 72,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 3,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 73,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 74,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 75,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 76,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 77,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 78,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 79,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 80,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 81,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 82,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 83,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 84,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 85,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 86,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 87,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 88,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 89,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 90,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 91,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 92,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 93,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 94,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 95,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 96,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 97,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 98,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 99,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 100,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 101,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 102,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 103,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 104,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 105,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 106,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 107,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 108,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 109,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 110,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 111,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 112,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 113,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 114,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 115,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 116,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 117,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 118,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 119,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 120,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 121,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 122,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 123,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 124,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 125,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 126,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 127,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 128,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 129,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 130,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 131,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 132,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 133,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 134,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 135,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 136,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 137,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 138,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 139,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 140,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 141,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 142,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 143,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 144,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 6,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 145,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 146,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 3,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 147,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 148,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 149,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 150,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 151,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 152,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 153,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 154,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 155,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 156,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 157,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 158,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 159,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 160,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 161,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 162,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 163,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 164,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 165,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 166,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 167,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 168,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 169,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 170,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 171,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 172,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 173,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 174,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 175,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 176,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 177,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 178,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 179,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 180,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 181,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 182,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 183,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 184,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 185,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 186,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 6,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 187,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 188,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 3,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 189,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 190,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 191,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 6,
+   "said": 6,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 2,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 192,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 193,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 10,
+   "said": 10,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 194,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 195,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 196,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 197,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 15,
+   "said": 15,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 3,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 198,
+   "stratum": "chain",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 3,
+   "said": 1,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 199,
+   "stratum": "chain",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 1,
+   "said": 1,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 1,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 200,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 201,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 202,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 203,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 204,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 205,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 7,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 206,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 207,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 208,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 209,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 210,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 211,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 7,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 212,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 213,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 214,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 215,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 216,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 217,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 7,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 218,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 7,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": false,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 219,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 11,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 220,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 7,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 221,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 222,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 223,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 7,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 224,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 225,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 226,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 227,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 11,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 228,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 229,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 9,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 230,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 231,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 232,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 233,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 234,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 235,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 236,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 237,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 238,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 239,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 240,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 9,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 241,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 242,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 243,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 244,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 245,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 246,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 247,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 248,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 249,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 250,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 251,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 8,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 252,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 253,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 254,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 255,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 256,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 257,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 258,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 259,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 260,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 261,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 7,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 262,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 263,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 264,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 265,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 266,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 267,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 268,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 269,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 270,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 4,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 271,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 272,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 273,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 274,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 275,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 8,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 276,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 277,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 278,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 9,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 279,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 280,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 281,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 9,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 282,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 9,
+   "closure": 7,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 283,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 284,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 9,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 285,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 286,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 8,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 287,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 288,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 289,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 7,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 290,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 291,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 7,
+   "closure": 6,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 292,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 10,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 293,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 294,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 295,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 296,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 297,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 298,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": true,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 299,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 4,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 300,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 301,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 302,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 303,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 304,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 305,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 306,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 307,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 308,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 7,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 309,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 310,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 311,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 312,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 313,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 314,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 315,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 4,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 316,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 11,
+   "closure": 4,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 317,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 318,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 319,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 320,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 321,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 322,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 323,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 324,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 9,
+   "closure": 4,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 325,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 326,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 327,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 328,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 329,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 10,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 330,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 331,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 332,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 333,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 8,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 334,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 7,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 335,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 336,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 337,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 338,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 339,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 7,
+   "closure": 4,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 340,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 341,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 342,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 343,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 7,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 344,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 345,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 346,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 9,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 347,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 9,
+   "closure": 6,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 348,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 349,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 350,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 351,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 8,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 352,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 353,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 354,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 355,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 8,
+   "closure": 5,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 356,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 10,
+   "closure": 8,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 357,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 358,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 359,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 360,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 361,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 362,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 363,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 364,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 365,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 366,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 367,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 368,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 369,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 370,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 371,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 372,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 373,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 374,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 375,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 376,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 377,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 378,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 379,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 6,
+   "closure": 3,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 380,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 7,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": false,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 381,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 382,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 6,
+   "closure": 4,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 383,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 384,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 385,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 386,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 7,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 387,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 4,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 388,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 7,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": false,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 389,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 390,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 391,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 15,
+   "closure": 2,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 392,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 5,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 393,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 2,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 394,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 4,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  },
+  {
+   "index": 395,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 5,
+   "closure": 4,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 396,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 3,
+   "closure": 1,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 397,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 8,
+   "closure": 4,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 398,
+   "stratum": "branch",
+   "relation": "succeed",
+   "premises": 9,
+   "closure": 7,
+   "said": 0,
+   "sound": true,
+   "complete": false,
+   "readable": true,
+   "vetoed": true,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": true,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": false
+   }
+  },
+  {
+   "index": 399,
+   "stratum": "branch",
+   "relation": "follow",
+   "premises": 3,
+   "closure": 0,
+   "said": 0,
+   "sound": true,
+   "complete": true,
+   "readable": true,
+   "vetoed": false,
+   "netNew": true,
+   "depthMax": 0,
+   "noGiverSaid": 0,
+   "perm": {
+    "closureDiffers": false,
+    "saidDiffers": false,
+    "sound": true,
+    "complete": true
+   }
+  }
+ ]
+}
