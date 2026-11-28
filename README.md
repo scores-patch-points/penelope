@@ -126,7 +126,7 @@ append-only, always revisable).
 ║  │ ∀  │ = ∩∀                │ ⊨ ≈∀                │ ↬ ∪∀                │  ║
 ║  │    │ ■STL ■CUB ■LAW ■GLA │ ■PRB ■TST ■CGT ■BHC │ ■SPR ■BOX ·RSM ·DEM │  ║
 ║  │    │ ·GAT ·STM ■RSR ·STR │ ■FRS ■LDR ■NBK ·RUT │ ■SLF ■FCL ■WBL ■TLS │  ║
-║  │    │ ■FAP ■HMA ■ANC      │ □GAR □PTH ·MAR ·VIS │ ■KTL ■ETR           │  ║
+║  │    │ ■FAP ■HMA ■ANC      │ □GAR □PTH ·MAR ·VIS │ ■KTL ■ETR ■RFR      │  ║
 ║  │    │                     │ ·APO ·ANS ·POL ·CRV │                     │  ║
 ║  │    │                     │ ■CFX ■VRF ■ESC ■WNB │                     │  ║
 ║  │    │                     │ ■WRP ■MND ■EQV ■SMV │                     │  ║
@@ -159,7 +159,7 @@ append-only, always revisable).
 ║  │    │                     │ ·VIS ·POL ■CFX ■VRF │ ·DEM □PTH ·ANS ·CRV │  ║
 ║  │    │                     │ ■ESC ■MND ■EQV ■SMV │ ·STM ■RSR ·STR ■FAP │  ║
 ║  │    │                     │ ■PVD ■TXV ■FRV ■ETR │ ■SLF ■HMA ■WNB ■FCL │  ║
-║  │    │                     │ ■ANC ■AGS           │ ■WBL ■WRP ■TLS ■KTL │  ║
+║  │    │                     │ ■RFR ■ANC ■AGS      │ ■WBL ■WRP ■TLS ■KTL │  ║
 ║  │    │                     │                     │ □UDL □LAG □LBD □LCB │  ║
 ║  │    │                     │                     │ □LCD □LEN □LHM □LIM │  ║
 ║  │    │                     │                     │ □LLD □LMO □LOG □LPS │  ║
@@ -189,8 +189,8 @@ append-only, always revisable).
 ║  │    │ ■HNT ■LIB ·RSM ■SIX │ ■RDU ■MTH ■SPR ■EOT │ ■SEL ■BOX ■BLD ■ASK │  ║
 ║  │    │ ■SBF                │ ■CHT □TKB ·HOR ·SWT │ ■ADC ■ADP ■TAP □CDB │  ║
 ║  │    │                     │ ·VOC ■PYT ■STG ■ESS │ □BPG ·PAG ·DEM ·LFL │  ║
-║  │    │                     │ ■POD ■NLG ■ETR ■WRT │ ■CCL ■OVW ■CPL ■GDC │  ║
-║  │    │                     │ ■MJS                │ ■SLF ■FCL ■WBL ■WPG │  ║
+║  │    │                     │ ■POD ■NLG ■ETR ■RFR │ ■CCL ■OVW ■CPL ■GDC │  ║
+║  │    │                     │ ■WRT ■MJS           │ ■SLF ■FCL ■WBL ■WPG │  ║
 ║  │    │                     │                     │ ■TLS ■KTL ■FLN      │  ║
 ║  └────┴─────────────────────┴─────────────────────┴─────────────────────┘  ║
 ╠═[ ↑ ↓ ]════════════════════════════════════════════════════════════════════╣
@@ -210,7 +210,7 @@ append-only, always revisable).
 ║ │    ■SLF↬◈ ■STG△◆ ■VRF⊨◆ ■SIX●∘ ■HMA=◈ ■ESS△◆ ■POD△◆ ■ESC⊨◆ ■NLG●◆        ║
 ║ │    ■WRT△◆ ■MJS△◆ ■LDG⊨◈                                                  ║
 ║ ↓ 0  ■MTH●◆ ■SPR↬◆ □GAR⊨◆ ■WMK○∘ ■EQV⊨◆ ■SMV⊨◆ ■PVD⊨◆ ■TXV⊨◆ ■FRV⊨◆        ║
-║ │    ■ETR↬◆ ■ANC=◆ ■FLN△◈                                                  ║
+║ │    ■ETR↬◆ ■RFR↬◆ ■ANC=◆ ■FLN△◈                                           ║
 ╠═[ ▫ ■ ]════════════════════════════════════════════════════════════════════╣
 ║   ∅     ▫ ▫ ▫ ▫ ▫ ▫                                                        ║
 ║   ≡∨↻∨●  ≡ ≡ ↻ ● ✗ ▫                                                       ║
@@ -529,6 +529,9 @@ append-only, always revisable).
 ║■ETR 0 ↬◆ ‡ edit-decision                                                   ║
 ║     @ o/edit-decision.mjs o/edit-decision.test.mjs g/edit-decision-run.mjs ║
 ║     @ g/edit-decision-run.test.mjs GL-ED-01                                ║
+║■RFR 0 ↬◆ ‡ role-decision                                                   ║
+║     @ o/role-decision.mjs o/role-decision.test.mjs g/role-decision-run.mjs ║
+║     @ g/role-decision-run.test.mjs GL-RF-01                                ║
 ║■ANC 0 =◆ ‡ anaphor-commit                                                  ║
 ║     @ o/anaphor-commit.mjs o/anaphor-commit.test.mjs g/anaphor-run.mjs     ║
 ║     @ g/anaphor-run.test.mjs g/anaphor-mutants.mjs GL-AC-01                ║
