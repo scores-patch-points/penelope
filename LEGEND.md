@@ -16,7 +16,7 @@ The tapestry carries symbols; this file carries the words. Generated from [`gym/
 | `△` | SYN | compose: an emergent whole from parts |
 | `=` | DEF (EO canon `⊢`) | define: what holds within a frame |
 | `⊨` | EVA | judge: test against the definition |
-| `↬` | REC | restructure the frame when judgment breaks it |
+| `◉` | REC | restructure the frame when judgment breaks it |
 
 ## grain
 
