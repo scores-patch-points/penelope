@@ -14,7 +14,7 @@ T("the door returns all five reasoners, each a module of functions", async () =>
   const R = await janusReasoners();
   assert.deepEqual(Object.keys(R).sort(), Object.keys(REASONER_FILES).sort());
   assert.equal(typeof R.argumentation.grounded, "function"); assert.equal(typeof R.manyValued.entails, "function"); assert.equal(typeof R.bayes.posterior, "function");
-  assert.equal(typeof R.decision.choose, "function"); assert.equal(typeof R.announcement.holds, "function");
+  assert.equal(typeof R.decision.expectedUtilities, "function"); assert.equal(typeof R.announcement.holds, "function");
 });
 T("one worked example per reasoner, through the door", async () => {
   const R = await janusReasoners(), { bayes: B, manyValued: M, argumentation: A } = R;
@@ -23,7 +23,7 @@ T("one worked example per reasoner, through the door", async () => {
   assert.equal(M.meet("T", "B"), "B"); assert.equal(M.join("N", "B"), "T"); assert.equal(M.leq("N", "B"), false, "neither and both are incomparable");
   assert.equal(M.entails("FDE", [M.and(M.p("p"), M.not(M.p("p")))], M.p("q")).valid, false, "no explosion");
   assert.equal(B.show(B.posterior({ prior: B.frac(1, 2), likelihood: B.frac(3, 4), likelihoodNot: B.frac(1, 4) })), "3/4");
-  assert.deepEqual(R.decision.choose({ states: [{ id: "s", p: B.frac(1) }], actions: [{ id: "a", u: { s: B.frac(2) } }, { id: "b", u: { s: B.frac(1) } }] }).best, ["a"]);
+  assert.deepEqual(R.decision.expectedUtilities({ states: [{ id: "s", p: B.frac(1) }], actions: [{ id: "a", u: { s: B.frac(2) } }, { id: "b", u: { s: B.frac(1) } }] }).maximal, ["a"]);
   const Mod = { worlds: ["w1", "w2"], val: { w1: ["p"], w2: [] }, acc: { a: [["w1", "w1"], ["w1", "w2"], ["w2", "w1"], ["w2", "w2"]] } };
   assert.equal(R.announcement.holds(Mod, "w1", R.announcement.ann(R.announcement.atom("p"), R.announcement.K("a", R.announcement.atom("p")))), true);
 });

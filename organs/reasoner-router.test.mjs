@@ -2,7 +2,7 @@
 //
 // DESIGN. Five heads from janus's library, each with two independent methods for one answer: grounded (fixpoint vs enumeration, enumeration is first alphabetically and is exponential),
 // posterior (counting vs ratio, counting first and proportional to the population), announce (reduction vs restriction, costs depend on nesting), and two CONTROL heads whose methods cost
-// (nearly) the same: entails-fde (exactly equal) and choice (differs by the number of states). Budget B = 5,000 work units per attempt (declared: large enough that the cheap method always
+// (nearly) the same: entails-fde (exactly equal) and eu-maximal (differs by the number of states). Budget B = 5,000 work units per attempt (declared: large enough that the cheap method always
 // resolves here, small enough that the exponential one does not for 8 or more arguments). Stream: 500 learning problems (seed 101, online, scout rate = the house default 0.1) then 300 HELD-OUT
 // problems (seed 202) answered with the trails FROZEN and no scouts. Arms on the held-out set: fixed (alphabetical), learned, oracle (cheapest declared cost first, the lower bound), and
 // 200 SHUFFLED runs (each problem tried in a seeded random order): the null. Work = the sum of the attempt costs, a failed attempt costing the whole budget.
@@ -32,7 +32,7 @@ import { routerDeps, makeRouter, haveRouter } from "./reasoner-router.mjs";
 
 const skip = haveRouter() ? false : "khora-or-janus-absent";
 const T = (name, fn) => test(name, { skip }, fn);
-const HEADS = ["grounded", "posterior", "announce", "entails-fde", "choice"], BUDGET = 5000;
+const HEADS = ["grounded", "posterior", "announce", "entails-fde", "eu-maximal"], BUDGET = 5000;
 // A7: count every request for the whole file
 let requests = 0; const orig = { fetch: globalThis.fetch, hreq: http.request, sreq: https.request };
 globalThis.fetch = (...a) => { requests += 1; return orig.fetch(...a); }; http.request = (...a) => { requests += 1; return orig.hreq(...a); }; https.request = (...a) => { requests += 1; return orig.sreq(...a); };
@@ -83,7 +83,7 @@ T("A2 LEARNING: learned work is strictly below the best of 200 shuffled runs, no
 T("A3 CONTROLS: on the equal-cost head every arm spends exactly the same; on the near-equal head learned is not above fixed", async (t) => {
   const E = await experiment();
   const eq = [E.fixed, E.learned, E.oracle, ...E.shuffled].map((a) => a.per["entails-fde"]); assert.equal(new Set(eq).size, 1, "equal-cost head differs across arms: " + [...new Set(eq)]);
-  assert.ok(E.learned.per.choice <= E.fixed.per.choice, "learned is above fixed on the near-equal head");
+  assert.ok(E.learned.per["eu-maximal"] <= E.fixed.per["eu-maximal"], "learned is above fixed on the near-equal head");
   t.diagnostic(`per head, fixed vs learned vs oracle: ` + HEADS.map((h) => `${h} ${E.fixed.per[h]}/${E.learned.per[h]}/${E.oracle.per[h]}`).join("; "));
 });
 T("A4 DISCRIMINATION (FALSIFIED on the first run, recorded): label-shuffled trails TIE the real trails; the real trails are never worse", async (t) => {

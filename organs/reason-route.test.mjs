@@ -1,6 +1,6 @@
 // organs/reason-route.test.mjs — the competency flow on the FULL canonical reader (khora readDocument, rows; pharos-gated), not on hand-built records.
-// Pins measured behaviour: a reading that explains several cues wins cold; a one-cue reading is contested cold; trails learned on one statement decide
-// the same shape in another statement with other words; a short statement pharos refuses is refused, never silently degraded.
+// Pins measured behaviour: a reading that explains several cues is on the path of least surprise cold; a one-cue reading is tied cold; both doors write when
+// given a pointer; a short statement pharos refuses is refused, never silently degraded. Learning through the log is reason-weave.test.mjs.
 // EXPLORATORY. With khora or janus absent the tests skip with the typed reason. Run: node --test organs/reason-route.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -23,17 +23,13 @@ test("COLD on the real reader: the counterfactual takes if, the arc and would to
   const r = await R.route("If the dam had broken, the town would have flooded before the rain stopped.", { weave: WEAVE });
   const s = r.sentences[0]; assert.ok(s.readings.some((x) => x.kind === "counterfactual"), s.reading); assert.match(s.reading, /counterfactual\(/);
   assert.match(r.door, /readDocument/);
-  assert.equal(r.pharos.on, !!WEAVE, "the loom opened by the pointer it was given"); if (WEAVE) assert.ok(r.pharos.woven >= 1 && r.pharos.refused === 0, JSON.stringify(r.pharos));
+  assert.equal(r.pharos.janus.on && r.pharos.penelope.on, !!WEAVE, "both doors opened by the pointer they were given"); if (WEAVE) assert.ok(r.pharos.woven >= 1 && r.pharos.refused === 0, JSON.stringify(r.pharos));
 });
 
-test("COLD on the real reader: a subordinator with two senses is contested, and learning on one statement decides another of the same shape", { skip: absent }, async () => {
-  const D = await R.routeDeps(), T = D.RN.makeTrails();
-  const cold = (await R.route("Since the war ended, the town has grown quickly.")).sentences[0];
-  assert.ok(cold.contested.some((c) => c.kind === "mark:since"), JSON.stringify(cold.contested));
-  for (let i = 0; i < 6; i += 1) { const s = (await R.route("Since the war ended, the town has grown quickly.", { trails: T })).sentences[0]; T.learn(s.flow, new Set(s.flow.readings.filter((x) => x.kind === "temporal").map((x) => x.id))); }
-  const warm = (await R.route("Since the strike began, the harbor has emptied slowly.", { trails: T })).sentences[0];
-  const since = warm.flow.cues.find((c) => c.kind === "mark:since");
-  assert.ok(since, "the reader gave a since cue"); assert.equal(warm.readings.find((x) => x.consumes.includes(since.id))?.kind, "temporal", warm.reading);
+test("COLD on the real reader: a subordinator with two senses is tied (SIG·Figure), both readings reported; learning happens only through the log (reason-weave W2, W3)", { skip: absent }, async () => {
+  const cold = (await R.route("Since the war ended, the town has grown quickly.", { weave: false })).sentences[0];
+  const t = cold.tied.find((c) => c.kind === "mark:since"); assert.ok(t, JSON.stringify(cold.tied));
+  assert.equal(t.status.cell, "SIG·Figure"); assert.deepEqual([...t.readings].sort(), ["cause", "temporal"]); assert.equal(cold.status.cell, "SYN·Figure");
 });
 
 test("a short statement pharos refuses under FULL-CAPACITY is refused by the route, never silently degraded", { skip: absent }, async () => {

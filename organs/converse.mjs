@@ -24,8 +24,10 @@ import { kernelImport } from "./kernel-reach.mjs";
 import { loadKhora } from "./derive-say.mjs";
 import { loadWriter, coreOf, compose, recordOf, write } from "./say-eot.mjs";
 import { openLoom, weaveMark } from "./weave-mark.mjs";
-import { routeDeps, flowOfRead } from "./reason-route.mjs";
+import { flowOfRead } from "./reason-route.mjs";
 import * as RW from "./reason-weave.mjs";
+import { kernelImport as kImp } from "./kernel-reach.mjs";
+const ledgerKit = (() => { let m = null; return async () => (m ??= await kImp("janus", "native/organs/reason-ledger.mjs")); })();
 
 export const CONVERSE_SCHEMA = "Converse@1";
 export const KINDS = Object.freeze({
@@ -46,7 +48,8 @@ export async function openConversation({ minCharacters = 1, floor = { sources: 1
   const D = await loadDeps(), { K } = D;
   const st = { reasonWoven: [], turn: 0, transcript: "", turns: [], log: K.hl.createHyperlexicon(), decl: K.DECL.createDeclarationLog(), defs: [], premises: new Map(), denied: new Map(), questions: [], entries: [], findings: { questionEdges: 0 }, reads: 0 };
   D.W = await loadWriter("eng");
-  if (weave) { st.loom = await openLoom({ pointer: weave.pointer ?? null, dir: weave.dir ?? null }); st.weaveLog = weave.log ?? "converse"; st.woven = { def: new Map(), eva: new Map() }; }
+  if (weave) { st.loom = await openLoom({ pointer: weave.pointer ?? null, dir: weave.dir ?? null }); st.weaveLog = weave.log ?? "converse"; st.woven = { def: new Map(), eva: new Map() };
+    st.ledger = await (await ledgerKit()).openLedger({ pointer: weave.ledgerPointer ?? weave.pointer ?? null, dir: weave.dir ?? null }); }   // janus's own door onto the same log directory
   return { state: st, turn: (text, opts = {}) => turn(D, st, text, { minCharacters, floor, maxSteps, ...opts }) };
 }
 
@@ -62,7 +65,7 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
       if (!slot) { refused.push({ type: "no_open_slot", cue: a.cue ?? null }); continue; }
       const out = await RW.decide(slot, { reading: a.act === "confirm" ? a.reading : null, forWhom: a.by ?? "asker", rule: a.act === "confirm" ? "the asker said which reading they meant" : "the asker denied every reading" });
       if (out.some((x) => !x.ok)) refused.push(...out.filter((x) => !x.ok).map((x) => ({ type: "reason_write_refused", kind: x.kind, why: x.refused, candidates: x.candidates ?? null })));
-      st.reasonWoven.push(...out); continue;
+      st.reasonWoven.push(...out, ...await RW.standings()); continue;
     }
     if (a?.act !== "define") { refused.push({ type: "unknown_act", act: a?.act ?? null }); continue; }
     if (!a.relation || !a.giver || !["adjacency", "transitive"].includes(a.shape)) { refused.push({ type: "bad_definition", why: "a definition names a relation lemma, a shape (adjacency or transitive) and a giver" }); continue; }
@@ -85,12 +88,15 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
   const mine = (si) => (w.sentences?.[si]?.offset ?? -1) >= start; // a sentence of THIS turn
   // FLOW — which reasoning each sentence of this turn needs, over THIS read (no second read), with the competency folded from the pharos; every path and every
   // held reading is written back to it (organs/reason-weave.mjs)
-  const RT = await routeDeps(), trails = st.loom ? RW.trailsFromPharos(RT.RN) : RT.RN.makeTrails();
+  // janus folds the competency from the log (Penelope's credits, admitted by her standings), the read runs under it, janus lays the paths and open slots,
+  // and Penelope takes the reading: each reads the other only from the log
+  const RL = await ledgerKit(), comp = RL.competencyFromLog(st.ledger ?? null), trails = comp.trails;
   const reasoning = [];
-  for (const f of await flowOfRead(w, { language: "en", trails, only: mine })) {
-    const addr = `conv#s${f.offset ?? f.index}`, woven = st.loom ? await RW.weaveFlow(f, { addr }) : null;
-    if (woven) st.reasonWoven.push(...woven);
-    reasoning.push({ addr, sentence: f.text, reading: f.reading, surprise: f.surprise, margin: f.margin, contested: f.contested.map((c) => ({ cue: c.kind, readings: c.readings })), unexplained: f.unexplained.map((u) => u.kind), gaps: f.gaps.map((g) => g.gap), woven });
+  for (const f of await flowOfRead(w, { language: "en", trails, admit: comp.fromLog ? comp.admit : null, only: mine })) {
+    const addr = `conv#s${f.offset ?? f.index}`;
+    let woven = null;
+    if (st.ledger?.on) { const laid = RL.layPaths(st.ledger, f, { addr }); woven = [...laid]; if (st.loom) woven.push(await RW.takeReading(laid[0]?.id ?? null, f, { addr })); st.reasonWoven.push(...woven); }
+    reasoning.push({ addr, sentence: f.text, reading: f.reading, status: f.status?.cell ?? null, surprise: f.surprise, margin: f.margin, tied: (f.tied ?? []).map((c) => ({ cue: c.kind, status: c.status?.cell, readings: c.readings })), unclaimed: (f.unclaimed ?? []).map((u) => u.kind), gaps: f.gaps.map((g) => g.gap), woven });
   }
   const clauseOf = new Map((w.clauses ?? []).map((c) => [c.id, c]));
   const sentenceOf = (clauseId) => Number(String(clauseId).slice(1, String(clauseId).indexOf(".")));
@@ -164,7 +170,7 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
   st.entries.push(...entries);
   return { turn: k, read: { door: "native/reading.js#readDocument", transcriptChars: st.transcript.length, sentences: (w.sentences ?? []).filter((_, i) => mine(i)).map((x) => ({ text: x.text, mood: moods[w.sentences.indexOf(x)].form })), edges: (w.edges ?? []).length, parseBy: w.parseBy ?? null },
     premises: [...st.premises.values()].filter((p) => !p.conceded).map((p) => p.text), products: [...products.keys()], said, entries, woven, refused, gaps, findings: { ...st.findings },
-    reasoning, trails: { fromLog: trails.fromLog ?? false, credits: trails.credits ?? 0 } };
+    reasoning, trails: { fromLog: comp.fromLog, credits: comp.credits, admitted: comp.admitted } };
 }
 
 function judge(ask, { live, products, denied, premises }) {

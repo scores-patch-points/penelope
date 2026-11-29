@@ -19,6 +19,7 @@ import { recordOf } from "./say-eot.mjs";
 import crypto from "node:crypto";
 import { openLoom, loomStatus } from "./weave-mark.mjs";
 import * as RW from "./reason-weave.mjs";
+let RLm = null; const ledgerKit = async () => (RLm ??= await kernelImport("janus", "native/organs/reason-ledger.mjs"));
 
 const ISO3 = { en: "eng", fr: "fra", de: "deu", es: "spa", it: "ita", el: "ell", grc: "grc", sa: "san", pt: "por", nl: "nld", ru: "rus" };
 const ISO1 = Object.fromEntries(Object.entries(ISO3).map(([a, b]) => [b, a]));
@@ -50,34 +51,38 @@ export async function cuesFor(D, code) {
   D.cues.set(code, out); return out;
 }
 
-/** flowOfRead(w, { language, trails, only }) -> per sentence results, over a read the caller already made. `only(i)` keeps sentence i (default: all). */
-export async function flowOfRead(w, { language = "en", trails, only = () => true } = {}) {
+/** flowOfRead(w, { language, trails, admit, only }) -> per sentence results, over a read the caller already made. `only(i)` keeps sentence i (default: all);
+ *  `admit(shape)` says which shapes' trails may count (the standings Penelope wrote; with none, every shape's trails count). */
+export async function flowOfRead(w, { language = "en", trails, admit = null, only = () => true } = {}) {
   const D = await routeDeps(), code = ISO3[language] ?? language, C = await cuesFor(D, code), out = [];
   for (const [si, s] of (w.sentences ?? []).entries()) {
     if (!only(si)) continue;
     const rows = w.parse?.[si]?.rows ?? [];
-    if (!rows.length) { out.push({ index: si, text: s.text, mood: null, reading: null, readings: [], contested: [], gaps: [{ gap: "no_rows", why: "the reader gave this sentence no parse" }] }); continue; }
+    if (!rows.length) { out.push({ index: si, text: s.text, mood: null, reading: null, readings: [], tied: [], unclaimed: [], gaps: [{ gap: "no_rows", why: "the reader gave this sentence no parse" }] }); continue; }
     const q = language === "en" ? D.QG.readQuestion(s.text, { model: D.K.model }) : null;
     const rec = await recordOf(rows, { text: s.text, language: code });
-    const r = D.RN.flow(rec, { cues: C.table, trails, question: q ? { form: q.form, admits: q.admits } : null });
-    out.push({ index: si, offset: s.offset ?? null, text: s.text, mood: q?.form ?? null, reading: r.best?.show ?? null, surprise: r.best?.surprise ?? null, margin: r.margin, tiedPaths: r.tiedPaths, contested: r.contested, unexplained: r.unexplained,
-      readings: r.best?.readings ?? [], alternatives: r.alternatives, record: rec, flow: r, cues: C.standing, gaps: [...r.gaps.filter((g) => !(C.gap && g.gap === "no_reasoning_cues")), ...(C.gap ? [C.gap] : []), ...(q || language === "en" ? [] : [{ gap: "no_question_grammar", language }])] });
+    const r = D.RN.flow(rec, { cues: C.table, trails, admit, question: q ? { form: q.form, admits: q.admits } : null });
+    out.push({ index: si, offset: s.offset ?? null, text: s.text, mood: q?.form ?? null, reading: r.least?.show ?? null, status: r.least?.status ?? null, surprise: r.least?.surprise ?? null, margin: r.margin, ties: r.ties, tied: r.tied, unclaimed: r.unclaimed,
+      readings: r.least?.readings ?? [], alternatives: r.alternatives, record: rec, flow: r, cues: C.standing, gaps: [...r.gaps.filter((g) => !(C.gap && g.gap === "no_reasoning_cues")), ...(C.gap ? [C.gap] : []), ...(q || language === "en" ? [] : [{ gap: "no_question_grammar", language }])] });
   }
   return out;
 }
 
-/** route(text, { language, minCharacters, trails, allowDegraded, weave }) -> { door, sentences, pharos, gaps }.
- *  THE PHAROS BOTH WAYS (default): the loom is opened by Penelope's pointer (weave: true, or { pointer, dir }); the trails are FOLDED FROM THE LOG's reason-credit marks,
- *  and every path and held reading is written back (organs/reason-weave.mjs). With no pointer the loom is off, nothing is learned or written, and `pharos.why` says so.
- *  `weave: false` reads without the log (the caller says so). allowDegraded goes to the reader and the pharos log marks the entry; never set by default. */
-export async function route(text, { language = "en", minCharacters = 1, trails = null, allowDegraded = false, weave = true } = {}) {
-  const D = await routeDeps();
+/** route(text, { language, minCharacters, allowDegraded, weave, ledger }) -> { door, sentences, pharos, gaps }.
+ *  THE PHAROS BOTH WAYS (default): janus's door (`ledger`: { pointer, dir }, default janus's own pointer) folds the competency from the log (Penelope's credits
+ *  and standings); the read runs under it; janus lays each sentence's composed path (reason-paths) and open slots (reason-slot); Penelope's loom (`weave`) takes
+ *  the reading (reason-reading). With either door off, `pharos` says which and why. `weave: false` reads without the log. allowDegraded goes to the reader. */
+export async function route(text, { language = "en", minCharacters = 1, allowDegraded = false, weave = true, ledger = null } = {}) {
+  const D = await routeDeps(), RL = await ledgerKit();
   if (weave && !loomStatus().on) await openLoom(typeof weave === "object" ? weave : {});
-  const on = !!weave && loomStatus().on, T = trails ?? (on ? RW.trailsFromPharos(D.RN) : D.RN.makeTrails());
+  const JD = weave ? await RL.openLedger(ledger ?? (typeof weave === "object" ? { pointer: weave.pointer, dir: weave.dir } : {})) : null;
+  const comp = RL.competencyFromLog(JD);
   const w = await D.RD.readDocument(String(text ?? ""), { language, rows: true, minCharacters, allowDegraded });
-  const sentences = await flowOfRead(w, { language, trails: T }), woven = [];
-  if (on) { const doc = crypto.createHash("sha256").update(String(text ?? "")).digest("hex").slice(0, 16); for (const s of sentences) if (s.readings) woven.push(...await RW.weaveFlow(s, { addr: `read:${doc}#s${s.offset ?? s.index}` })); }
-  return { door: "khora native/reading.js#readDocument (rows) -> say-eot.recordOf (toEot) -> janus reasoning-flow.js -> the pharos (reason log)", language, degraded: allowDegraded, parseBy: w.parseBy ?? null, sentences,
-    pharos: on ? { on: true, log: RW.LOG, credits: T.credits ?? 0, woven: woven.length, refused: woven.filter((x) => !x.ok).length } : { on: false, why: weave ? loomStatus().why : "the caller read without the log (weave: false)" },
+  const sentences = await flowOfRead(w, { language, trails: comp.trails, admit: comp.fromLog ? comp.admit : null }), woven = [];
+  const doc = crypto.createHash("sha256").update(String(text ?? "")).digest("hex").slice(0, 16);
+  if (weave) for (const s of sentences) { if (!s.flow) continue; const addr = `read:${doc}#s${s.offset ?? s.index}`; const laid = RL.layPaths(JD, s, { addr }); woven.push(...laid); if (loomStatus().on) woven.push(await RW.takeReading(laid[0]?.id ?? null, s, { addr })); }
+  return { door: "khora native/reading.js#readDocument (rows) -> toEot -> janus reasoning-flow.js; janus lays paths and slots, Penelope takes the reading (the reason log)", language, degraded: allowDegraded, parseBy: w.parseBy ?? null, sentences,
+    pharos: { janus: JD ? { on: JD.on, why: JD.why } : { on: false, why: "the caller read without the log (weave: false)" }, penelope: weave ? { on: loomStatus().on, why: loomStatus().why } : { on: false, why: "weave: false" },
+      credits: comp.credits, admitted: comp.admitted, woven: woven.filter((x) => x.ok).length, refused: woven.filter((x) => !x.ok).length },
     gaps: (w.gaps ?? []).map((g) => (typeof g === "string" ? { gap: g } : g)) };
 }
