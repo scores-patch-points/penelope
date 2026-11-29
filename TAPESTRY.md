@@ -395,6 +395,7 @@
 ║     @ o/derive-say-reasoned.mjs o/derive-say-reasoned.test.mjs             ║
 ║     @ o/converse.mjs o/converse.test.mjs o/say-eot.mjs o/say-eot.test.mjs  ║
 ║     @ GL-DS-01 GL-DS-02 GL-DS-03 GL-DS-04 GL-DS-05 GL-DS-06                ║
+║     @ o/reason-route.mjs o/reason-route.test.mjs GL-RF-01                  ║
 ║■GDR 1 →◆ § generation-door                                                 ║
 ║     @ o/generation-door.mjs o/generation-door.test.mjs GL-WV-05 GL-RT-05   ║
 ║■PYT 1 ●◆ § pythia                                                          ║

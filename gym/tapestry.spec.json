@@ -1157,7 +1157,10 @@
     "GL-DS-03",
     "GL-DS-04",
     "GL-DS-05",
-    "GL-DS-06"
+    "GL-DS-06",
+    "o/reason-route.mjs",
+    "o/reason-route.test.mjs",
+    "GL-RF-01"
    ]
   },
   {

@@ -1,0 +1,4170 @@
+{
+ "experiment": "RF-1",
+ "degradedReads": {
+  "dev": 39,
+  "fresh": 36
+ },
+ "cutInTwo": 0,
+ "split": "FRESH (seed 20261129, vocabulary disjoint from dev)",
+ "items": 340,
+ "statements": 280,
+ "arms": {
+  "COLD": {
+   "all": 107,
+   "contested": 0,
+   "singleSenseMulti": 107,
+   "contestedRate": 208,
+   "missing": 25
+  },
+  "TRAINED": {
+   "all": 274,
+   "contested": 167,
+   "singleSenseMulti": 107,
+   "contestedRate": 41,
+   "missing": 25
+  },
+  "SHUFFLED": {
+   "all": 238,
+   "contested": 131,
+   "singleSenseMulti": 107,
+   "contestedRate": 41,
+   "missing": 25
+  },
+  "PRESET": {
+   "all": 221,
+   "contested": 104,
+   "singleSenseMulti": 117,
+   "contestedRate": 0,
+   "missing": 25
+  }
+ },
+ "n": {
+  "all": 340,
+  "contested": 220,
+  "singleSenseMulti": 120
+ },
+ "tests": {
+  "trainedVsShuffled": {
+   "aOnly": 36,
+   "bOnly": 0,
+   "p": 1.4551915228366858e-11
+  },
+  "trainedVsPreset": {
+   "aOnly": 84,
+   "bOnly": 21,
+   "p": 2.0785234804172304e-10
+  },
+  "trainedVsCold": {
+   "aOnly": 167,
+   "bOnly": 0,
+   "p": 5.345529420184398e-51
+  }
+ },
+ "nesting": {
+  "ok": 32,
+  "of": 40
+ },
+ "byFamily": {
+  "WHILE_C": {
+   "COLD": "0/20",
+   "TRAINED": "20/20",
+   "SHUFFLED": "20/20",
+   "PRESET": "0/20"
+  },
+  "SINCE_C": {
+   "COLD": "0/40",
+   "TRAINED": "40/40",
+   "SHUFFLED": "40/40",
+   "PRESET": "20/40"
+  },
+  "KNOW": {
+   "COLD": "20/20",
+   "TRAINED": "20/20",
+   "SHUFFLED": "20/20",
+   "PRESET": "20/20"
+  },
+  "SAYBEC": {
+   "COLD": "27/40",
+   "TRAINED": "27/40",
+   "SHUFFLED": "27/40",
+   "PRESET": "37/40"
+  },
+  "MUST_O": {
+   "COLD": "0/20",
+   "TRAINED": "20/20",
+   "SHUFFLED": "20/20",
+   "PRESET": "0/20"
+  },
+  "GEN": {
+   "COLD": "0/20",
+   "TRAINED": "4/20",
+   "SHUFFLED": "4/20",
+   "PRESET": "4/20"
+  },
+  "BELIEVE": {
+   "COLD": "20/40",
+   "TRAINED": "40/40",
+   "SHUFFLED": "40/40",
+   "PRESET": "40/40"
+  },
+  "MUST_E": {
+   "COLD": "0/20",
+   "TRAINED": "20/20",
+   "SHUFFLED": "0/20",
+   "PRESET": "20/20"
+  },
+  "WHILE_T": {
+   "COLD": "0/20",
+   "TRAINED": "7/20",
+   "SHUFFLED": "7/20",
+   "PRESET": "20/20"
+  },
+  "CF": {
+   "COLD": "20/20",
+   "TRAINED": "20/20",
+   "SHUFFLED": "20/20",
+   "PRESET": "20/20"
+  },
+  "MAY_P": {
+   "COLD": "0/20",
+   "TRAINED": "20/20",
+   "SHUFFLED": "20/20",
+   "PRESET": "0/20"
+  },
+  "SINCE_T": {
+   "COLD": "0/20",
+   "TRAINED": "4/20",
+   "SHUFFLED": "0/20",
+   "PRESET": "0/20"
+  },
+  "IND": {
+   "COLD": "20/20",
+   "TRAINED": "20/20",
+   "SHUFFLED": "20/20",
+   "PRESET": "20/20"
+  },
+  "MAY_E": {
+   "COLD": "0/20",
+   "TRAINED": "12/20",
+   "SHUFFLED": "0/20",
+   "PRESET": "20/20"
+  }
+ },
+ "shapesLearned": 73,
+ "rows": [
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Gina is calm, Jon is busy.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the tower is busy, we must copy the engine.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the tower is busy, we must copy the engine.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Fred knows that the harbor shook.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Gina said that the school shook because the engine burned.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Gina said that the school shook because the engine burned.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Hal knows that the tower froze.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Gina said that the school froze because the field sank.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Gina said that the school froze because the field sank.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must fill the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Gina is busy, Fred is calm.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Ants dig.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Ivy believes that the field might sink.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Ivy believes that the field might sink.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Gina must be hungry.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Jon said that the field froze because the engine shook.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Jon said that the field froze because the engine shook.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Jon must be ready.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Hal was painting, the harbor sank.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the tower had shaken, the engine would have sunk.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the tower had sunk, the tower would have burned.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the field had frozen, the engine would have burned.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Jon knows that the harbor cracked.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the tower had sunk, the field would have burned.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Ivy was running, the school cracked.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "temporal",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may file the field now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Gina must be ready.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the field burned, the harbor has frozen.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Fred is hungry, Ivy is calm.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the field had frozen, the harbor would have sunk.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the school cracks, the school cracks.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the field is hungry, we must file the tower.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the field is hungry, we must file the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must file the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Hal was running, the harbor froze.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the tower is ready, we must send the tower.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the tower is ready, we must send the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Jon is busy, Hal is ready.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Fred was running, the field froze.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Hal was writing, the harbor froze.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Jon believes that the engine might sink.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Jon believes that the engine might sink.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Fred must be hungry.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may send the school now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Gina said that the harbor burned because the field burned.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Gina said that the harbor burned because the field burned.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may fill the school now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Jon was painting, the engine burned.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "temporal",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the engine had burned, the tower would have shaken.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the tower is calm, we must fill the tower.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the tower is calm, we must fill the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Gina knows that the harbor sank.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Ivy was writing, the school burned.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "temporal",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Gina knows that the field froze.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may fill the field now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Wolves hunt.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Owls hoot.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must fill the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the tower is calm, we must file the field.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the tower is calm, we must file the field.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Gina said that the engine burned because the field cracked.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Gina said that the engine burned because the field cracked.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must fill the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may send the school now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Gina must be ready.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Ivy is hungry, Gina is ready.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Gina was painting, the harbor cracked.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "temporal",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may copy the field now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Gina is hungry, Fred is busy.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the school freezes, the engine burns.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the field shook, the engine has sunk.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the school froze, the harbor has cracked.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may copy the tower now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the field freezes, the engine cracks.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the engine had frozen, the school would have cracked.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the harbor is ready, we must fill the engine.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the harbor is ready, we must fill the engine.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must file the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Gina said that the harbor shook because the school burned.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Gina said that the harbor shook because the school burned.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the harbor is hungry, we must file the tower.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the harbor is hungry, we must file the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the school burned, the school has shaken.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the tower sank, the school has frozen.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the harbor freezes, the tower freezes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the harbor sank, the field has sunk.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Ants dig.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Ants dig.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the tower sinks, the engine freezes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Fred was painting, the field sank.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Gina must be busy.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the engine shook, the engine has burned.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Gina must be hungry.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the engine shook, the tower has sunk.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Ivy must be busy.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the tower is hungry, we must fill the engine.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the tower is hungry, we must fill the engine.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the engine sank, the school has shaken.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Hal is busy, Hal is ready.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the school freezes, the tower burns.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Gina knows that the school burned.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may hail tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the engine had shaken, the tower would have frozen.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must fill the engine.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Fred must be busy.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must file the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Ivy knows that the engine shook.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Ivy must be calm.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the field freezes, the harbor burns.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must copy the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Ivy believes that the engine might burn.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Ivy believes that the engine might burn.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Gina said that the school cracked because the harbor shook.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Gina said that the school cracked because the harbor shook.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Gina must be calm.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Fred said that the school shook because the field burned.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Fred said that the school shook because the field burned.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Fred was writing, the harbor froze.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the harbor had sunk, the harbor would have cracked.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Jon is ready, Hal is ready.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Jon said that the field burned because the tower cracked.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Jon said that the field burned because the tower cracked.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the field is ready, we must send the tower.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the field is ready, we must send the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Owls hoot.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Jon must be busy.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Hal believes that the engine might crack.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Hal believes that the engine might crack.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may hail tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the harbor freezes, the tower shakes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the field had cracked, the engine would have sunk.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Hal is ready, Gina is calm.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Owls hoot.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Horses run.",
+   "COLD": "contested",
+   "TRAINED": "generic",
+   "SHUFFLED": "generic",
+   "PRESET": "generic"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the field had burned, the school would have sunk.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may hail tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Cows graze.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Ivy knows that the harbor froze.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the harbor is calm, we must file the field.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the harbor is calm, we must file the field.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Jon knows that the tower cracked.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Gina must be hungry.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the tower had cracked, the field would have burned.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Hal said that the field froze because the tower burned.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Hal said that the field froze because the tower burned.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Ivy must be calm.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must file the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the field burns, the harbor cracks.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Gina believes that the field might freeze.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Gina believes that the field might freeze.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Cows graze.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the field freezes, the school burns.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may copy the school now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must copy the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must file the engine.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Hal believes that the tower might burn.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Hal believes that the tower might burn.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Gina believes that the harbor might freeze.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Gina believes that the harbor might freeze.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may hail tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Horses run.",
+   "COLD": "contested",
+   "TRAINED": "generic",
+   "SHUFFLED": "generic",
+   "PRESET": "generic"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the engine shook, the harbor has shaken.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may hail tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Ivy must be calm.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the field freezes, the harbor shakes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the field is calm, we must file the school.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the field is calm, we must file the school.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may send the school now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Ivy said that the school burned because the school shook.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Ivy said that the school burned because the school shook.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Fred is busy, Ivy is calm.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may fill the harbor now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must send the field.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Owls hoot.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the tower is hungry, we must send the engine.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the tower is hungry, we must send the engine.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the harbor sank, the tower has frozen.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Ivy is calm, Ivy is busy.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Hal said that the tower burned because the harbor froze.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Hal said that the tower burned because the harbor froze.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the tower is busy, we must send the tower.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the tower is busy, we must send the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must send the field.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Hal must be ready.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Hal said that the engine shook because the engine burned.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Hal said that the engine shook because the engine burned.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may file the harbor now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Ivy believes that the tower might freeze.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Ivy believes that the tower might freeze.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the field is ready, we must file the harbor.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the field is ready, we must file the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must file the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the harbor is busy, we must copy the field.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the harbor is busy, we must copy the field.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the school sinks, the harbor shakes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Hal knows that the engine burned.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Jon believes that the engine might burn.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Jon believes that the engine might burn.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Gina was writing, the engine shook.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Jon knows that the tower cracked.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the engine had sunk, the engine would have burned.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Hal knows that the school burned.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Gina was writing, the harbor burned.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "temporal",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Ivy was running, the school sank.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Hal was painting, the school sank.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may copy the harbor now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Jon must be ready.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the engine freezes, the school freezes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Cows graze.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Gina knows that the harbor burned.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the harbor shook, the school has shaken.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Ivy believes that the tower might freeze.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Ivy believes that the tower might freeze.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Hal is busy, Ivy is calm.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Gina knows that the field cracked.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Ivy said that the harbor burned because the field sank.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Ivy said that the harbor burned because the field sank.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Hal was writing, the tower froze.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the harbor shakes, the tower sinks.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the engine burns, the harbor sinks.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may send the school now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Gina believes that the school might burn.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Gina believes that the school might burn.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Ivy is calm, Jon is hungry.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Ivy believes that the tower might freeze.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Ivy believes that the tower might freeze.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Gina believes that the field might burn.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Gina believes that the field might burn.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Owls hoot.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the school had sunk, the harbor would have cracked.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may copy the engine now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must copy the school.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Jon believes that the field might freeze.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Jon believes that the field might freeze.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Gina knows that the tower cracked.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Fred is ready, Fred is calm.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the harbor had burned, the engine would have frozen.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may file the harbor now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Jon believes that the engine might shake.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Jon believes that the engine might shake.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Hal is busy, Fred is hungry.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the school shakes, the tower shakes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the harbor is busy, we must copy the harbor.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the harbor is busy, we must copy the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may send the engine now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the harbor is hungry, we must send the harbor.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the harbor is hungry, we must send the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Gina believes that the school might freeze.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Gina believes that the school might freeze.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may hail tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Ivy believes that the school might burn.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Ivy believes that the school might burn.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the field cracks, the harbor freezes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the field shakes, the school freezes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the school froze, the engine has burned.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the school cracked, the school has cracked.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the harbor sank, the school has frozen.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may hail tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Gina said that the field sank because the harbor froze.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Gina said that the field sank because the harbor froze.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must file the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Gina was running, the field shook.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Fred was running, the field burned.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "temporal",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the school froze, the school has cracked.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Fred believes that the harbor might shake.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Fred believes that the harbor might shake.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the harbor had sunk, the engine would have burned.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the harbor had sunk, the engine would have burned.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the field had shaken, the field would have frozen.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Cows graze.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the engine is calm, we must fill the engine.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the engine is calm, we must fill the engine.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may fill the tower now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Gina said that the school froze because the school froze.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Gina said that the school froze because the school froze.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Hal knows that the school froze.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Jon is calm, Hal is busy.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the harbor is busy, we must fill the tower.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the harbor is busy, we must fill the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Jon knows that the field froze.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Fred was running, the engine burned.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "temporal",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Owls hoot.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the field had shaken, the field would have shaken.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Gina knows that the field sank.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Jon believes that the harbor might sink.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Jon believes that the harbor might sink.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Ivy must be calm.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must copy the field.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Ivy said that the engine burned because the engine sank.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Ivy said that the engine burned because the engine sank.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must copy the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must fill the school.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the tower sank, the tower has cracked.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Fred is calm, Ivy is ready.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may send the engine now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MUST_O",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "You must fill the harbor.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Fred knows that the field cracked.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Hal must be hungry.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Fred is ready, Jon is ready.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Fred said that the field shook because the school froze.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Fred said that the field shook because the school froze.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Gina is busy, Gina is hungry.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the engine shook, the field has shaken.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may fill the tower now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Jon said that the school burned because the field sank.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Jon said that the school burned because the field sank.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the field burns, the engine freezes.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "attitude:say",
+   "gold": "report",
+   "text": "Hal said that the tower sank because the engine sank.",
+   "COLD": "report",
+   "TRAINED": "report",
+   "SHUFFLED": "report",
+   "PRESET": "report"
+  },
+  {
+   "family": "SAYBEC",
+   "contestedFamily": false,
+   "cue": "mark:because",
+   "gold": "cause",
+   "text": "Hal said that the tower sank because the engine sank.",
+   "COLD": "cause",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "CF",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "counterfactual",
+   "text": "If the engine had shaken, the engine would have frozen.",
+   "COLD": "counterfactual",
+   "TRAINED": "counterfactual",
+   "SHUFFLED": "counterfactual",
+   "PRESET": "counterfactual"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Wolves hunt.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "MAY_P",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "permission",
+   "text": "You may copy the field now.",
+   "COLD": "contested",
+   "TRAINED": "permission",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may storm tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "permission",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the harbor froze, the harbor has frozen.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "cause"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Fred was writing, the harbor shook.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "IND",
+   "contestedFamily": false,
+   "cue": "mark:if",
+   "gold": "condition",
+   "text": "If the field shakes, the field cracks.",
+   "COLD": "condition",
+   "TRAINED": "condition",
+   "SHUFFLED": "condition",
+   "PRESET": "condition"
+  },
+  {
+   "family": "KNOW",
+   "contestedFamily": false,
+   "cue": "attitude:know",
+   "gold": "knowledge",
+   "text": "Jon knows that the engine cracked.",
+   "COLD": "knowledge",
+   "TRAINED": "knowledge",
+   "SHUFFLED": "knowledge",
+   "PRESET": "knowledge"
+  },
+  {
+   "family": "MUST_E",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "necessity",
+   "text": "Fred must be busy.",
+   "COLD": "contested",
+   "TRAINED": "necessity",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  },
+  {
+   "family": "WHILE_C",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "concession",
+   "text": "While Gina is hungry, Fred is ready.",
+   "COLD": "contested",
+   "TRAINED": "concession",
+   "SHUFFLED": "concession",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "SINCE_T",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "temporal",
+   "text": "Since the tower burned, the harbor has frozen.",
+   "COLD": "contested",
+   "TRAINED": "temporal",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Horses run.",
+   "COLD": "contested",
+   "TRAINED": "generic",
+   "SHUFFLED": "generic",
+   "PRESET": "generic"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "attitude:believe",
+   "gold": "belief",
+   "text": "Jon believes that the engine might crack.",
+   "COLD": "belief",
+   "TRAINED": "belief",
+   "SHUFFLED": "belief",
+   "PRESET": "belief"
+  },
+  {
+   "family": "BELIEVE",
+   "contestedFamily": false,
+   "cue": "aux:might",
+   "gold": "possibility",
+   "text": "Jon believes that the engine might crack.",
+   "COLD": "contested",
+   "TRAINED": "possibility",
+   "SHUFFLED": "possibility",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Wolves hunt.",
+   "COLD": "missing",
+   "TRAINED": "missing",
+   "SHUFFLED": "missing",
+   "PRESET": "missing"
+  },
+  {
+   "family": "WHILE_T",
+   "contestedFamily": true,
+   "cue": "mark:while",
+   "gold": "temporal",
+   "text": "While Ivy was painting, the harbor froze.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "temporal"
+  },
+  {
+   "family": "GEN",
+   "contestedFamily": true,
+   "cue": "bare-plural-subject",
+   "gold": "generic",
+   "text": "Horses run.",
+   "COLD": "contested",
+   "TRAINED": "generic",
+   "SHUFFLED": "generic",
+   "PRESET": "generic"
+  },
+  {
+   "family": "MAY_E",
+   "contestedFamily": true,
+   "cue": "aux:may",
+   "gold": "possibility",
+   "text": "It may hail tomorrow.",
+   "COLD": "contested",
+   "TRAINED": "contested",
+   "SHUFFLED": "contested",
+   "PRESET": "possibility"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "mark:since",
+   "gold": "cause",
+   "text": "Since the field is hungry, we must fill the tower.",
+   "COLD": "contested",
+   "TRAINED": "cause",
+   "SHUFFLED": "cause",
+   "PRESET": "cause"
+  },
+  {
+   "family": "SINCE_C",
+   "contestedFamily": true,
+   "cue": "aux:must",
+   "gold": "obligation",
+   "text": "Since the field is hungry, we must fill the tower.",
+   "COLD": "contested",
+   "TRAINED": "obligation",
+   "SHUFFLED": "obligation",
+   "PRESET": "necessity"
+  }
+ ],
+ "nestRows": [
+  {
+   "family": "SAYBEC",
+   "text": "Gina said that the school shook because the engine burned.",
+   "ok": false,
+   "show": "say cause(burn)"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Gina said that the school froze because the field sank.",
+   "ok": true,
+   "show": "say report(froze cause(sank))"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Ivy believes that the field might sink.",
+   "ok": true,
+   "show": "believe belief(sink [possibility])"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Jon said that the field froze because the engine shook.",
+   "ok": false,
+   "show": "say report(froze)"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Jon believes that the engine might sink.",
+   "ok": true,
+   "show": "believe belief(sink [possibility])"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Gina said that the harbor burned because the field burned.",
+   "ok": true,
+   "show": "say report(burn cause(burn))"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Gina said that the engine burned because the field cracked.",
+   "ok": true,
+   "show": "say report(burn cause(crack))"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Gina said that the harbor shook because the school burned.",
+   "ok": false,
+   "show": "say cause(burn)"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Ivy believes that the engine might burn.",
+   "ok": true,
+   "show": "believe belief(burn [possibility])"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Gina said that the school cracked because the harbor shook.",
+   "ok": false,
+   "show": "say report(crack)"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Fred said that the school shook because the field burned.",
+   "ok": false,
+   "show": "say cause(burn)"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Jon said that the field burned because the tower cracked.",
+   "ok": true,
+   "show": "say report(burn cause(crack))"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Hal believes that the engine might crack.",
+   "ok": true,
+   "show": "believe belief(crack [possibility])"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Hal said that the field froze because the tower burned.",
+   "ok": true,
+   "show": "say report(froze cause(burn))"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Gina believes that the field might freeze.",
+   "ok": true,
+   "show": "believe belief(freeze [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Hal believes that the tower might burn.",
+   "ok": true,
+   "show": "believe belief(burn [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Gina believes that the harbor might freeze.",
+   "ok": true,
+   "show": "believe belief(freeze [possibility])"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Ivy said that the school burned because the school shook.",
+   "ok": false,
+   "show": "say report(burn)"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Hal said that the tower burned because the harbor froze.",
+   "ok": true,
+   "show": "say report(burn cause(froze))"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Hal said that the engine shook because the engine burned.",
+   "ok": false,
+   "show": "say cause(burn)"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Ivy believes that the tower might freeze.",
+   "ok": true,
+   "show": "believe belief(freeze [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Jon believes that the engine might burn.",
+   "ok": true,
+   "show": "believe belief(burn [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Ivy believes that the tower might freeze.",
+   "ok": true,
+   "show": "believe belief(freeze [possibility])"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Ivy said that the harbor burned because the field sank.",
+   "ok": true,
+   "show": "say report(burn cause(sank))"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Gina believes that the school might burn.",
+   "ok": true,
+   "show": "believe belief(burn [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Ivy believes that the tower might freeze.",
+   "ok": true,
+   "show": "believe belief(freeze [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Gina believes that the field might burn.",
+   "ok": true,
+   "show": "believe belief(burn [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Jon believes that the field might freeze.",
+   "ok": true,
+   "show": "believe belief(freeze [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Jon believes that the engine might shake.",
+   "ok": true,
+   "show": "believe belief(shake [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Gina believes that the school might freeze.",
+   "ok": true,
+   "show": "believe belief(freeze [possibility])"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Ivy believes that the school might burn.",
+   "ok": true,
+   "show": "believe belief(burn [possibility])"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Gina said that the field sank because the harbor froze.",
+   "ok": true,
+   "show": "say report(sank cause(froze))"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Fred believes that the harbor might shake.",
+   "ok": true,
+   "show": "believe belief(shake [possibility])"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Gina said that the school froze because the school froze.",
+   "ok": true,
+   "show": "say report(froze cause(froze))"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Jon believes that the harbor might sink.",
+   "ok": true,
+   "show": "believe belief(sink [possibility])"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Ivy said that the engine burned because the engine sank.",
+   "ok": true,
+   "show": "say report(burn cause(sank))"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Fred said that the field shook because the school froze.",
+   "ok": false,
+   "show": "say cause(froze)"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Jon said that the school burned because the field sank.",
+   "ok": true,
+   "show": "say report(burn cause(sank))"
+  },
+  {
+   "family": "SAYBEC",
+   "text": "Hal said that the tower sank because the engine sank.",
+   "ok": true,
+   "show": "say report(sank cause(sank))"
+  },
+  {
+   "family": "BELIEVE",
+   "text": "Jon believes that the engine might crack.",
+   "ok": true,
+   "show": "believe belief(crack [possibility])"
+  }
+ ],
+ "verdicts": [
+  {
+   "id": "Q1 competency without learning: single-sense multi-cue readings are right cold as often as trained",
+   "held": true,
+   "detail": "COLD 107/120, TRAINED 107/120"
+  },
+  {
+   "id": "Q2 cold, a one-cue reading is never decided: every contested item is contested or missing",
+   "held": true,
+   "detail": "COLD right 0/220"
+  },
+  {
+   "id": "Q3 learning by context beats the shuffled null on contested items (McNemar p < 0.05)",
+   "held": true,
+   "detail": "{\"aOnly\":36,\"bOnly\":0,\"p\":1.4551915228366858e-11}"
+  },
+  {
+   "id": "Q4 learned competency beats the preset first sense on contested items (McNemar p < 0.05)",
+   "held": true,
+   "detail": "{\"aOnly\":84,\"bOnly\":21,\"p\":2.0785234804172304e-10}"
+  },
+  {
+   "id": "Q5 the contested rate falls from cold to trained",
+   "held": true,
+   "detail": "COLD 208, TRAINED 41"
+  },
+  {
+   "id": "Q6 nesting is found: every nested statement's outer reading takes the clause the inner reading lives in",
+   "held": false,
+   "detail": "32/40"
+  }
+ ]
+}
