@@ -49,9 +49,9 @@ const GEO = { name: "geographer", by: "owner", why: "reads two leads as one plac
 const DEMO = { name: "demographer", by: "owner", why: "reads two leads as one population", terrain: "Lens", frame: "people",
   probes: [{ name: "population", lands: "Entity", power: 0.3, powerFrom: "ledger row 15", rule: "relative difference at most tol", tol: 0.1 }] };
 const file = (w, name, o) => { const f = path.join(w.d, name); fs.writeFileSync(f, JSON.stringify(o)); return f; };
-const ans = (w, writer, sha, side, probe, value) => w.put(writer, { kind: "probe-answer", cell: "INS·Figure", addr: `answer:${sha}:${side}:${probe}`, body: { pair: `pair:${sha}`, side, probe, value } });
+const ans = (w, writer, sha, side, probe, value) => w.put(writer, { kind: "probe-answer", cell: "SYN·Pattern", addr: `answer:${sha}:${side}:${probe}`, body: { pair: `pair:${sha}`, side, probe, value } });
 function seed(w) {
-  for (const k of ["probe-answer"]) w.put("khora", { kind: "kind", addr: `kind:${k}`, body: { name: k, cell: "INS·Figure", why: "t" } });
+  for (const k of ["probe-answer"]) w.put("khora", { kind: "kind", addr: `kind:${k}`, body: { name: k, cell: "SYN·Pattern", why: "t" } });
   // P1: the same place (area close, same region); readings by two writers
   ans(w, "khora", "aaaaaaaaaaaaaaaa", "a", "area", 3232); ans(w, "janus", "aaaaaaaaaaaaaaaa", "b", "area", 3230);
   ans(w, "khora", "aaaaaaaaaaaaaaaa", "a", "region", "Q1273"); ans(w, "janus", "aaaaaaaaaaaaaaaa", "b", "region", "Q1273");
@@ -126,10 +126,10 @@ test("a revision is admitted only if accuracy rises, false accepts do not and in
 });
 
 test("a probe-answer flagged as a referent id is not compared by id equality: the runner weaves a gap that says why", () => {
-  const w = world(); w.put("khora", { kind: "kind", addr: "kind:probe-answer", body: { name: "probe-answer", cell: "INS·Figure", why: "t" } });
+  const w = world(); w.put("khora", { kind: "kind", addr: "kind:probe-answer", body: { name: "probe-answer", cell: "SYN·Pattern", why: "t" } });
   const geo = { ...GEO, name: "container", probes: [{ name: "under", lands: "Link", power: 0.5, powerFrom: "t", rule: "strict equality" }] };
   w.run("--declare", file(w, "c.json", geo));
-  for (const side of ["a", "b"]) w.put("khora", { kind: "probe-answer", cell: "INS·Figure", addr: `answer:dddddddddddddddd:${side}:under`, body: { pair: "pair:dddddddddddddddd", side, probe: "under", value: "ref_77", referent: true } });
+  for (const side of ["a", "b"]) w.put("khora", { kind: "probe-answer", cell: "SYN·Pattern", addr: `answer:dddddddddddddddd:${side}:under`, body: { pair: "pair:dddddddddddddddd", side, probe: "under", value: "ref_77", referent: true } });
   const r = w.run(); assert.equal(r.code, 0, r.err);
   const v = by(w, "dddddddddddddddd", "container"); assert.equal(v.body.verdict, "gap"); assert.match(v.body.silent[0].why, /per document/);
 });

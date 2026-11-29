@@ -131,7 +131,6 @@ export const equivalenceBody = (pair, perspective, j) => ({ addr: `equivalence:$
 export const KINDS = Object.freeze({
   "equivalence-verdict": { cell: "EVA·Figure", why: "equivalent / different / gap for a declared perspective: no difference that makes a difference among the perspective's own probes; silent and powerless probes are listed, never counted as agreement; a hole is an entry" },
   "perspective": { cell: "DEF·Ground", why: "a declared perspective at an Interpretation terrain: its frame, its probes with their measured power, the terrain each lands on; bylined and fixed before either side is read" },
-  "probe-answer": { cell: "INS·Figure", why: "the answer one reading gave to one declared probe of one pair, with the address it was read from; written by whoever read, read by Penelope by kind" },
 });
 /** marksFor({ perspective, pair, judgement, perspectiveId, answerIds, log, by }) -> WeaveMark@1 marks for organs/weave-mark.mjs */
 export function marksFor({ perspective = null, pair = null, judgement = null, perspectiveId = null, answerIds = [], supersedes = null, log, by = "penelope.perspective" } = {}) {
