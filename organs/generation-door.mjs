@@ -55,7 +55,7 @@ export { swatch, SWATCH };
 // is untouched — this shape is the box's, every other shape is the mouth's.
 async function boxStance({ text = "", holon = null, level = "whole" } = {}) {
   try {
-    const { readStance, carriesStrain } = await kernelImport("khora", "native/organs/stance.js");
+    const { readStance, carriesStrain } = await kernelImport("zenodotus", "native/organs/stance.js");
     const t = String(text ?? "").trim();
     if (!t || !holon) return { answered: false, why: "a stance draw needs both the candidate text and the holon it is read against — a named gap, never a guess" };
     const r = readStance(t, holon, { level });

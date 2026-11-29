@@ -59,15 +59,15 @@ let LOADED = null;
 export async function loadKhora() {
   if (LOADED) return LOADED;
   const [CR, P, TL, HLM, DV, DECL, RZ] = await Promise.all([
-    kernelImport("khora", "native/organs/claim-realize.js"),
-    kernelImport("khora", "native/adapters/text/english-parser.js"),
-    kernelImport("khora", "native/kernel/task-log.js"),
-    kernelImport("khora", "native/organs/hyperlexicon.js"),
-    kernelImport("khora", "native/organs/derivation.js"),
-    kernelImport("khora", "native/interpretation/declarations.js"),
-    kernelImport("khora", "native/kernel/eot-realize.js"),
+    kernelImport("zenodotus", "native/organs/claim-realize.js"),
+    kernelImport("zenodotus", "native/adapters/text/english-parser.js"),
+    kernelImport("zenodotus", "native/kernel/task-log.js"),
+    kernelImport("zenodotus", "native/organs/hyperlexicon.js"),
+    kernelImport("zenodotus", "native/organs/derivation.js"),
+    kernelImport("zenodotus", "native/interpretation/declarations.js"),
+    kernelImport("zenodotus", "native/kernel/eot-realize.js"),
   ]);
-  const priorPath = kernelPath("khora", "native/priors/parser-eng-ewt.json");
+  const priorPath = kernelPath("janus", "priors/parser-eng-ewt.json");
   const priorJson = JSON.parse(fs.readFileSync(priorPath, "utf8"));
   const model = P.loadModel(priorJson);
   const hl = HLM.makeHyperlexicon(TL);

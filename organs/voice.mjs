@@ -33,7 +33,7 @@ import { kernelImport, WORKSPACE_ROOT } from "./kernel-reach.mjs";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-const { verifyQuotes } = await kernelImport("khora", "native/organs/quotes.js");
+const { verifyQuotes } = await kernelImport("zenodotus", "native/organs/quotes.js");
 
 const MODEL = process.env.PYTHIA_MODEL ?? "gemma2:2b";
 const TEMP = Number(process.env.PYTHIA_TEMP ?? 0.6);

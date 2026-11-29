@@ -22,7 +22,7 @@ export const KINDS = Object.freeze({
   "reason-standing": { cell: "EVA·Pattern", why: "a reading shape tested against every credit in the log by khora trail-rules M4 (nomination and held-out third against seeded shuffles); EVA·Pattern when it passed" },
 });
 let U = null, TR = null, EO = null;
-const kit = async () => { U ??= await kernelImport("khora", "native/kernel/undecided.js"); TR ??= await kernelImport("khora", "native/kernel/trail-rules.js"); EO ??= await kernelImport("janus", "native/organs/eo.js"); return { U, TR, EO }; };
+const kit = async () => { U ??= await kernelImport("zenodotus", "native/kernel/undecided.js"); TR ??= await kernelImport("zenodotus", "native/kernel/trail-rules.js"); EO ??= await kernelImport("janus", "native/organs/eo.js"); return { U, TR, EO }; };
 const write = (kind, { addr, body, of = [], how, by }) => {
   const r = weaveMark({ by, log: LOG, kind, cell: KINDS[kind].cell, addr, body, of, witness: { how }, declare: { why: KINDS[kind].why } });
   return { kind, addr, ok: !!r.ok, id: r.id ?? null, refused: r.ok ? null : (r.reason ?? r.code ?? r.error ?? "refused") };

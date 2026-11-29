@@ -24,12 +24,12 @@
 import { kernelImport } from "./kernel-reach.mjs";
 
 // The kernel is reached through organs/kernel-reach.mjs (typed khora-absent when the sibling is not there).
-const { makeNotes, noteId, sourceOfWitness, CUT_PREFIX } = await kernelImport("khora", "native/kernel/notes.js");
-const { makeCommitments, KINDS } = await kernelImport("khora", "native/kernel/commitments.js");
-const { makeMeasuredLoop } = await kernelImport("khora", "native/kernel/measured-loop.js");
-const { TERRAIN_BY_DOMAIN } = await kernelImport("khora", "native/kernel/cube.js");
-const { userTurnOperation } = await kernelImport("khora", "native/adapters/chat/user-turns.js");
-const { FIRST_PERSON, NEGATION_WORDS, ANAPHORIC_PRONOUNS, INTERROGATIVE_PRONOUNS } = await kernelImport("khora", "native/adapters/text/priors.js");
+const { makeNotes, noteId, sourceOfWitness, CUT_PREFIX } = await kernelImport("zenodotus", "native/kernel/notes.js");
+const { makeCommitments, KINDS } = await kernelImport("zenodotus", "native/kernel/commitments.js");
+const { makeMeasuredLoop } = await kernelImport("zenodotus", "native/kernel/measured-loop.js");
+const { TERRAIN_BY_DOMAIN } = await kernelImport("zenodotus", "native/kernel/cube.js");
+const { userTurnOperation } = await kernelImport("zenodotus", "native/adapters/chat/user-turns.js");
+const { FIRST_PERSON, NEGATION_WORDS, ANAPHORIC_PRONOUNS, INTERROGATIVE_PRONOUNS } = await kernelImport("zenodotus", "native/adapters/text/priors.js");
 
 export const LEDGER_RECORD_SCHEMA = "EONotesLedgerRecord@1";
 export const GIVER = "the person at the door";

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cellDistance, cellsOf, equivalence, relationsOf, cellStop } from "./mechanical-reason.mjs";
 
-const HAVE = process.env.KHORA_HOME || (await (async () => { try { await import("./kernel-reach.mjs").then(m => m.kernelImport("khora", "native/reading-one.mjs")); return true; } catch { return false; } })());
+const HAVE = process.env.KHORA_HOME || (await (async () => { try { await import("./kernel-reach.mjs").then(m => m.kernelImport("zenodotus", "native/reading-one.mjs")); return true; } catch { return false; } })());
 
 test("cellDistance: identical is zero, disjoint is large", () => {
   assert.equal(cellDistance({ a: 3, b: 2 }, { a: 3, b: 2 }), 0);

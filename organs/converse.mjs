@@ -38,7 +38,7 @@ export const KINDS = Object.freeze({
 });
 async function loadDeps() {
   const K = await loadKhora();
-  const [RD, QG] = await Promise.all([kernelImport("khora", "native/reading.js"), kernelImport("khora", "native/adapters/text/question-grammar.en.js")]);
+  const [RD, QG] = await Promise.all([kernelImport("zenodotus", "native/reading.js"), kernelImport("zenodotus", "native/adapters/text/question-grammar.en.js")]);
   return { K, RD, QG };
 }
 const featsHas = (row, kv) => String(row?.feats ?? "").split("|").includes(kv); // a UD feature, read as the reader wrote it

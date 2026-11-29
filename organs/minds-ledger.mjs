@@ -18,9 +18,9 @@
 import { kernelImport } from "./kernel-reach.mjs";
 
 // The kernel is reached through organs/kernel-reach.mjs (typed khora-absent when the sibling is not there).
-const { makeNotes, noteId } = await kernelImport("khora", "native/kernel/notes.js");
-const { makeCommitments, KINDS, STANDINGS } = await kernelImport("khora", "native/kernel/commitments.js");
-const { makeMeasuredLoop } = await kernelImport("khora", "native/kernel/measured-loop.js");
+const { makeNotes, noteId } = await kernelImport("zenodotus", "native/kernel/notes.js");
+const { makeCommitments, KINDS, STANDINGS } = await kernelImport("zenodotus", "native/kernel/commitments.js");
+const { makeMeasuredLoop } = await kernelImport("zenodotus", "native/kernel/measured-loop.js");
 
 const N = makeNotes();
 const C = makeCommitments();

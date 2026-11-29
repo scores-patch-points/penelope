@@ -39,8 +39,8 @@ import { createHash } from "node:crypto";
 import { kernelImport } from "./kernel-reach.mjs";
 
 // The kernel is reached through organs/kernel-reach.mjs (typed khora-absent when the sibling is not there).
-const { requireExperiencer } = await kernelImport("khora", "native/organs/experiencer.js");
-const { deriveTension } = await kernelImport("khora", "native/kernel/dynamics.js");
+const { requireExperiencer } = await kernelImport("zenodotus", "native/organs/experiencer.js");
+const { deriveTension } = await kernelImport("zenodotus", "native/kernel/dynamics.js");
 
 const freeze = Object.freeze;
 

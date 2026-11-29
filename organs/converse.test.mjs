@@ -127,7 +127,7 @@ T("V4 LICENCE: with no definition no verdict is ever follows or both", async () 
   assert.ok(checked > 0, "conversations without a definition were exercised");
 });
 T("V5 READ-BACK and V6 GENERATED: each answer is the grammar's writing of its own record, built only from the reader's rows; a follows sentence read back gives the asked relation", async (t) => {
-  const o = await runAll(), R = await kernelImport("khora", "native/reading.js"), W = await loadWriter("eng"); let rewritten = 0, readBack = 0, voids = 0;
+  const o = await runAll(), R = await kernelImport("zenodotus", "native/reading.js"), W = await loadWriter("eng"); let rewritten = 0, readBack = 0, voids = 0;
   for (const { conv, said } of o.saidLog) {
     const lemmas = new Set([...conv.state.premises.values(), ...conv.state.denied.values()].flatMap((p) => (p.rows ?? []).map((r) => r.lemma)));
     if (said.void) { assert.deepEqual([said.text, said.records], [[], []]); voids += 1; continue; }

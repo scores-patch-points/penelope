@@ -46,9 +46,9 @@ import { ProvenanceLedger, byteRange } from "./generation/provenance.mjs";
 
 // Sibling checkouts, resolved by organs/kernel-reach.mjs (typed-absent when missing).
 const { lintGfp } = await kernelImport("janus", "native/organs/reasoning-lint.js");
-const { lintCodeGoal } = await kernelImport("khora", "native/organs/code-goal-lint.js");
-const { claimFromTriple } = await kernelImport("khora", "native/kernel/gfp-claim.js");
-const { parseDeclarations } = await kernelImport("khora", "native/adapters/text/code-structure.js");
+const { lintCodeGoal } = await kernelImport("zenodotus", "native/organs/code-goal-lint.js");
+const { claimFromTriple } = await kernelImport("zenodotus", "native/kernel/gfp-claim.js");
+const { parseDeclarations } = await kernelImport("zenodotus", "native/adapters/text/code-structure.js");
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);

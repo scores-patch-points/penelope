@@ -30,7 +30,7 @@ T("compose re-heads parts into one clause: the predicate is root, the subject an
   assert.deepEqual(out.map((r) => r.id), [1, 2, 3, 4]);
 });
 T("the canonical reader's own rows, cored, recorded and written, give the clause back through the grammar (60 seeded clauses), and the discourse adverb is not part of the core", async () => {
-  const R = await kernelImport("khora", "native/reading.js"), W = await loadWriter("eng");
+  const R = await kernelImport("zenodotus", "native/reading.js"), W = await loadWriter("eng");
   const N = ["Zorblat", "Quenlo", "Marivel", "Pell", "Bladunzor", "Nublagor"]; let s = 7, n = 0; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   for (let i = 0; i < 60; i += 1) {
     const a = N[Math.floor(r() * N.length)], b = N[Math.floor(r() * N.length)], neg = r() < 0.3;

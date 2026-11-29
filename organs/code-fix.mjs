@@ -36,8 +36,8 @@ import { kernelImport } from "./kernel-reach.mjs";
 // The judge (janus) and the claim organs (khora) are sibling checkouts: resolved
 // by organs/kernel-reach.mjs, typed-absent (janus-absent / khora-absent) if not there.
 const { lintGfp, lintReport } = await kernelImport("janus", "native/organs/reasoning-lint.js");
-const { lintCodeGoal, atomClause } = await kernelImport("khora", "native/organs/code-goal-lint.js");
-const { claimFromTriple } = await kernelImport("khora", "native/kernel/gfp-claim.js");
+const { lintCodeGoal, atomClause } = await kernelImport("zenodotus", "native/organs/code-goal-lint.js");
+const { claimFromTriple } = await kernelImport("zenodotus", "native/kernel/gfp-claim.js");
 
 const execFileP = promisify(execFile);
 

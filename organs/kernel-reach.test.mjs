@@ -191,10 +191,10 @@ test("resolver: env override wins; typed absence names the path it looked at; pr
     process.env.JANUS_HOME = path.join(fake, "no-such-janus");
     const R = await freshResolver();
     assert.equal(R.kernelHome("khora"), fake);
-    assert.equal((await R.kernelImport("khora", "native/x.js")).answer, 42);
+    assert.equal((await R.kernelImport("zenodotus", "native/x.js")).answer, 42);
     assert.equal(R.kernelHas("khora", "native/x.js"), true);
     // file missing inside a present checkout: typed, names the file
-    await assert.rejects(() => R.kernelImport("khora", "native/gone.js"), (e) => e instanceof R.KernelAbsentError && e.code === "khora-absent" && e.reason === "file-missing" && e.looked === path.join(fake, "native", "gone.js"));
+    await assert.rejects(() => R.kernelImport("zenodotus", "native/gone.js"), (e) => e instanceof R.KernelAbsentError && e.code === "khora-absent" && e.reason === "file-missing" && e.looked === path.join(fake, "native", "gone.js"));
     // checkout missing: typed, names the home it looked at
     await assert.rejects(() => R.kernelImport("janus", "native/organs/reasoning-lint.js"), (e) => e.code === "janus-absent" && e.reason === "home-missing" && e.looked === path.join(fake, "no-such-janus"));
     // kernelImportOr: absence -> fallback; a BROKEN present module still throws
@@ -203,7 +203,7 @@ test("resolver: env override wins; typed absence names the path it looked at; pr
     await assert.rejects(() => R.kernelImportOr("khora", "native/broken.js"), (e) => !(e instanceof R.KernelAbsentError));
     // a present module whose OWN sibling reach is missing is re-typed, not left as a bare module-not-found
     fs.writeFileSync(path.join(fake, "native", "chain.js"), `import "${path.join(fake, "no-such-janus", "native", "organs", "lint.js").replace(/\\/g, "/")}";\n`);
-    await assert.rejects(() => R.kernelImport("khora", "native/chain.js"), (e) => e.code === "janus-absent");
+    await assert.rejects(() => R.kernelImport("zenodotus", "native/chain.js"), (e) => e.code === "janus-absent");
     // unknown repo: a TypeError, never a guessed path
     assert.throws(() => R.kernelHome("heimdal"), TypeError);
   } finally {

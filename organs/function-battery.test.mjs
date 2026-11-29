@@ -12,7 +12,7 @@ const skip = kernelHas("khora", "native/kernel/contest.js") ? false : "khora-abs
 const T = (name, fn) => test(name, { skip }, fn);
 const lcg = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const pick = (r, a) => a[Math.floor(r() * a.length)];
-const K = (rel) => kernelImport("khora", "native/" + rel);
+const K = (rel) => kernelImport("zenodotus", "native/" + rel);
 
 // ───────────────────────────── M2 — obligation: an injunction persists until discharged ─────────────────────────────
 T("M2 obligation: carryObligations adds one to every open obligation and leaves a discharged one alone (500 seeded folds)", async () => {

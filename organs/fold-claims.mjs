@@ -12,7 +12,7 @@ import { kernelImport } from "./kernel-reach.mjs";
 
 // The FoldRecord@1 store lives in khora; resolved by organs/kernel-reach.mjs
 // (typed khora-absent when the sibling is not there).
-const foldRecord = await kernelImport("khora", "native/the-fold/fold-record.js");
+const foldRecord = await kernelImport("zenodotus", "native/the-fold/fold-record.js");
 const { claimAt, pointerOf, holonOfSource } = foldRecord;
 
 export const { appendClaims, claimsAt, projectRecord, spokenFrom } = foldRecord;

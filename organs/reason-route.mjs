@@ -26,7 +26,7 @@ const ISO1 = Object.fromEntries(Object.entries(ISO3).map(([a, b]) => [b, a]));
 let DEPS = null;
 export async function routeDeps() {
   if (DEPS) return DEPS;
-  const [RD, QG, RN, CT, K] = await Promise.all([kernelImport("khora", "native/reading.js"), kernelImport("khora", "native/adapters/text/question-grammar.en.js"), kernelImport("janus", "native/organs/reasoning-flow.js"), kernelImport("janus", "native/organs/cue-transfer.mjs"), loadKhora()]);
+  const [RD, QG, RN, CT, K] = await Promise.all([kernelImport("zenodotus", "native/reading.js"), kernelImport("zenodotus", "native/adapters/text/question-grammar.en.js"), kernelImport("janus", "native/organs/reasoning-flow.js"), kernelImport("janus", "native/organs/cue-transfer.mjs"), loadKhora()]);
   DEPS = { RD, QG, RN, CT, K, cues: new Map() }; return DEPS;
 }
 

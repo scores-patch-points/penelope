@@ -12,7 +12,7 @@ import { kernelImport, kernelHas } from "./kernel-reach.mjs";
 
 export const haveRouter = () => kernelHas("khora", "native/kernel/stigmergy.js") && kernelHas("khora", "native/kernel/trail-rules.js") && kernelHas("janus", "native/organs/reasoning-library.js");
 export async function routerDeps() {
-  const [S, TR, L, P] = await Promise.all([kernelImport("khora", "native/kernel/stigmergy.js"), kernelImport("khora", "native/kernel/trail-rules.js"), kernelImport("janus", "native/organs/reasoning-library.js"), kernelImport("janus", "native/organs/reasoning-problems.js")]);
+  const [S, TR, L, P] = await Promise.all([kernelImport("zenodotus", "native/kernel/stigmergy.js"), kernelImport("zenodotus", "native/kernel/trail-rules.js"), kernelImport("janus", "native/organs/reasoning-library.js"), kernelImport("janus", "native/organs/reasoning-problems.js")]);
   return { S, TR, L, P };
 }
 

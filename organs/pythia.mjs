@@ -26,7 +26,7 @@ import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import { stackDigest } from "./stack-digest.mjs";
 import { kernelImport, WORKSPACE_ROOT } from "./kernel-reach.mjs";
-const { verifyQuotes } = await kernelImport("khora", "native/organs/quotes.js");
+const { verifyQuotes } = await kernelImport("zenodotus", "native/organs/quotes.js");
 
 const ROOT = WORKSPACE_ROOT;
 const MANIFEST_DIR = path.join(ROOT, "eo-teachings/manifest");

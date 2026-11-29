@@ -7,7 +7,7 @@ import { loadOrSkip, kernelImport } from "./kernel-reach.mjs";
 // This subject needs a sibling checkout (organs/kernel-reach.mjs). Absent, its tests SKIP with the typed reason named.
 const { mod: _subject, skip: _skip } = await loadOrSkip(async () => ({
   ...(await import("./telos.mjs")),
-  pathos: await kernelImport("khora", "native/organs/pathos.js"),
+  pathos: await kernelImport("zenodotus", "native/organs/pathos.js"),
 }));
 const { declareTelos, recordTelos, identityStanding, REFUSALS, VERDICTS, IDENTITY_VERDICTS, STATUSES, TELOS_SCHEMA, TELOS_REFUSAL_SCHEMA, TELOS_RECORD_SCHEMA, pathos } = _subject ?? {};
 const test = (name, fn) => _nodeTest(name, { skip: _skip }, fn);

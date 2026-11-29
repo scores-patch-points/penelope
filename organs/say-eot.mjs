@@ -18,7 +18,7 @@ import { kernelImport } from "./kernel-reach.mjs";
 let K = null;
 async function kernel() {
   if (K) return K;
-  const [E, Z, PS] = await Promise.all([kernelImport("khora", "native/kernel/eot-rich.js"), kernelImport("khora", "native/kernel/eot-realize.js"), kernelImport("khora", "native/the-fold/prior-source.mjs")]);
+  const [E, Z, PS] = await Promise.all([kernelImport("zenodotus", "native/kernel/eot-rich.js"), kernelImport("zenodotus", "native/kernel/eot-realize.js"), kernelImport("zenodotus", "native/the-fold/prior-source.mjs")]);
   K = { E, Z, PS }; return K;
 }
 const writers = new Map();

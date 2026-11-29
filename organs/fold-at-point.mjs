@@ -103,7 +103,7 @@ export async function selftest() {
   // STANCE INJECTED: the fold carries each claim's verdict when the caller
   // supplies readStance (the emergent stance organ). Omitted, byte-identical.
   try {
-    const { readStance } = await kernelImport("khora", "native/organs/stance.js");
+    const { readStance } = await kernelImport("zenodotus", "native/organs/stance.js");
     const withStance = foldAtPoint({ forWhom: "the one who keeps a memory in a box and must learn to let it go", indices, sections: [{ name: "s", aspect: "how memory works" }], organs: { readStance } });
     const claim0 = withStance.folds[0].claims[0];
     t("the fold carries a stance verdict per selected claim when injected", !!claim0 && !!claim0.stance && ["in_terms", "against", "off_being", "unnamed"].includes(claim0.stance.reading));

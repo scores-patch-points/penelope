@@ -7,9 +7,9 @@ import { loadOrSkip, kernelImport } from "./kernel-reach.mjs";
 const { mod: _subject, skip: _skip } = await loadOrSkip(async () => ({
   ...(await import("./notes-ledger.mjs")),
   ...(await import("./minds-ledger.mjs")),
-  sourceOfWitness: (await kernelImport("khora", "native/kernel/notes.js")).sourceOfWitness,
-  makeNotes: (await kernelImport("khora", "native/kernel/notes.js")).makeNotes,
-  idOf: (await kernelImport("khora", "native/kernel/commitments.js")).idOf,
+  sourceOfWitness: (await kernelImport("zenodotus", "native/kernel/notes.js")).sourceOfWitness,
+  makeNotes: (await kernelImport("zenodotus", "native/kernel/notes.js")).makeNotes,
+  idOf: (await kernelImport("zenodotus", "native/kernel/commitments.js")).idOf,
 }));
 const { openLedger, terrainsOf, defineBy, testBy, concedeBy, assertBy, runDialogue, mindsOf, mindWitness, REFUSALS, sourceOfWitness, makeNotes, idOf } = _subject ?? {};
 const test = (name, fn) => _nodeTest(name, { skip: _skip }, fn);

@@ -25,7 +25,7 @@ const ROOT = WORKSPACE_ROOT;
 const SCAN = [kernelPath("khora", "native"), path.join(ROOT, "holodeck")];
 const MANIFEST = path.join(ROOT, "eo-teachings/manifest");
 const CENSUS = kernelPath("khora", "native/docs/THE-MODULE-CENSUS.md");
-const { cellOf, GRAINS } = await kernelImport("khora", "native/kernel/cube.js");
+const { cellOf, GRAINS } = await kernelImport("zenodotus", "native/kernel/cube.js");
 const OPS = ["NUL", "SIG", "INS", "SEG", "CON", "SYN", "DEF", "EVA", "REC"];
 
 const SKIP = /node_modules|\/worktrees\/|\/tests?\/|\/eval\/|\.test\.|legacy-eoreader6\.1/;
