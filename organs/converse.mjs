@@ -100,16 +100,24 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
   }
   const clauseOf = new Map((w.clauses ?? []).map((c) => [c.id, c]));
   const sentenceOf = (clauseId) => Number(String(clauseId).slice(1, String(clauseId).indexOf(".")));
+  // an edge carries spans + end1/end2 + label, NOT a clause id; find its sentence by the
+  // span's start, and its lemma from that sentence's own parse rows (the reader lemmatized
+  // the verb there). This is the contract khora's read actually provides.
+  const sentenceBySpan = (edge) => { const at = edge.spans?.[0]?.start ?? -1; if (at < 0) return -1; const S = w.sentences ?? []; for (let i = 0; i < S.length; i++) { const a = S[i].offset ?? 0, b = S[i + 1]?.offset ?? Infinity; if (at >= a && at < b) return i; } return -1; };
+  // the edge label is the relation the reader extracted (right even when the parse mis-tags the
+  // verb); lemmatize it via the parse row of the same surface form, any upos.
+  const rowByForm = (edge, rows) => { const lab = String(edge.label ?? "").toLowerCase(); return (rows ?? []).find((r) => String(r.form ?? r.surface ?? "").toLowerCase() === lab) ?? null; };
+  const lemmaFromRows = (edge, rows) => { const r = rowByForm(edge, rows); return r?.lemma ?? (edge.label ? String(edge.label).toLowerCase() : null); };
   const polarContent = new Map(), sentencesWithEdge = new Set();
   // HEAR — every edge of the transcript; hearing is idempotent (the same span and witness add nothing), so earlier turns are re-heard at no cost and a late-admitted name lands now
   for (const e of w.edges ?? []) {
-    const si = sentenceOf(e.clause), mood = moods[si]?.form ?? "statement", c = clauseOf.get(e.clause), lemma = c?.predicate?.lemma;
+    const si = sentenceBySpan(e), rowsE = w.parse?.[si]?.rows ?? [], lemma = lemmaFromRows(e, rowsE), mood = moods[si]?.form ?? "statement";
     sentencesWithEdge.add(si);
     if (mood !== "statement") { if (mine(si)) { st.findings.questionEdges += 1; if (mood === "polar" && lemma) polarContent.set(si, { s: e.end1, o: e.end2, sFace: e.end1Face, oFace: e.end2Face, lemma }); } continue; }
-    if (!lemma) { if (mine(si)) refused.push({ type: "no_predicate_lemma", clause: e.clause }); continue; }
-    const sp = e.spans?.[0] ?? null, addr = sp ? `conv#${sp.start}-${sp.end}` : `conv#${e.clause}`, id = `${e.end1}|${lemma}|${e.end2}`;
+    if (!lemma) { if (mine(si)) refused.push({ type: "no_predicate_lemma", clause: e.label ?? null }); continue; }
+    const sp = e.spans?.[0] ?? null, addr = sp ? `conv#${sp.start}-${sp.end}` : `conv#s${si}`, id = `${e.end1}|${lemma}|${e.end2}`;
     if (e.polarity === "-") {
-      if (!st.denied.has(id)) st.denied.set(id, { addr, text: sp?.text ?? null, turn: k, rows: w.parse?.[si]?.rows ?? [], predId: c?.head ?? null });
+      if (!st.denied.has(id)) st.denied.set(id, { addr, text: sp?.text ?? null, turn: k, rows: w.parse?.[si]?.rows ?? [], predId: rowByForm(e, rowsE)?.id ?? null });
       const p = st.premises.get(id);
       if (p && !p.conceded) {
         const res = K.deriv.concedePremise(st.log, id, { trigger: `${addr}: ${sp?.text ?? "denied"}` });
@@ -119,7 +127,7 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
     }
     if (st.denied.has(id)) { if (mine(si)) refused.push({ type: "contradicts_a_denial", addr, why: `taken back earlier at ${st.denied.get(id).addr}; a conceded note stays conceded` }); continue; }
     st.log = K.hl.hear(st.log, { subject: e.end1Face, verb: lemma, object: e.end2Face, subjectFace: e.end1, objectFace: e.end2, spans: [{ at: addr, text: sp?.text ?? "" }], witness: `conv#s${si}` });
-    if (!st.premises.has(id)) st.premises.set(id, { id, addr, text: sp?.text ?? null, lemma, verbForm: c.predicate.head, s: e.end1, o: e.end2, sFace: e.end1Face, oFace: e.end2Face, conceded: null, turn: k, rows: w.parse?.[si]?.rows ?? [], predId: c?.head ?? null });
+    if (!st.premises.has(id)) st.premises.set(id, { id, addr, text: sp?.text ?? null, lemma, verbForm: e.label, s: e.end1, o: e.end2, sFace: e.end1Face, oFace: e.end2Face, conceded: null, turn: k, rows: w.parse?.[si]?.rows ?? [], predId: rowByForm(e, rowsE)?.id ?? null });
   }
   for (const [si, m] of moods.entries()) if (mine(si) && m.form === "statement" && !sentencesWithEdge.has(si) && !acts.length)
     refused.push({ type: "not_read_as_a_relation", sentence: w.sentences[si].text, why: "the reader found no relation between two admitted referents here (a name used only to start a sentence is not yet admitted)" });
