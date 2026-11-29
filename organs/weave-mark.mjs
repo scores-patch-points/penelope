@@ -27,6 +27,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import os from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { normalizeCell, describeCell } from "./glyph-record.mjs";
 
 export const MARK_SCHEMA = "WeaveMark@1";
 export const WEAVER = "penelope";
@@ -81,18 +82,23 @@ export function weaveMark(mark) {
   const a = admitMark(mark);
   if (!a.ok) { loom.refused += 1; return a; }
   if (!loom.on) { loom.refused += 1; return refuse(503, "loom_off", loom.why); }
+  // THE CELL IS A GLYPH: accept the dot-form or the glyph, and record BOTH (the glyph
+  // is the record; the dot-form and the other languages are its aliases).
+  let norm;
+  try { norm = normalizeCell(mark.cell); } catch (e) { loom.refused += 1; return refuse(400, "not_a_cell", mark.cell); }
+  const { cell, glyph } = norm, symbols = describeCell(glyph);
   try {
     const h = handleFor(mark.log), P = loom.P;
     let declared = false;
     const known = P.ground(h).kinds.find((k) => k.name === mark.kind);
     if (!known) {
       if (!mark.declare) { loom.refused += 1; return refuse(422, "undeclared_kind", `kind ${mark.kind} is not declared in log ${mark.log}; send declare: { why }`); }
-      P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${mark.kind}`, body: { name: mark.kind, cell: mark.cell, why: mark.declare.why, declared_by: mark.by } });
+      P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${mark.kind}`, body: { name: mark.kind, cell, glyph: "⊢+", why: mark.declare.why, declared_by: mark.by } });
       declared = true;
     }
-    const e = P.weave(h, { cell: mark.cell, kind: mark.kind, addr: mark.addr, body: mark.body, of: mark.of ?? [], basis: { ...(isObj(mark.basis) ? mark.basis : {}), via: WEAVER, asked_by: mark.by, witness: mark.witness } });
+    const e = P.weave(h, { cell, kind: mark.kind, addr: mark.addr, body: mark.body, of: mark.of ?? [], basis: { ...(isObj(mark.basis) ? mark.basis : {}), via: WEAVER, asked_by: mark.by, witness: mark.witness, glyph, symbols } });
     loom.woven += 1;
-    return { ok: true, schema: MARK_SCHEMA, id: e.id, log: mark.log, declared };
+    return { ok: true, schema: MARK_SCHEMA, id: e.id, log: mark.log, declared, cell, glyph, symbols };
   } catch (e) { loom.refused += 1; return refuse(422, e?.code ? String(e.code).toLowerCase() : "pharos_refused", e?.message ?? e); }
 }
 

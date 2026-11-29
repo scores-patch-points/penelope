@@ -92,6 +92,22 @@ test("unweave: a retraction entry of the ids, with its why; the mark leaves the 
   assert.equal(loomStatus().unwoven, 1);
 });
 
+test("every mark records as a glyph, readable as aliases; a glyph cell is accepted and normalized", async () => {
+  const { ptr, dir } = stubPointer(); await openLoom({ pointer: ptr, dir });
+  const a = weaveMark(MARK()); // cell "SIG·Ground"
+  assert.equal(a.ok, true, JSON.stringify(a));
+  assert.equal(a.cell, "SIG·Ground");
+  assert.equal(a.glyph, "○−", "the cell is recorded as its glyph");
+  assert.equal(a.symbols.code, "SIG·Ground"); assert.equal(a.symbols.greek, "σ−"); assert.match(a.symbols.english, /register signal at the reference/);
+  // a mark may arrive with a GLYPH for its cell; it normalizes to the dot-form and records both
+  const b = weaveMark({ ...MARK(), cell: "⊢*", addr: "trail:glyph" });
+  assert.equal(b.ok, true, JSON.stringify(b));
+  assert.equal(b.cell, "DEF·Pattern"); assert.equal(b.glyph, "⊢*");
+  // the woven entry carries the glyph in its basis, so the record is glyph-first
+  const live = marks({ log: "khora-test", kind: "trail-deposit" }).find((e) => e.addr === "trail:glyph");
+  assert.equal(live.basis.glyph, "⊢*"); assert.equal(live.basis.symbols.code, "DEF·Pattern");
+});
+
 test("the door: POST /v1/weave/mark and /v1/weave/unweave over HTTP, typed statuses, unknown weave route denied", async () => {
   const { ptr, dir } = stubPointer();
   process.env.PENELOPE_PHAROS_JSON = ptr; process.env.PHAROS = path.join(dir, "door"); process.env.HEIMDALL_HOME = path.join(tmp(), "absent");
