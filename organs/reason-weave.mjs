@@ -11,7 +11,7 @@
 //                                 nomination AND on the held-out third). status EVA·Pattern when it passed (janus may then count that shape's trails),
 //                                 SIG·Pattern when it is registered but has not passed; written only when the status changes; `of` the credits it read
 // With her loom off, every write is refused with its reason and counted, and nothing is learned.
-import { kernelImport } from "./kernel-reach.mjs";
+import { kernelImport } from "../../pharos/lib/reach.mjs";
 import { weaveMark, marks } from "./weave-mark.mjs";
 
 export const LOG = "reason";

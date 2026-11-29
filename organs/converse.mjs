@@ -20,13 +20,13 @@
 //         stated answer re-writes the premise's proposition; follows writes the derived proposition; denied writes the denial; both writes the two; none is a VOID: there is no proposition
 //         to assert, so nothing is written (NUL), never a stock sentence. A revision is its REC entry and the new answer's record, never prose about a revision. Grounds are addresses.
 //   WEAVE when the caller hands a pharos pointer, every DEF, EVA, REC and SAY is a mark through penelope's own door (organs/weave-mark.mjs), chained by `of`.
-import { kernelImport } from "./kernel-reach.mjs";
+import { kernelImport } from "../../pharos/lib/reach.mjs";
 import { loadKhora } from "./derive-say.mjs";
 import { loadWriter, coreOf, compose, recordOf, write } from "./say-eot.mjs";
 import { openLoom, weaveMark } from "./weave-mark.mjs";
 import { flowOfRead } from "./reason-route.mjs";
 import * as RW from "./reason-weave.mjs";
-import { kernelImport as kImp } from "./kernel-reach.mjs";
+import { kernelImport as kImp } from "../../pharos/lib/reach.mjs";
 const ledgerKit = (() => { let m = null; return async () => (m ??= await kImp("janus", "native/organs/reason-ledger.mjs")); })();
 
 export const CONVERSE_SCHEMA = "Converse@1";

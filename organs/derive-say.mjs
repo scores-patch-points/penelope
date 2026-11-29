@@ -37,7 +37,7 @@
 //
 // Pure of side effects but for reading priors from the khora checkout (kernel-reach). Selftest in the .test.mjs.
 import fs from "node:fs";
-import { kernelImport, kernelPath } from "./kernel-reach.mjs";
+import { kernelImport, kernelPath } from "../../pharos/lib/reach.mjs";
 
 export const DERIVE_SAY_SCHEMA = "DeriveSay@1";
 

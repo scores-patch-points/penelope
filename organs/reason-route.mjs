@@ -13,7 +13,7 @@
 // It does not formalise a clause into an organ's input (`content_not_formalised`): that is said, not hidden.
 import fs from "node:fs";
 import zlib from "node:zlib";
-import { kernelImport, kernelPath } from "./kernel-reach.mjs";
+import { kernelImport, kernelPath } from "../../pharos/lib/reach.mjs";
 import { loadKhora } from "./derive-say.mjs";
 import { recordOf } from "./say-eot.mjs";
 import crypto from "node:crypto";

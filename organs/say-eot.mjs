@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { kernelImport } from "./kernel-reach.mjs";
+import { kernelImport } from "../../pharos/lib/reach.mjs";
 
 let K = null;
 async function kernel() {
