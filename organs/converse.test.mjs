@@ -5,7 +5,10 @@
 //   V3 MOOD        a question is never a premise: a turn that only asks leaves the premise set unchanged, though the reader turns a polar question into an edge (counted).
 //   V4 LICENCE     with no definition, no verdict is ever "follows" or "both".
 //   V5 READ-BACK   every "follows" sentence, appended to the transcript and read by the same canonical door, yields the asked relation between the asked ends.
-//   V6 WORDS       every word of a generated answer sentence is a face from a premise span, the realized verb, or a frame word.
+//   V6 GENERATED   (revised 2026-11-29, "7 can't be prewritten"): every answer's text is the grammar's writing of its own meaning record (re-writing the record gives the same text), every
+//                  node of every record carries a lemma the reader gave a premise, "none" writes nothing (a void), and the organ's source carries no stock answer sentence.
+//   V9 WEAVE       with a pharos pointer, every DEF, EVA, REC and SAY lands in the log through penelope's door, kinds declared with their cells, chained by `of`
+//                  (EVA of its DEF, REC and SAY of their EVA); with no pointer every mark is refused with the loom's reason, never dropped.
 //   V7 THE DOOR    every turn is one read through native/reading.js#readDocument: the pharos log gains exactly one khora entry per turn.
 //   V8 HONEST      a statement the reader did not read as a relation is reported (not_read_as_a_relation), never dropped; a definition with no giver is refused; no request is made.
 //                  RESULT, FIRST RUN: "no request is made" is FALSIFIED (713 requests over the file). The canonical reader asks the HYPERLEXICON door (http://127.0.0.1:11450/v1/batch,
@@ -21,7 +24,10 @@ import os from "node:os";
 import path from "node:path";
 import http from "node:http";
 import https from "node:https";
-import { openConversation, FRAMES } from "./converse.mjs";
+import { openConversation, KINDS } from "./converse.mjs";
+import { loadWriter, write } from "./say-eot.mjs";
+import { entriesOf } from "./weave-mark.mjs";
+import crypto from "node:crypto";
 import { loadKhora, seenByReader } from "./derive-say.mjs";
 import { kernelHas, kernelImport } from "./kernel-reach.mjs";
 
@@ -72,13 +78,14 @@ async function conversation(r) {
 let RUN = null;
 async function runAll() {
   if (RUN) return RUN;
-  const r = lcg(91), out = { checked: 0, verdicts: {}, recs: 0, evas: 0, refusals: {}, mismatches: [], unread: 0, statements: 0, convs: [] };
+  const r = lcg(91), out = { saidLog: [], checked: 0, verdicts: {}, recs: 0, evas: 0, refusals: {}, mismatches: [], unread: 0, statements: 0, convs: [] };
   for (let c = 0; c < 60; c += 1) {
     const plan = await conversation(r), conv = await openConversation();
     let defined = false; const lastSeen = new Map();
     for (const [ti, t] of plan.turns.entries()) {
       if (t.acts.length) defined = true;
       const res = await conv.turn(t.text, { acts: t.acts });
+      for (const sd of res.said) out.saidLog.push({ conv, said: { ...sd, ask: conv.state.questions.find((q) => q.addr === sd.addr)?.ask, transcript: conv.state.transcript } });
       for (const x of res.refused) out.refusals[x.type] = (out.refusals[x.type] ?? 0) + 1;
       out.statements += res.read.sentences.filter((s) => s.mood === "statement").length;
       out.unread += res.refused.filter((x) => x.type === "not_read_as_a_relation").length;
@@ -112,32 +119,35 @@ T("V1 GOLD and V2 RECORD: every verdict and answer set, after every turn of 60 s
 T("V3 MOOD: a turn that only asks leaves the premises unchanged, though the reader made an edge of the polar question", async () => {
   const c = await openConversation();
   const r1 = await c.turn("Did Zorblat succeed Marivel?");
-  assert.deepEqual(r1.premises, []); assert.ok(r1.findings.questionEdges >= 1, "the reader's polar question edge is counted"); assert.equal(r1.said[0].text, FRAMES.none());
+  assert.deepEqual(r1.premises, []); assert.ok(r1.findings.questionEdges >= 1, "the reader's polar question edge is counted"); assert.equal(r1.said[0].void, true); assert.deepEqual(r1.said[0].text, [], "none writes nothing");
 });
 T("V4 LICENCE: with no definition no verdict is ever follows or both", async () => {
   const o = await runAll(); let checked = 0;
   for (const { conv, plan } of o.convs) if (plan.defineAt === null) for (const q of conv.state.questions) { assert.ok(!["follows", "both"].includes(q.last.verdict), q.text); checked += 1; }
   assert.ok(checked > 0, "conversations without a definition were exercised");
 });
-T("V5 READ-BACK and V6 WORDS: every follows sentence, read back in its transcript by the canonical door, gives the asked relation, and every word is a premise face, the realized verb or a frame word", async (t) => {
-  const o = await runAll(), R = await kernelImport("khora", "native/reading.js"); let readBack = 0;
-  const FRAME_WORDS = new Set(["Yes.", "That", "follows", "from", "and", "rests", "on", "Both.", "But", "it", "was", "also", "said:"]);
-  for (const { conv } of o.convs) {
-    const faces = new Set([...conv.state.premises.values()].flatMap((p) => [p.sFace, p.oFace]));
-    for (const q of conv.state.questions) if (q.ask.form === "polar" && q.last.verdict === "follows") {
-      const facesOf = (ident) => [...conv.state.premises.values()].map((p) => (p.s === ident ? p.sFace : p.o === ident ? p.oFace : null)).find(Boolean);
-      const verb = [...conv.state.premises.values()].find((p) => p.lemma === "succeed")?.verbForm;
-      const sentence = `${facesOf(q.ask.s)} ${verb} ${facesOf(q.ask.o)}.`;
-      for (const word of sentence.split(" ")) { const bare = word.endsWith(".") ? word.slice(0, -1) : word; assert.ok(faces.has(bare) || bare === verb || FRAME_WORDS.has(word), "a word not from the record: " + word); }
-      const w = await R.readDocument(`${conv.state.transcript}\n${sentence}`, { language: "en", rows: true, minCharacters: 1 });
+T("V5 READ-BACK and V6 GENERATED: each answer is the grammar's writing of its own record, built only from the reader's rows; a follows sentence read back gives the asked relation", async (t) => {
+  const o = await runAll(), R = await kernelImport("khora", "native/reading.js"), W = await loadWriter("eng"); let rewritten = 0, readBack = 0, voids = 0;
+  for (const { conv, said } of o.saidLog) {
+    const lemmas = new Set([...conv.state.premises.values(), ...conv.state.denied.values()].flatMap((p) => (p.rows ?? []).map((r) => r.lemma)));
+    if (said.void) { assert.deepEqual([said.text, said.records], [[], []]); voids += 1; continue; }
+    assert.equal(said.text.length, said.records.length);
+    for (const [i, rec] of said.records.entries()) {
+      assert.equal((await write(rec, W)).text, said.text[i], "the text is not the grammar's writing of its record"); rewritten += 1;
+      for (const n of rec.meaning.nodes) assert.ok(lemmas.has(n.lemma), "a node the reader never gave: " + n.lemma);
+    }
+    if (said.kind === "follows" && said.ask?.form === "polar") {
+      const w = await R.readDocument(`${said.transcript}\n${said.text[0]}`, { language: "en", rows: true, minCharacters: 1 });
       const last = w.sentences.length - 1, edge = w.edges.find((x) => Number(String(x.clause).slice(1, String(x.clause).indexOf("."))) === last);
-      assert.ok(edge, "the read-back found no relation in: " + sentence);
-      assert.deepEqual([edge.end1, edge.end2], [q.ask.s, q.ask.o], "the read-back is a different relation: " + sentence);
-      readBack += 1;
+      assert.ok(edge, "the read-back found no relation in: " + said.text[0]); assert.deepEqual([edge.end1, edge.end2], [said.ask.s, said.ask.o]); readBack += 1;
     }
   }
-  t.diagnostic(`read back ${readBack} generated sentences through the canonical door`);
-  assert.ok(readBack > 0);
+  t.diagnostic(`re-wrote ${rewritten} answer records identically; ${voids} voids wrote nothing; read back ${readBack} follows sentences through the canonical door`);
+  assert.ok(rewritten > 50 && voids > 0 && readBack > 0);
+});
+T("V6b NO STOCK SENTENCES: the organ's source holds no prewritten answer (a falsifier for a template coming back)", async () => {
+  const src = fs.readFileSync(new URL("./converse.mjs", import.meta.url), "utf8");
+  for (const stock of ["Yes.", "No.", "Nothing said", "That follows from", "That rests on", "Revised:", "Both."]) assert.ok(!src.includes(`"${stock}`) && !src.includes("`" + stock), "a stock answer is back in converse.mjs: " + stock);
 });
 T("V7 THE DOOR: each turn is one read through readDocument, so the pharos log gains exactly one khora entry per turn", async () => {
   const dir = path.join(os.tmpdir(), "khora-test-pharos");
@@ -170,13 +180,34 @@ T("the do-support misparse is a typed refusal, never an answer about 'do'", asyn
   assert.ok(refusedHere !== answered, "either it is read and answered, or it is refused as misparsed, never both and never neither");
   if (answered) assert.deepEqual(c.state.questions.find((q) => q.text === "Who did Mogor succeed?").last.answers, ["nublagor"]);
 });
-T("BOTH: denying what follows from what was said is reported as an inconsistency (both), with both grounds, never resolved silently", async () => {
+T("BOTH: denying what follows is reported as an inconsistency (both): the derived proposition and the denial, each written from its record, with both grounds", async () => {
   const c = await openConversation();
   await c.turn("Then Zorblat succeeded Quenlo. Then Quenlo succeeded Marivel.", { acts: [DEF] });
   const r = await c.turn("Then Zorblat did not succeed Marivel. Did Zorblat succeed Marivel?");
   const q = c.state.questions.find((x) => x.text === "Did Zorblat succeed Marivel?");
   assert.equal(q.last.verdict, "both");
-  const said = r.said.find((s) => s.kind === "both").text;
-  assert.ok(said.startsWith("Both. Zorblat succeeded Marivel."), said);
-  assert.ok(said.includes("“Then Zorblat succeeded Quenlo.”") && said.includes("“Then Quenlo succeeded Marivel.”") && said.includes("“Then Zorblat did not succeed Marivel.”"), "grounds are quoted VERBATIM from the asker's spans: " + said);
+  const sd = r.said.find((x) => x.kind === "both");
+  assert.deepEqual(sd.text, ["Zorblat succeeded Marivel.", "Zorblat did not succeed Marivel."]);
+  assert.equal(sd.grounds.length, 3, "two premises and the denial");
+});
+T("V9 WEAVE: every DEF, EVA, REC and SAY lands in a pharos log through penelope's door, declared and chained by of; with no pointer every mark is refused with the reason", async (t) => {
+  const lib = path.resolve(new URL(".", import.meta.url).pathname, "..", "..", "pharos", "lib", "pharos.mjs");
+  if (!fs.existsSync(lib)) { t.skip("pharos-absent"); return; }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "converse-weave-")), pointer = path.join(tmp, "pharos.json");
+  fs.writeFileSync(pointer, JSON.stringify({ lib: path.relative(tmp, lib), sha256: crypto.createHash("sha256").update(fs.readFileSync(lib)).digest("hex") }));
+  const c = await openConversation({ weave: { pointer, dir: path.join(tmp, "logs"), log: "converse" } });
+  const r1 = await c.turn("Then Zorblat succeeded Quenlo. Then Quenlo succeeded Marivel. Did Zorblat succeed Marivel?");
+  const r2 = await c.turn("Succession composes.", { acts: [DEF] });
+  const r3 = await c.turn("Then Quenlo did not succeed Marivel.");
+  for (const r of [r1, r2, r3]) for (const w of r.woven) assert.ok(w.ok, "a mark was refused: " + JSON.stringify(w));
+  const E = entriesOf({ log: "converse" }); assert.ok(Array.isArray(E), "the log could not be read back");
+  const byKind = (k) => E.filter((e) => e.kind === k);
+  for (const k of Object.keys(KINDS)) { const decl = E.find((e) => e.kind === "kind" && e.body?.name === k); assert.ok(decl, "kind not declared: " + k); assert.equal(decl.body.cell, KINDS[k].cell); }
+  const def = byKind("conv-def")[0], evas = byKind("conv-eva"), recs = byKind("conv-rec"), says = byKind("conv-say");
+  assert.ok(def && evas.length >= 3 && recs.length >= 2 && says.length >= 3, JSON.stringify({ evas: evas.length, recs: recs.length, says: says.length }));
+  assert.ok(evas.some((e) => e.of.includes(def.id)), "no EVA rests on the DEF");
+  for (const x of [...recs, ...says]) assert.ok(x.of.length === 1 && evas.some((e) => e.id === x.of[0]), "a REC or SAY is not of an EVA");
+  const off = await openConversation({ weave: { pointer: path.join(tmp, "missing.json"), log: "nowhere" } });
+  const r4 = await off.turn("Then Zorblat succeeded Quenlo. Did Zorblat succeed Quenlo?");
+  assert.ok(r4.woven.length > 0 && r4.woven.every((w) => !w.ok && w.refused), "with no pointer every mark is refused with a reason");
 });

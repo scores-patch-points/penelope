@@ -393,8 +393,8 @@
 ║     @ o/janus-reasoners.mjs o/janus-reasoners.test.mjs                     ║
 ║     @ o/reasoner-router.mjs o/reasoner-router.test.mjs                     ║
 ║     @ o/derive-say-reasoned.mjs o/derive-say-reasoned.test.mjs             ║
-║     @ o/converse.mjs o/converse.test.mjs GL-DS-01 GL-DS-02 GL-DS-03        ║
-║     @ GL-DS-04 GL-DS-05                                                    ║
+║     @ o/converse.mjs o/converse.test.mjs o/say-eot.mjs o/say-eot.test.mjs  ║
+║     @ GL-DS-01 GL-DS-02 GL-DS-03 GL-DS-04 GL-DS-05 GL-DS-06                ║
 ║■GDR 1 →◆ § generation-door                                                 ║
 ║     @ o/generation-door.mjs o/generation-door.test.mjs GL-WV-05 GL-RT-05   ║
 ║■PYT 1 ●◆ § pythia                                                          ║

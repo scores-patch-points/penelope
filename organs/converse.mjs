@@ -15,40 +15,23 @@
 //   EVA   (EVA·Figure) each question judged against the record: stated (a live premise), follows (a live product), denied (taken back or denied), none (nothing said supports it).
 //         The world is OPEN: "none" is never "no".
 //   REC   (REC·Figure) when a later turn changes an earlier question's verdict, the change is written with what caused it; the earlier answer stays on the record as what was said.
-//   SAY   frames from a CLOSED table (FRAMES, the function words only); every content word is copied from a span of the record or realized by the grammar from a lemma
-//         (khora kernel/eot-realize.js through derive-say.mjs::tenseClassOf). No model. A sentence the frames cannot build is a typed gap, never improvised.
+//   SAY   GENERATED, never prewritten (the owner, 2026-11-29: "7 can't be prewritten like this"). Each answer is a MEANING RECORD built from the canonical read's own rows (organs/say-eot.mjs:
+//         a premise's clause core, or a new proposition composed from the nodes the reader gave the referents) and written through the language's grammar by khora's kernel. A
+//         stated answer re-writes the premise's proposition; follows writes the derived proposition; denied writes the denial; both writes the two; none is a VOID: there is no proposition
+//         to assert, so nothing is written (NUL), never a stock sentence. A revision is its REC entry and the new answer's record, never prose about a revision. Grounds are addresses.
+//   WEAVE when the caller hands a pharos pointer, every DEF, EVA, REC and SAY is a mark through penelope's own door (organs/weave-mark.mjs), chained by `of`.
 import { kernelImport } from "./kernel-reach.mjs";
-import { loadKhora, tenseClassOf } from "./derive-say.mjs";
+import { loadKhora } from "./derive-say.mjs";
+import { loadWriter, coreOf, compose, recordOf, write } from "./say-eot.mjs";
+import { openLoom, weaveMark } from "./weave-mark.mjs";
 
 export const CONVERSE_SCHEMA = "Converse@1";
 export const KINDS = Object.freeze({
   "conv-def": { cell: "DEF·Pattern", why: "the standard a conversation reasons under: which relation the asker declares composable and its shape, with the asker as giver" },
   "conv-eva": { cell: "EVA·Figure", why: "a question judged against the record: stated, follows, denied, both (it follows and was denied: the record is inconsistent) or none, with its grounds; open world, so none is never no" },
   "conv-rec": { cell: "REC·Figure", why: "an earlier verdict revised by a later turn, with what caused it; the earlier verdict stays on the record" },
+  "conv-say": { cell: "INS·Figure", why: "an answer brought into being from a meaning record and written through the language's grammar; a PROPOSAL of the cell, the owner has not chosen it" },
 });
-// The frames: function words only, a closed table with a giver. Content arrives as already-built segments.
-export const FRAMES_GIVER = "penelope converse frames v1 (author, 2026-11-28)";
-const list = (xs) => (xs.length <= 1 ? xs.join("") : xs.length === 2 ? `${xs[0]} and ${xs[1]}` : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
-const quote = (s) => `“${s}”`;
-const TERMINAL = new Set([".", "?", "!"]);
-const ends = (x) => TERMINAL.has(String(x).slice(-1)); // the last character, to avoid a second full stop after a quoted sentence that has its own
-const stop = (body, last) => (ends(last) ? `${body}”` : `${body}”.`);
-const grounded = (lead, grounds) => { const q = grounds.map((g) => `“${g}`); const body = `${lead} ${list(q.map((x, i) => (i < q.length - 1 ? `${x}”` : x)))}`; return stop(body, grounds.at(-1)); };
-export const FRAMES = Object.freeze({
-  stated: ({ said }) => `Yes. It was said: ${quote(said)}`,
-  follows: ({ sentence, grounds }) => `Yes. ${sentence} ${grounded("That follows from", grounds)}`,
-  denied: ({ said }) => `No. It was said: ${quote(said)}`,
-  none: () => "Nothing said so far supports that.",
-  whAnswer: ({ sentence, grounds }) => `${sentence} ${grounded("That rests on", grounds)}`,
-  whNone: () => "Nothing said so far answers that.",
-  revised: ({ question, was, now }) => `Revised: to ${quote(question)} I had answered ${was}; now ${now}.`,
-  both: ({ sentence, grounds, said }) => `Both. ${sentence} ${grounded("That follows from", grounds)} But it was also said: ${quote(said)}`,
-});
-const VERDICT_WORD = { stated: "yes", follows: "yes", denied: "no", both: "both yes and no", none: "that nothing supported it" };
-const nowWord = (v) => (v === "none" ? "nothing said supports it" : VERDICT_WORD[v]);
-/** what a verdict says, for a revision: a polar verdict word, or a wh question's answers by their faces in the record */
-const answerWords = (verdict, answers, faceOf, isNow) => (answers?.length ? list(answers.map((a) => faceOf(a) ?? a)) : isNow ? nowWord(verdict) : VERDICT_WORD[verdict]);
-
 async function loadDeps() {
   const K = await loadKhora();
   const [RD, QG] = await Promise.all([kernelImport("khora", "native/reading.js"), kernelImport("khora", "native/adapters/text/question-grammar.en.js")]);
@@ -57,9 +40,11 @@ async function loadDeps() {
 const featsHas = (row, kv) => String(row?.feats ?? "").split("|").includes(kv); // a UD feature, read as the reader wrote it
 
 /** openConversation({ minCharacters, floor, maxSteps }) -> { turn(text, { acts }), state } */
-export async function openConversation({ minCharacters = 1, floor = { sources: 1, instruments: 0 }, maxSteps = 24 } = {}) {
+export async function openConversation({ minCharacters = 1, floor = { sources: 1, instruments: 0 }, maxSteps = 24, weave = null } = {}) {
   const D = await loadDeps(), { K } = D;
   const st = { turn: 0, transcript: "", turns: [], log: K.hl.createHyperlexicon(), decl: K.DECL.createDeclarationLog(), defs: [], premises: new Map(), denied: new Map(), questions: [], entries: [], findings: { questionEdges: 0 }, reads: 0 };
+  D.W = await loadWriter("eng");
+  if (weave) { st.loom = await openLoom({ pointer: weave.pointer ?? null, dir: weave.dir ?? null }); st.weaveLog = weave.log ?? "converse"; st.woven = { def: new Map(), eva: new Map() }; }
   return { state: st, turn: (text, opts = {}) => turn(D, st, text, { minCharacters, floor, maxSteps, ...opts }) };
 }
 
@@ -97,7 +82,7 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
     if (!lemma) { if (mine(si)) refused.push({ type: "no_predicate_lemma", clause: e.clause }); continue; }
     const sp = e.spans?.[0] ?? null, addr = sp ? `conv#${sp.start}-${sp.end}` : `conv#${e.clause}`, id = `${e.end1}|${lemma}|${e.end2}`;
     if (e.polarity === "-") {
-      if (!st.denied.has(id)) st.denied.set(id, { addr, text: sp?.text ?? null, turn: k });
+      if (!st.denied.has(id)) st.denied.set(id, { addr, text: sp?.text ?? null, turn: k, rows: w.parse?.[si]?.rows ?? [], predId: c?.head ?? null });
       const p = st.premises.get(id);
       if (p && !p.conceded) {
         const res = K.deriv.concedePremise(st.log, id, { trigger: `${addr}: ${sp?.text ?? "denied"}` });
@@ -107,7 +92,7 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
     }
     if (st.denied.has(id)) { if (mine(si)) refused.push({ type: "contradicts_a_denial", addr, why: `taken back earlier at ${st.denied.get(id).addr}; a conceded note stays conceded` }); continue; }
     st.log = K.hl.hear(st.log, { subject: e.end1Face, verb: lemma, object: e.end2Face, subjectFace: e.end1, objectFace: e.end2, spans: [{ at: addr, text: sp?.text ?? "" }], witness: `conv#s${si}` });
-    if (!st.premises.has(id)) st.premises.set(id, { id, addr, text: sp?.text ?? null, lemma, verbForm: c.predicate.head, s: e.end1, o: e.end2, sFace: e.end1Face, oFace: e.end2Face, conceded: null, turn: k });
+    if (!st.premises.has(id)) st.premises.set(id, { id, addr, text: sp?.text ?? null, lemma, verbForm: c.predicate.head, s: e.end1, o: e.end2, sFace: e.end1Face, oFace: e.end2Face, conceded: null, turn: k, rows: w.parse?.[si]?.rows ?? [], predId: c?.head ?? null });
   }
   for (const [si, m] of moods.entries()) if (mine(si) && m.form === "statement" && !sentencesWithEdge.has(si) && !acts.length)
     refused.push({ type: "not_read_as_a_relation", sentence: w.sentences[si].text, why: "the reader found no relation between two admitted referents here (a name used only to start a sentence is not yet admitted)" });
@@ -143,21 +128,21 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
   for (const q of st.questions) {
     const v = judge(q.ask, { live, products, denied: st.denied, premises: st.premises });
     const key = JSON.stringify([v.verdict, v.answers?.map((x) => x.answer) ?? null]);
-    const eva = { kind: "conv-eva", cell: KINDS["conv-eva"].cell, addr: q.addr, body: { question: q.text, verdict: v.verdict, answers: v.answers ?? null, grounds: v.grounds ?? [], turn: k } };
     const changed = q.last !== null && q.last.key !== key;
-    if (q.last === null || changed) { entries.push(eva); }
-    if (changed) {
-      entries.push({ kind: "conv-rec", cell: KINDS["conv-rec"].cell, addr: q.addr, body: { question: q.text, was: q.last.verdict, wasAnswers: q.last.answers, now: v.verdict, nowAnswers: v.answers?.map((x) => x.answer) ?? null, because: base, wasTurn: q.last.turn } });
-      const faceOf = (ident) => { for (const p of st.premises.values()) { if (p.s === ident) return p.sFace; if (p.o === ident) return p.oFace; } return null; };
-      const nowA = v.answers?.map((x) => x.answer) ?? null;
-      said.push({ addr: q.addr, kind: "revised", text: FRAMES.revised({ question: q.text, was: answerWords(q.last.verdict, q.last.answers, faceOf, false), now: q.ask.form === "wh" && !nowA?.length ? "nothing said answers it" : answerWords(v.verdict, nowA, faceOf, true) }) });
+    if (q.last === null || changed) {
+      const eva = { kind: "conv-eva", cell: KINDS["conv-eva"].cell, addr: q.addr, body: { question: q.text, verdict: v.verdict, answers: v.answers ?? null, grounds: v.grounds ?? [], turn: k }, relation: q.ask.lemma };
+      entries.push(eva);
+      if (changed) entries.push({ kind: "conv-rec", cell: KINDS["conv-rec"].cell, addr: q.addr, body: { question: q.text, was: q.last.verdict, wasAnswers: q.last.answers, now: v.verdict, nowAnswers: v.answers?.map((x) => x.answer) ?? null, because: base, wasTurn: q.last.turn } });
+      const answer = await say(D, q, v, { premises: st.premises, denied: st.denied, products, refused });
+      said.push({ addr: q.addr, kind: v.verdict, revised: changed, ...answer });
+      entries.push({ kind: "conv-say", cell: KINDS["conv-say"].cell, addr: q.addr, body: { question: q.text, verdict: v.verdict, void: answer.void, text: answer.text, grounds: answer.grounds, gaps: answer.gaps, by: answer.by ?? null } });
     }
-    if (q.last === null || changed) said.push({ addr: q.addr, kind: v.verdict, text: say(D, q, v, { premises: st.premises, denied: st.denied, groundsOf, refused }) });
     q.last = { verdict: v.verdict, answers: v.answers?.map((x) => x.answer) ?? null, key, turn: k };
   }
+  const woven = st.loom ? weaveEntries(st, entries) : null;
   st.entries.push(...entries);
   return { turn: k, read: { door: "native/reading.js#readDocument", transcriptChars: st.transcript.length, sentences: (w.sentences ?? []).filter((_, i) => mine(i)).map((x) => ({ text: x.text, mood: moods[w.sentences.indexOf(x)].form })), edges: (w.edges ?? []).length, parseBy: w.parseBy ?? null },
-    premises: [...st.premises.values()].filter((p) => !p.conceded).map((p) => p.text), products: [...products.keys()], said, entries, refused, gaps, findings: { ...st.findings } };
+    premises: [...st.premises.values()].filter((p) => !p.conceded).map((p) => p.text), products: [...products.keys()], said, entries, woven, refused, gaps, findings: { ...st.findings } };
 }
 
 function judge(ask, { live, products, denied, premises }) {
@@ -177,26 +162,39 @@ function judge(ask, { live, products, denied, premises }) {
   return { verdict: answers.length ? (answers.every((a) => a.how === "stated") ? "stated" : "follows") : "none", answers: answers.map((a) => ({ answer: a.face, how: a.how, id: a.id })), grounds: answers.map((a) => a.id) };
 }
 
-/** SAY: the frame for the verdict, with content copied from premise spans or realized from the lemma. Returns null (and a typed refusal) when it cannot build the sentence. */
-function say(D, q, v, { premises, denied, groundsOf, refused }) {
-  const { K } = D, a = q.ask, all = [...premises.values()];
-  const faceOf = (ident) => { for (const p of all) { if (p.s === ident) return p.sFace; if (p.o === ident) return p.oFace; } return null; }; // a face is copied from a span the asker wrote
-  const template = all.find((p) => p.lemma === a.lemma && !p.conceded) ?? all.find((p) => p.lemma === a.lemma) ?? null; // a premise whose own verb form gives the tense
-  const verbOf = () => { const cls = template ? tenseClassOf(K, a.lemma, template.verbForm) : null; return cls ? K.RZ.realizeToken({ upos: "VERB", lemma: a.lemma, feats: cls.feats }, K.forms) : null; };
+/** SAY: a meaning record per proposition the verdict asserts, written by the grammar. Returns { void, text: [..], records: [..], grounds: [addresses], gaps }. */
+async function say(D, q, v, { premises, denied, products, refused }) {
+  const a = q.ask, all = [...premises.values()], gaps = [];
+  if (v.verdict === "none") return { void: true, text: [], records: [], grounds: [], gaps: [{ gap: "nothing_to_assert", why: "open world: nothing said supports it, and no proposition is written in its place" }] };
+  // the rows the reader gave a referent, in a role it plays somewhere in the record
+  const partFor = (ident) => { for (const p of [...all.filter((x) => !x.conceded), ...all.filter((x) => x.conceded)]) { const c = coreOf(p.rows, p.predId); if (!c) continue; if (p.s === ident && c.subj.length) return c.subj; if (p.o === ident && c.obj.length) return c.obj; } return null; };
+  const predOf = (lemma) => { for (const p of all.filter((x) => !x.conceded && x.lemma === lemma)) { const c = coreOf(p.rows, p.predId); if (c && !c.aux.length && !c.neg.length) return c.pred; } return null; };
+  const clauseOf = (p) => { const c = coreOf(p.rows, p.predId); return c ? compose({ subj: c.subj, pred: c.pred, obj: c.obj, aux: c.aux, neg: c.neg }) : null; };
+  const proposition = (s, lemma, o) => { const subj = partFor(s), obj = partFor(o), pred = predOf(lemma); return subj && obj && pred ? compose({ subj, pred, obj }) : null; };
+  const clauses = [];
   if (a.form === "polar") {
     const id = `${a.s}|${a.lemma}|${a.o}`;
-    if (v.verdict === "stated") return FRAMES.stated({ said: premises.get(id)?.text ?? "" });
-    if (v.verdict === "denied") return FRAMES.denied({ said: denied.get(id)?.text ?? "" });
-    if (v.verdict === "none") return FRAMES.none();
-    const verb = verbOf(), sF = faceOf(a.s), oF = faceOf(a.o);
-    if (!verb || !sF || !oF) { refused.push({ type: "cannot_say", addr: q.addr, why: !verb ? "the grammar cannot regenerate the verb from a premise's form" : "an end has no face in the record" }); return null; }
-    if (v.verdict === "both") return FRAMES.both({ sentence: `${sF} ${verb} ${oF}.`, grounds: groundsOf(id), said: denied.get(id)?.text ?? "" });
-    return FRAMES.follows({ sentence: `${sF} ${verb} ${oF}.`, grounds: groundsOf(id) });
+    if (v.verdict === "stated") clauses.push(clauseOf(premises.get(id)));
+    if (v.verdict === "follows" || v.verdict === "both") clauses.push(proposition(a.s, a.lemma, a.o));
+    if (v.verdict === "denied" || v.verdict === "both") clauses.push(clauseOf(denied.get(id)));
+  } else for (const x of v.answers ?? []) clauses.push(a.slot === "object" ? proposition(a.known, a.lemma, x.answer) : proposition(x.answer, a.lemma, a.known));
+  if (clauses.some((c) => !c)) { refused.push({ type: "cannot_say", addr: q.addr, why: "a referent or the predicate has no rows in the record to build the proposition from" }); }
+  const records = [], text = [];
+  for (const rows of clauses.filter(Boolean)) { const rec = await recordOf(rows, { language: D.W.code ?? "eng" }); const out = await write(rec, D.W); records.push(rec); text.push(out.text); gaps.push(...(out.gaps ?? []), ...(rec.gaps ?? []).map((g) => ({ gap: "eot", ...g }))); }
+  const grounds = a.form === "polar" ? (v.verdict === "stated" ? [premises.get(`${a.s}|${a.lemma}|${a.o}`)?.addr] : v.verdict === "denied" ? [denied.get(`${a.s}|${a.lemma}|${a.o}`)?.addr] : [...(products.get(`${a.s}|${a.lemma}|${a.o}`)?.grounds ?? []).map((g) => premises.get(g)?.addr), ...(v.verdict === "both" ? [denied.get(`${a.s}|${a.lemma}|${a.o}`)?.addr] : [])])
+    : [...new Set((v.answers ?? []).flatMap((x) => (x.how === "stated" ? [premises.get(x.id)?.addr] : (products.get(x.id)?.grounds ?? []).map((g) => premises.get(g)?.addr))))];
+  return { void: false, text, records, grounds: grounds.filter(Boolean), gaps, by: D.W.gap ? null : "organs/say-eot.mjs over khora's kernel, grammar " + (D.W.treebank ?? D.W.code) };
+}
+
+/** WEAVE: each entry of the turn as a mark through penelope's own door, chained by `of`. A kind is declared with its cell and why the first time. */
+function weaveEntries(st, entries) {
+  const out = [];
+  for (const e of entries) {
+    const of = e.kind === "conv-eva" ? [st.woven.def.get(e.relation)].filter(Boolean) : e.kind === "conv-rec" || e.kind === "conv-say" ? [st.woven.eva.get(e.addr)].filter(Boolean) : [];
+    const r = weaveMark({ by: "penelope.converse", log: st.weaveLog, kind: e.kind, cell: e.cell, addr: e.addr, body: e.body, of,
+      witness: { how: e.kind === "conv-def" ? "the asker declared it, naming a giver" : "read through khora readDocument, related by janus's derivation floor, judged under the conversation's rules" }, declare: { why: KINDS[e.kind].why } });
+    if (r.ok) { if (e.kind === "conv-def") st.woven.def.set(e.body.relation, r.id); if (e.kind === "conv-eva") st.woven.eva.set(e.addr, r.id); }
+    out.push({ kind: e.kind, addr: e.addr, ok: !!r.ok, id: r.id ?? null, refused: r.ok ? null : (r.reason ?? r.code ?? r.error ?? r) });
   }
-  if (!v.answers?.length) return FRAMES.whNone();
-  const verb = verbOf(), knownF = faceOf(a.known) ?? null, faces = v.answers.map((x) => faceOf(x.answer));
-  if (!verb || !knownF || faces.some((f) => !f)) { refused.push({ type: "cannot_say", addr: q.addr, why: "the verb or a face is not in the record" }); return null; }
-  const sentence = a.slot === "object" ? `${knownF} ${verb} ${list(faces)}.` : `${list(faces)} ${verb} ${knownF}.`;
-  const grounds = [...new Set(v.answers.flatMap((x) => (x.how === "stated" ? [premises.get(x.id)?.text] : groundsOf(x.id))).filter(Boolean))];
-  return FRAMES.whAnswer({ sentence, grounds });
+  return out;
 }
