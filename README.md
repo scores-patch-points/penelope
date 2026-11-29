@@ -131,12 +131,12 @@ append-only, always revisable).
 ║  │    │                     │ ■CFX ■VRF ■ESC ■WNB │                     │  ║
 ║  │    │                     │ ■WRP ■MND ■EQV ■SMV │                     │  ║
 ║  │    │                     │ ■PVD ■TXV ■FRV ■AWG │                     │  ║
-║  │    │                     │ □UDL □LAG □LBD □LCB │                     │  ║
-║  │    │                     │ □LCD □LEN □LHM □LIM │                     │  ║
-║  │    │                     │ □LLD □LMO □LOG □LPS │                     │  ║
-║  │    │                     │ □LQA □LRR □LRS □LTP │                     │  ║
-║  │    │                     │ □LWK □LWP □LWV ■AGS │                     │  ║
-║  │    │                     │ ■LDG ■RRT           │                     │  ║
+║  │    │                     │ ■ARS □UDL □LAG □LBD │                     │  ║
+║  │    │                     │ □LCB □LCD □LEN □LHM │                     │  ║
+║  │    │                     │ □LIM □LLD □LMO □LOG │                     │  ║
+║  │    │                     │ □LPS □LQA □LRR □LRS │                     │  ║
+║  │    │                     │ □LTP □LWK □LWP □LWV │                     │  ║
+║  │    │                     │ ■AGS ■LDG ■RRT      │                     │  ║
 ║  └────┴─────────────────────┴─────────────────────┴─────────────────────┘  ║
 ║  ┌────┬─────────────────────┬─────────────────────┬─────────────────────┐  ║
 ║  │ ▲  │          ∘          │          ◆          │          ◈          │  ║
@@ -159,8 +159,8 @@ append-only, always revisable).
 ║  │    │                     │ ·VIS ·POL ■CFX ■VRF │ ·DEM □PTH ·ANS ·CRV │  ║
 ║  │    │                     │ ■ESC ■MND ■EQV ■SMV │ ·STM ■RSR ·STR ■FAP │  ║
 ║  │    │                     │ ■PVD ■TXV ■FRV ■ETR │ ■SLF ■HMA ■WNB ■FCL │  ║
-║  │    │                     │ ■RFR ■SHF ■AWG ■ANC │ ■WBL ■WRP ■TLS ■KTL │  ║
-║  │    │                     │ ■AGS                │ □UDL □LAG □LBD □LCB │  ║
+║  │    │                     │ ■RFR ■SHF ■AWG ■ARS │ ■WBL ■WRP ■TLS ■KTL │  ║
+║  │    │                     │ ■ANC ■AGS           │ □UDL □LAG □LBD □LCB │  ║
 ║  │    │                     │                     │ □LCD □LEN □LHM □LIM │  ║
 ║  │    │                     │                     │ □LLD □LMO □LOG □LPS │  ║
 ║  │    │                     │                     │ □LQA □LRR □LRS □LTP │  ║
@@ -183,7 +183,7 @@ append-only, always revisable).
 ║  │    │                     │ ■AGC ■CFX ■GDR ■VRF │ □LHM □LIM □LLD □LMO │  ║
 ║  │    │                     │ ■ESC ■MND ■EQV ■SMV │ □LOG □LPS □LQA □LRR │  ║
 ║  │    │                     │ ■PVD ■TXV ■FRV ■AWG │ □LRS □LTP □LWK □LWP │  ║
-║  │    │                     │ ■AGS                │ □LWV ■LDG ■RRT      │  ║
+║  │    │                     │ ■ARS ■AGS           │ □LWV ■LDG ■RRT      │  ║
 ║  ├────┼─────────────────────┼─────────────────────┼─────────────────────┤  ║
 ║  │ ∪  │ ∪∘                  │ ∪◆                  │ ∪◈                  │  ║
 ║  │    │ ■HNT ■LIB ·RSM ■SIX │ ■RDU ■MTH ■SPR ■EOT │ ■SEL ■BOX ■BLD ■ASK │  ║
@@ -210,7 +210,7 @@ append-only, always revisable).
 ║ │    ■PYT●◆ ■SLF↬◈ ■STG△◆ ■VRF⊨◆ ■SIX●∘ ■HMA=◈ ■ESS△◆ ■POD△◆ ■ESC⊨◆        ║
 ║ │    ■NLG●◆ ■WRT△◆ ■MJS△◆ ■LDG⊨◈                                           ║
 ║ ↓ 0  ■MTH●◆ ■SPR↬◆ □GAR⊨◆ ■WMK○∘ ■EQV⊨◆ ■SMV⊨◆ ■PVD⊨◆ ■TXV⊨◆ ■FRV⊨◆        ║
-║ │    ■ETR↬◆ ■RFR↬◆ ■SHF↬◆ ■AWG⊨◆ ■ANC=◆ ■FLN△◈                             ║
+║ │    ■ETR↬◆ ■RFR↬◆ ■SHF↬◆ ■AWG⊨◆ ■ARS⊨◆ ■ANC=◆ ■FLN△◈                      ║
 ╠═[ ▫ ■ ]════════════════════════════════════════════════════════════════════╣
 ║   ∅     ▫ ▫ ▫ ▫ ▫ ▫                                                        ║
 ║   ≡∨↻∨●  ≡ ≡ ↻ ● ✗ ▫                                                       ║
@@ -546,6 +546,8 @@ append-only, always revisable).
 ║     @ GL-SH-01                                                             ║
 ║■AWG 0 ⊨◆ ‡ anaphor-weigh                                                   ║
 ║     @ o/anaphor-weigh.mjs o/anaphor-weigh.test.mjs GL-AW-01                ║
+║■ARS 0 ⊨◆ ‡ anaphor-reason                                                  ║
+║     @ o/anaphor-reason.mjs o/anaphor-reason.test.mjs GL-AR-01              ║
 ║■ANC 0 =◆ ‡ anaphor-commit                                                  ║
 ║     @ o/anaphor-commit.mjs o/anaphor-commit.test.mjs g/anaphor-run.mjs     ║
 ║     @ g/anaphor-run.test.mjs g/anaphor-mutants.mjs GL-AC-01                ║

@@ -1695,6 +1695,20 @@
    ]
   },
   {
+   "id": "ARS",
+   "name": "anaphor-reason",
+   "st": "■",
+   "lvl": 0,
+   "op": "EVA",
+   "grain": "Figure",
+   "typing": "‡",
+   "refs": [
+    "o/anaphor-reason.mjs",
+    "o/anaphor-reason.test.mjs",
+    "GL-AR-01"
+   ]
+  },
+  {
    "id": "ANC",
    "name": "anaphor-commit",
    "st": "■",

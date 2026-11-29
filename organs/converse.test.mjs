@@ -151,10 +151,13 @@ T("V6b NO STOCK SENTENCES: the organ's source holds no prewritten answer (a fals
 });
 T("V7 THE DOOR: each turn is one read through readDocument, so the pharos log gains exactly one khora entry per turn", async () => {
   const dir = path.join(os.tmpdir(), "khora-test-pharos");
-  const count = () => { let n = 0; if (!fs.existsSync(dir)) return 0; for (const f of fs.readdirSync(dir)) if (f.endsWith(".jsonl")) n += fs.readFileSync(path.join(dir, f), "utf8").split("\n").filter((l) => { if (!l.includes("readDocument")) return false; try { return JSON.parse(l).kind === "act"; } catch { return false; } }).length; /* a READ is the khora act entry; khora's read now also weaves text-marks and text-referents beside it (2026-11-29) */ return n; };
-  const before = count(), c = await openConversation();
+  // THE READ ACT IS COUNTED BY KIND (2026-11-29). Khora's door now ALSO leaves the fold of each read beside the act (khora PR 122: native/the-fold/fold-door.mjs writes one `text-marks` and one `text-referents` entry per read), and
+  // those entries carry the door's name too, so counting every line that mentions readDocument counted three per turn. The claim is about the read: one `act` entry per turn, and the fold's entries at most one of each per turn.
+  const count = (kind) => { let n = 0; if (!fs.existsSync(dir)) return 0; for (const f of fs.readdirSync(dir)) if (f.endsWith(".jsonl")) for (const l of fs.readFileSync(path.join(dir, f), "utf8").split("\n")) { if (!l || !l.includes(kind === "act" ? "readDocument" : kind)) continue; try { if (JSON.parse(l).kind === kind) n++; } catch { /* a partial line is not an entry */ } } return n; };
+  const before = count("act"), beforeMarks = count("text-marks"), beforeRefs = count("text-referents"), c = await openConversation();
   await c.turn("Then Zorblat succeeded Quenlo."); await c.turn("Then Quenlo succeeded Marivel. Did Zorblat succeed Marivel?", { acts: [DEF] }); await c.turn("Who did Zorblat succeed?");
-  assert.equal(c.state.reads, 3); assert.equal(count() - before, 3, "the pharos log did not gain one readDocument entry per turn");
+  assert.equal(c.state.reads, 3); assert.equal(count("act") - before, 3, "the pharos log did not gain one read act per turn");
+  assert.ok(count("text-marks") - beforeMarks <= 3 && count("text-referents") - beforeRefs <= 3, "the fold left more than one marks entry or one referents entry per turn");
 });
 T("V8 HONEST: an unread statement is reported, a definition without a giver is refused, a denial is not overridden, the lexicon gap is carried, and no request goes anywhere but the lexicon door or a file", async (t) => {
   const c = await openConversation();
