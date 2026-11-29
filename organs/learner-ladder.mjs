@@ -27,6 +27,8 @@
 //
 // PURE. No model, no clock. The same questioner judges identically every time.
 
+import { judgementGlyphs } from "./glyph-record.mjs";
+
 export const LEARNER_LADDER_SCHEMA = "LearnerLadder@1";
 export const GRAINS = Object.freeze(["Ground", "Figure", "Pattern"]); // the three resolutions (primitive)
 export const VERDICTS = Object.freeze(["NUL", "SIG", "gap"]);
@@ -89,13 +91,16 @@ export function judgeLearner({ questioner = null, a = {}, b = {} } = {}) {
   const gaps = rungs.filter((r) => r.verdict === "gap").map((r) => ({ grain: r.grain, why: r.why }));
   const decided = same.length + other.length;
   const standing = decided === 0 ? "undetermined" : other.length === 0 ? "same" : same.length === 0 ? "other" : "mixed";
-  return {
+  const out = {
     schema: LEARNER_LADDER_SCHEMA,
     questioner: { name: questioner.name, by: questioner.by, frame: questioner.frame, tolerance: questioner.tolerance },
     rungs, byGrain, same, other, gaps,
     frameDependent: same.length > 0 && other.length > 0, // the questioner's own criteria disagree across grains
     standing, // "same" | "other" | "mixed" | "undetermined" — read off the questioner's criteria, never ours
   };
+  // THE RECORD, AS GLYPHS AND NOTHING ELSE: one cell per grain (∅ NUL, ○ SIG, ∅∥○ gap).
+  out.glyphs = judgementGlyphs(out);
+  return out;
 }
 
 /** verdictAt(j, grain) -> NUL | SIG | gap | refused — the questioner's verdict at one grain. */
