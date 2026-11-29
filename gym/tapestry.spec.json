@@ -513,6 +513,8 @@
     "g/house-ratchet.test.mjs",
     "g/text-regex-ratchet.mjs",
     "g/text-regex-ratchet.test.mjs",
+    "g/domain-ledger.test.mjs",
+    "GL-DC-01",
     "g/read-organ-guard.mjs",
     "g/hook-no-text-regex.mjs",
     "GL-TP-02",

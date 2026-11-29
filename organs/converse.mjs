@@ -34,7 +34,7 @@ export const KINDS = Object.freeze({
   "conv-def": { cell: "DEF·Pattern", why: "the standard a conversation reasons under: which relation the asker declares composable and its shape, with the asker as giver" },
   "conv-eva": { cell: "EVA·Figure", why: "a question judged against the record: stated, follows, denied, both (it follows and was denied: the record is inconsistent) or none, with its grounds; open world, so none is never no" },
   "conv-rec": { cell: "REC·Figure", why: "an earlier verdict revised by a later turn, with what caused it; the earlier verdict stays on the record" },
-  "conv-say": { cell: "INS·Figure", why: "an answer brought into being from a meaning record and written through the language's grammar; a PROPOSAL of the cell, the owner has not chosen it" },
+  "conv-say": { cell: "REC·Pattern", why: "an answer brought into being from a meaning record and written through the language's grammar; its cell is REC·Pattern: SAYING is the Generate mode of the Interpretation domain, which Penelope writes (the owner, 2026-11-29); it was INS·Figure, a proposal, an Existence cell" },
 });
 async function loadDeps() {
   const K = await loadKhora();
