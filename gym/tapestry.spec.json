@@ -1160,7 +1160,10 @@
     "GL-DS-06",
     "o/reason-route.mjs",
     "o/reason-route.test.mjs",
-    "GL-RF-01"
+    "GL-RF-01",
+    "o/reason-weave.mjs",
+    "o/reason-weave.test.mjs",
+    "GL-RF-02"
    ]
   },
   {

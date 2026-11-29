@@ -151,7 +151,7 @@ T("V6b NO STOCK SENTENCES: the organ's source holds no prewritten answer (a fals
 });
 T("V7 THE DOOR: each turn is one read through readDocument, so the pharos log gains exactly one khora entry per turn", async () => {
   const dir = path.join(os.tmpdir(), "khora-test-pharos");
-  const count = () => { let n = 0; if (!fs.existsSync(dir)) return 0; for (const f of fs.readdirSync(dir)) if (f.endsWith(".jsonl")) n += fs.readFileSync(path.join(dir, f), "utf8").split("\n").filter((l) => l.includes("readDocument")).length; return n; };
+  const count = () => { let n = 0; if (!fs.existsSync(dir)) return 0; for (const f of fs.readdirSync(dir)) if (f.endsWith(".jsonl")) n += fs.readFileSync(path.join(dir, f), "utf8").split("\n").filter((l) => { if (!l.includes("readDocument")) return false; try { return JSON.parse(l).kind === "act"; } catch { return false; } }).length; /* a READ is the khora act entry; khora's read now also weaves text-marks and text-referents beside it (2026-11-29) */ return n; };
   const before = count(), c = await openConversation();
   await c.turn("Then Zorblat succeeded Quenlo."); await c.turn("Then Quenlo succeeded Marivel. Did Zorblat succeed Marivel?", { acts: [DEF] }); await c.turn("Who did Zorblat succeed?");
   assert.equal(c.state.reads, 3); assert.equal(count() - before, 3, "the pharos log did not gain one readDocument entry per turn");

@@ -24,6 +24,8 @@ import { kernelImport } from "./kernel-reach.mjs";
 import { loadKhora } from "./derive-say.mjs";
 import { loadWriter, coreOf, compose, recordOf, write } from "./say-eot.mjs";
 import { openLoom, weaveMark } from "./weave-mark.mjs";
+import { routeDeps, flowOfRead } from "./reason-route.mjs";
+import * as RW from "./reason-weave.mjs";
 
 export const CONVERSE_SCHEMA = "Converse@1";
 export const KINDS = Object.freeze({
@@ -42,7 +44,7 @@ const featsHas = (row, kv) => String(row?.feats ?? "").split("|").includes(kv); 
 /** openConversation({ minCharacters, floor, maxSteps }) -> { turn(text, { acts }), state } */
 export async function openConversation({ minCharacters = 1, floor = { sources: 1, instruments: 0 }, maxSteps = 24, weave = null } = {}) {
   const D = await loadDeps(), { K } = D;
-  const st = { turn: 0, transcript: "", turns: [], log: K.hl.createHyperlexicon(), decl: K.DECL.createDeclarationLog(), defs: [], premises: new Map(), denied: new Map(), questions: [], entries: [], findings: { questionEdges: 0 }, reads: 0 };
+  const st = { reasonWoven: [], turn: 0, transcript: "", turns: [], log: K.hl.createHyperlexicon(), decl: K.DECL.createDeclarationLog(), defs: [], premises: new Map(), denied: new Map(), questions: [], entries: [], findings: { questionEdges: 0 }, reads: 0 };
   D.W = await loadWriter("eng");
   if (weave) { st.loom = await openLoom({ pointer: weave.pointer ?? null, dir: weave.dir ?? null }); st.weaveLog = weave.log ?? "converse"; st.woven = { def: new Map(), eva: new Map() }; }
   return { state: st, turn: (text, opts = {}) => turn(D, st, text, { minCharacters, floor, maxSteps, ...opts }) };
@@ -52,6 +54,16 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
   const { K } = D; st.turn += 1; const k = st.turn, base = `turn:${k}`, refused = [], entries = [], said = [];
   // DEF — the asker's acts first, so a definition and the premises it governs can arrive in one turn
   for (const a of acts) {
+    // CONFIRM / DENY a reading the flow held open (organs/reason-weave.mjs): the slot is found IN THE PHAROS, decided for the asker, and the credits it earns are
+    // written there; this turn's read already uses them, because the flow's trails are folded from the log
+    if (a?.act === "confirm" || a?.act === "deny") {
+      if (!st.loom) { refused.push({ type: "no_pharos", act: a.act, why: "a held reading lives in the pharos; with no pointer there is no slot to decide and nothing is learned" }); continue; }
+      const slot = RW.openSlots().filter((e) => e.body?.cueKind === a.cue && (!a.statement || e.body?.statement === a.statement)).pop();
+      if (!slot) { refused.push({ type: "no_open_slot", cue: a.cue ?? null }); continue; }
+      const out = await RW.decide(slot, { reading: a.act === "confirm" ? a.reading : null, forWhom: a.by ?? "asker", rule: a.act === "confirm" ? "the asker said which reading they meant" : "the asker denied every reading" });
+      if (out.some((x) => !x.ok)) refused.push(...out.filter((x) => !x.ok).map((x) => ({ type: "reason_write_refused", kind: x.kind, why: x.refused, candidates: x.candidates ?? null })));
+      st.reasonWoven.push(...out); continue;
+    }
     if (a?.act !== "define") { refused.push({ type: "unknown_act", act: a?.act ?? null }); continue; }
     if (!a.relation || !a.giver || !["adjacency", "transitive"].includes(a.shape)) { refused.push({ type: "bad_definition", why: "a definition names a relation lemma, a shape (adjacency or transitive) and a giver" }); continue; }
     const cand = K.DECL.proposeCandidate(st.decl, a.shape === "adjacency"
@@ -71,6 +83,15 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
   const gaps = []; if (w.aliasReport?.gap) gaps.push({ gap: "hyperlexicon", detail: w.aliasReport.gap }); for (const g of w.gaps ?? []) gaps.push(g); // the read's own typed gaps, carried forward
   const moods = (w.sentences ?? []).map((x) => D.QG.readQuestion(x.text, { model: K.model }));
   const mine = (si) => (w.sentences?.[si]?.offset ?? -1) >= start; // a sentence of THIS turn
+  // FLOW — which reasoning each sentence of this turn needs, over THIS read (no second read), with the competency folded from the pharos; every path and every
+  // held reading is written back to it (organs/reason-weave.mjs)
+  const RT = await routeDeps(), trails = st.loom ? RW.trailsFromPharos(RT.RN) : RT.RN.makeTrails();
+  const reasoning = [];
+  for (const f of await flowOfRead(w, { language: "en", trails, only: mine })) {
+    const addr = `conv#s${f.offset ?? f.index}`, woven = st.loom ? await RW.weaveFlow(f, { addr }) : null;
+    if (woven) st.reasonWoven.push(...woven);
+    reasoning.push({ addr, sentence: f.text, reading: f.reading, surprise: f.surprise, margin: f.margin, contested: f.contested.map((c) => ({ cue: c.kind, readings: c.readings })), unexplained: f.unexplained.map((u) => u.kind), gaps: f.gaps.map((g) => g.gap), woven });
+  }
   const clauseOf = new Map((w.clauses ?? []).map((c) => [c.id, c]));
   const sentenceOf = (clauseId) => Number(String(clauseId).slice(1, String(clauseId).indexOf(".")));
   const polarContent = new Map(), sentencesWithEdge = new Set();
@@ -142,7 +163,8 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
   const woven = st.loom ? weaveEntries(st, entries) : null;
   st.entries.push(...entries);
   return { turn: k, read: { door: "native/reading.js#readDocument", transcriptChars: st.transcript.length, sentences: (w.sentences ?? []).filter((_, i) => mine(i)).map((x) => ({ text: x.text, mood: moods[w.sentences.indexOf(x)].form })), edges: (w.edges ?? []).length, parseBy: w.parseBy ?? null },
-    premises: [...st.premises.values()].filter((p) => !p.conceded).map((p) => p.text), products: [...products.keys()], said, entries, woven, refused, gaps, findings: { ...st.findings } };
+    premises: [...st.premises.values()].filter((p) => !p.conceded).map((p) => p.text), products: [...products.keys()], said, entries, woven, refused, gaps, findings: { ...st.findings },
+    reasoning, trails: { fromLog: trails.fromLog ?? false, credits: trails.credits ?? 0 } };
 }
 
 function judge(ask, { live, products, denied, premises }) {
