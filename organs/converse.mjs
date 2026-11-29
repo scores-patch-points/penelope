@@ -173,7 +173,8 @@ async function turn(D, st, text, { acts = [], minCharacters, floor, maxSteps }) 
     reasoning, trails: { fromLog: comp.fromLog, credits: comp.credits, admitted: comp.admitted } };
 }
 
-function judge(ask, { live, products, denied, premises }) {
+/** judge(ask, { live, products, denied, premises }) — EVA, exported for penelope/spine (the spine calls the verdict, never a copy). Pure: verdict + grounds from the record's maps. */
+export function judge(ask, { live, products, denied, premises }) {
   if (ask.form === "polar") {
     const id = `${ask.s}|${ask.lemma}|${ask.o}`;
     if (live.has(id)) return { verdict: "stated", grounds: [premises.get(id)?.addr].filter(Boolean) };
