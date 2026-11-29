@@ -26,6 +26,7 @@
 // This module imports nothing outside node:*, so it loads in a checkout with
 // no sibling at all. That is the point.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -39,6 +40,35 @@ export const WORKSPACE_ROOT = process.env.PENELOPE_WORKSPACE ? path.resolve(proc
 /** A path inside the workspace (a sibling that is not one of the four kernels,
  *  e.g. a corpus directory). No existence check. */
 export const workspacePath = (...rel) => path.join(WORKSPACE_ROOT, ...rel);
+
+// ── THE STIGMERGIC TRAIL ─────────────────────────────────────────────────────
+// A file the resolver found once is remembered, and the remembered path is
+// tried FIRST next time. A path that moves, or a checkout newer than this
+// module's defaults, is then followed without re-discovery, and a repeat run
+// reuses what already worked (the ant's pheromone). Best-effort: a broken or
+// unwritable trail never breaks resolution.
+const TRAIL_FILE = process.env.FOLD_TRAIL || path.join(os.homedir(), ".fold", "trail.json");
+const trailKey = (repo, rel) => `${repo}\u0000${rel}`;
+let _trail = null;
+function trailLoad() {
+  if (_trail) return _trail;
+  _trail = {};
+  try { _trail = JSON.parse(fs.readFileSync(TRAIL_FILE, "utf8")) ?? {}; } catch { _trail = {}; }
+  return _trail;
+}
+function trailGet(repo, rel) {
+  const t = trailLoad(); const e = t[trailKey(repo, rel)];
+  return e && typeof e.path === "string" ? e.path : null;
+}
+function trailSet(repo, rel, file) {
+  try {
+    const t = trailLoad(); const k = trailKey(repo, rel);
+    if (t[k]?.path === file) return;                 // already on the trail
+    t[k] = { path: file, at: new Date().toISOString() };
+    fs.mkdirSync(path.dirname(TRAIL_FILE), { recursive: true });
+    fs.writeFileSync(TRAIL_FILE, JSON.stringify(t));
+  } catch { /* an unwritable trail is silence, not a failure */ }
+}
 
 /** repo key -> { env: [override names, first wins], dir: sibling dir name } */
 export const KERNELS = Object.freeze({
@@ -91,10 +121,16 @@ export function kernelHas(repo, rel = "") {
  *  names the path it looked at. */
 export function kernelFile(repo, rel = "") {
   const [key] = known(repo);
+  const r = String(rel);
+  // 1. the trail first: the path this file was actually found at last time
+  const remembered = trailGet(key, r);
+  if (remembered && fs.existsSync(remembered)) return remembered;
+  // 2. the declared rule
   const home = kernelHome(key);
   if (!fs.existsSync(home)) throw new KernelAbsentError({ repo: key, home, looked: home, reason: "home-missing" });
-  const file = path.join(home, String(rel));
+  const file = path.join(home, r);
   if (!fs.existsSync(file)) throw new KernelAbsentError({ repo: key, home, looked: file, reason: "file-missing" });
+  trailSet(key, r, file);        // lay the pheromone: this path worked
   return file;
 }
 
