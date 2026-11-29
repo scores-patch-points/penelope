@@ -32,10 +32,15 @@ export function evidenceFor(entries, a, b) {
 export function declareIdentity({ prior, a, b, entries = [], by } = {}) {
   if (isModel(by)) return { ok: false, reason: "model_cannot_declare", detail: "a model never writes the identity DEF" };
   if (typeof by !== "string" || !by) return { ok: false, reason: "unbylined" };
-  if (!prior || prior.kind !== "identity-prior") return { ok: false, reason: "no_prior", detail: "a declaration cites a live standing prior" };
+  const priorId = prior?.id ?? prior?.addr ?? null;
+  const isPrior = prior?.kind === "identity-prior" || (prior?.ok === true && typeof priorId === "string" && priorId.startsWith("identity-prior:"));
+  if (!isPrior) return { ok: false, reason: "no_prior", detail: "a declaration cites a live standing prior" };
   if (typeof a !== "string" || typeof b !== "string" || !a || !b || a === b) return { ok: false, reason: "no_pair", detail: "a declaration names two different referents" };
   const evidence = evidenceFor(entries, a, b), key = [a, b].sort().join("|");
-  return { ok: true, addr: `identity-declaration:${key}`, body: { a: [a, b].sort()[0], b: [a, b].sort()[1], prior: prior.id, standing: prior.body.standing, giver: prior.body.giver, tolerance: prior.body.tolerance, evidence, declared_by: by }, of: [prior.id, ...evidence.map((x) => x.id)] };
+  const priorStanding = prior.body?.standing ?? prior.standing ?? null;
+  const priorGiver = prior.body?.giver ?? prior.giver ?? null;
+  const priorTolerance = prior.body?.tolerance ?? prior.tolerance ?? null;
+  return { ok: true, addr: `identity-declaration:${key}`, body: { a: [a, b].sort()[0], b: [a, b].sort()[1], prior: priorId, standing: priorStanding, giver: priorGiver, tolerance: priorTolerance, evidence, declared_by: by }, of: [priorId, ...evidence.map((x) => x.id)] };
 }
 export function marksFor({ declaration = null, prior = null, log, by }) {
   const out = [];

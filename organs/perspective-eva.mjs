@@ -1,3 +1,4 @@
+import { declarePrior, declareIdentity, evidenceFor, EVIDENCE_KINDS } from "./identity-def.mjs";
 // perspective-eva.mjs — EVA, said once: two things are EQUIVALENT, for this perspective, when there is no difference that makes a difference.
 //
 // Not a similarity score and not a count of matches. A PERSPECTIVE declares what it would use the texts for: a set of PROBES (a question it asks of
@@ -145,4 +146,22 @@ export function marksFor({ perspective = null, pair = null, judgement = null, pe
       basis: { schema: PERSPECTIVE_SCHEMA }, witness: { how: "computed from the perspective and the probe-answer entries named in `of`, read from the log by kind; no text read, no model called" }, declare: { why: KINDS["equivalence-verdict"].why } });
   }
   return out;
+}
+
+// ---- IDENTITY (the DEF side): a perspective's equivalence verdict, filed as an identity declaration ----
+// A perspective is a standing prior's cousin: it declares what it would use the texts for (its probes, its power, its frame). When the perspective
+// computes a verdict, that verdict is an identity statement — "same up to this perspective's tolerance, for this asker" — and it is filed as an
+// identity declaration citing the standing prior and the janus evidence read by kind, never derived from the verdict alone.
+export function identityPriorFor(perspective, { by, priors = [] } = {}) {
+  if (!perspective?.ok) return { ok: false, reason: "no_perspective" };
+  return declarePrior({ asker: perspective.name, tolerance: 0.05, giver: by ?? null, priors, concerns: "perspective equivalence", by: by ?? perspective.by ?? "penelope.perspective" });
+}
+export function identityDeclarationFor({ perspective, pair, judgement, prior, entries = [], by } = {}) {
+  if (!perspective?.ok) return { ok: false, reason: "no_perspective" };
+  if (!prior?.ok && !prior?.id) return { ok: false, reason: "no_prior" };
+  const ev = evidenceFor(entries, ...(typeof pair === "string" ? pair.split("|") : [pair?.a, pair?.b]));
+  const verdict = judgement?.verdict ?? "gap";
+  if (verdict !== "equivalent") return { ok: false, reason: "not_equivalent", verdict, detail: "identity declarations are filed only under equivalent; different and gap leave the identity unmeasured" };
+  const decl = declareIdentity({ prior, a: (typeof pair === "string" ? pair.split("|")[0] : pair.a), b: (typeof pair === "string" ? pair.split("|")[1] : pair.b), entries, by: by ?? perspective.by ?? "penelope.perspective" });
+  return { ...decl, evidence: ev, judgement };
 }
