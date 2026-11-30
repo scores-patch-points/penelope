@@ -23,7 +23,7 @@ const STOP = new Set('the a an and or of to in on at for by with from as is was 
 export function makeSession({ minSupport = 2 } = {}) {
   const candidates = new Map();
   const get = (name) => { const k = String(name ?? '').trim().toLowerCase(); if (!nameLike(k)) return null; return candidates.get(k) ?? null; };
-  const ensure = (k) => { const c = candidates.get(k) ?? { name: k, turns: new Set(), refutedBy: [], sources: [] }; candidates.set(k, c); return c; };
+  const ensure = (k) => { const c = candidates.get(k) ?? { name: k, turns: new Set(), refutedBy: [], sources: [], exemplar: null }; candidates.set(k, c); return c; };
 
   function observe(facts, { turn = 0, source = null } = {}) {
     const added = [];
@@ -34,12 +34,30 @@ export function makeSession({ minSupport = 2 } = {}) {
         const c = ensure(k);
         const before = c.turns.size; c.turns.add(turn);
         if (source && !c.sources.includes(source)) c.sources.push(source);
+        if (!c.exemplar) c.exemplar = { s: String(f?.s ?? '').toLowerCase(), rel: String(f?.rel ?? '').toLowerCase(), o: String(f?.o ?? '').toLowerCase() };
         if (c.turns.size !== before) added.push(k);
       }
     }
     return added;
   }
   function refute(name, why) { const k = String(name ?? '').trim().toLowerCase(); const c = get(k); if (!c) return null; if (why) c.refutedBy.push(why); return c; }
+  /** falsify(name, evidence): a refutation counts ONLY when it scopes the asserted claim
+   *  (the candidate AND the claim's subject/relation in the SAME negative sentence). An unscoped
+   *  negation is reported and NOT counted — we falsify our falsifications. */
+  function falsify(name, evidence) {
+    const c = get(String(name ?? '').toLowerCase());
+    if (!c) return { refuted: false, gap: 'no_candidate' };
+    const ex = c.exemplar, text = String(evidence ?? '');
+    for (const sent of text.split(/(?<=[.!?])\s+/)) {
+      const low = sent.toLowerCase();
+      if (!low.includes(c.name)) continue;
+      const neg = /\b(not|never|no|isn't|wasn't|didn't|doesn't|none)\b|n't\b/i.test(sent);
+      const scoped = !!(ex && ex.s && low.includes(ex.s) && (!ex.rel || low.includes(ex.rel)));
+      if (neg && scoped) { c.refutedBy.push('scoped negation: ' + sent.trim().slice(0, 160)); return { refuted: true, scoped: true, why: 'a scoped negation of the asserted claim' }; }
+      if (neg && !scoped) return { refuted: false, scoped: false, why: 'a negation appeared but did not scope the asserted claim (control failed)' };
+    }
+    return { refuted: false, scoped: null, why: 'no refutation found' };
+  }
   const survivors = () => [...candidates.values()].filter((c) => c.refutedBy.length === 0 && c.turns.size >= minSupport)
     .map((c) => ({ name: c.name, support: c.turns.size, sources: c.sources })).sort((a, b) => b.support - a.support || a.name.localeCompare(b.name));
   function verdict() {
@@ -47,10 +65,10 @@ export function makeSession({ minSupport = 2 } = {}) {
     const ranked = [...candidates.values()].map((c) => ({ name: c.name, support: c.turns.size, refuted: c.refutedBy.length > 0 })).sort((a, b) => b.support - a.support).slice(0, 12);
     return {
       schema: SESSION_SCHEMA, coherent_only: true, minSupport,
-      answer: s[0]?.name ?? null, survivors: s, tied: s.length > 1, ranked,
+      answer: s[0]?.name ?? null, survivors: s, unfalsified: s, refuted: [...candidates.values()].filter((c) => c.refutedBy.length).map((c) => ({ name: c.name, why: c.refutedBy })), tied: s.length > 1, ranked,
       why: s.length ? 'survivors of the accumulated refutations' : (candidates.size ? `no candidate was attested in >= ${minSupport} distinct turns without refutation` : 'no facts have been observed yet'),
     };
   }
-  return { observe, refute, survivors, answer: () => survivors()[0] ?? null, verdict, candidates: () => [...candidates.values()], state: () => ({ candidates: candidates.size }) };
+  return { observe, refute, falsify, survivors, answer: () => survivors()[0] ?? null, verdict, candidates: () => [...candidates.values()], state: () => ({ candidates: candidates.size }) };
 }
 export default makeSession;
