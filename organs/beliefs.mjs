@@ -1,0 +1,216 @@
+// penelope/organs/beliefs.mjs — THE FIRST BELIEF PATH. Penelope holds nothing she was merely told. A told claim is PROPOSED (DEF·Figure), TESTED (EVA·Figure), and its
+// state LANDED (REC·Figure), each an entry of her own in the pharos; nothing is edited or erased, so what she held at any earlier point is the fold of the log up to it.
+//
+// THE TEST (a candidate: what should count as a test is the owner's open question). The verdict must SURVIVE REMOVING ANY ONE SOURCE: no single source may be the
+// difference that makes the difference. It could fail, because the next source may say otherwise. No count line is typed in, though it works out to at least two
+// agreeing sources. A source counts once, by its latest saying; independence is only the source's name (a copy under another name is not detected: a typed gap).
+//   Input is only the EOT meaning janus marked off (kind `clause`); this organ never reads a word or a parser row.
+//   unheard    nobody has said it            waiting    one side only, and removing a source changes the verdict ("you told me", never "I hold")
+//   held       affirmed, and survives        refused    denied, and survives          contested  sources on both sides, kept as they are
+//
+// WHAT MOVES. Per claim a belief over {affirm, deny} (a Dirichlet, one pseudo-count each: DECLARED, typed in). Each saying records how unexpected it was (Shannon surprisal,
+// bits) and how far it moved the belief (KL of after from before, bits: kernel/bayes-surprise.js klDirichlet). The possible answers are fixed, so a new saying never looks
+// big merely for being new. Movement is recorded; only the test decides the state.
+//
+// NOT DONE: sameness beyond identical roles (it is itself a belief to be tested, and its definition is not finalised); what an attitude verb means.
+// INFERENCES come from janus with the premises they rest on (weigh, below). Penelope never holds one: she says only how its premises stand, and whether anyone told against it.
+const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+const { klDirichlet } = await import("../../Zenodotus/native/kernel/bayes-surprise.js");
+const { projectPerspectives, STANCE, BASIS } = await import("../../Zenodotus/native/kernel/perspective.js");
+
+export const PENELOPE = "holder:penelope";
+export const KINDS = Object.freeze({ belief_proposed: "DEF·Figure", belief_test: "EVA·Figure", belief_state: "REC·Figure" });
+
+export function openPenelope(dir, name = "beliefs") {
+  const h = P.open(name, { dir, writer: "penelope" });
+  for (const [kind, cell] of Object.entries(KINDS)) if (!P.hasKind(h, kind)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
+  return h;
+}
+
+// a claim is what janus marked off in EOT and found asserted; its key is that meaning, written canonically. Nothing here reads words.
+// a chosen meaning is testimony too: a source saying what a word means here (kind `meaning_choice`), weighed exactly as a told claim is
+const testifies = (e) => (e.kind === "clause" && e.body.asserted) || e.kind === "meaning_choice";
+const said = (e, key) => testifies(e) && e.body.key === key;
+// a sentence its source took back (khora's `retraction`) is no longer testimony; the saying and the taking back both stay in the record
+// A clause cut again at the same address (who is who changed under it) is superseded: only the newest cutting is that saying.
+const takenBack = (entries) => {
+  const gone = new Set(entries.filter((e) => e.kind === "retraction").map((e) => `${e.body.observation}:${e.body.record}`)), newest = new Map(entries.filter((e) => e.kind === "clause").map((e) => [e.addr, e]));
+  return (e) => e.kind === "clause" && (newest.get(e.addr) !== e || gone.has(`${e.body.observation}:${e.body.record}`));
+};
+const standingEntries = (entries) => { const gone = takenBack(entries); return entries.filter((e) => !gone(e)); };
+const heard = (entries, key) => standingEntries(entries).filter((e) => said(e, key));
+/** the latest saying of each source, in first-heard order */
+export function testimony(clauses) {
+  const by = new Map();
+  for (const c of clauses) by.set(c.body.source, { source: c.body.source, polarity: c.body.polarity, observation: c.body.observation, clause: c.id });
+  return [...by.values()];
+}
+const direction = (list) => (!list.length ? null : list.every((t) => t.polarity === list[0].polarity) ? list[0].polarity : "mixed");
+/** judge(testimony) -> { state, direction, without[] } — the test: drop each source in turn and ask again. */
+export function judge(list) {
+  const d = direction(list);
+  const without = list.map((t) => ({ dropped: t.source, direction: direction(list.filter((x) => x !== t)) }));
+  const state = d === null ? "unheard" : d === "mixed" ? "contested" : without.every((w) => w.direction === d) ? (d === "affirm" ? "held" : "refused") : "waiting";
+  return { state, direction: d, without };
+}
+const isMeaning = (key) => key.startsWith("meaning:");
+/** whose words are at issue: the sources of the asserted clauses (all of them, or those named in `among`) whose EOT meaning holds that noun */
+function speakers(entries, key, among = null) {
+  const word = key.split(":")[1];
+  return [...new Set(standingEntries(entries).filter((e) => e.kind === "clause" && e.body.asserted && (!among || among.has(e.id)) && e.body.meaning?.nodes?.some((n) => n.lemma === word && n.upos === "NOUN")).map((e) => e.body.source))];
+}
+/** judgeKey(entries, key, among) -> judge's verdict, with one thing more for what a word MEANS (the owner, 2026-12-01: your own pick is enough for your own words):
+ *  when everyone whose words are at issue has said the same and nobody has said otherwise, it stands (`own: true`). Anyone may still dispute it (that is contested). */
+export function judgeKey(entries, key, among = null) {
+  const list = testimony(heard(entries, key)), j = judge(list);
+  if (!isMeaning(key) || j.state !== "waiting") return j;
+  const who = speakers(entries, key, among), own = who.length > 0 && who.every((s) => list.some((t) => t.source === s && t.polarity === j.direction));
+  return own ? { ...j, state: j.direction === "affirm" ? "held" : "refused", own: true } : j;
+}
+const counts = (list) => [1 + list.filter((t) => t.polarity === "affirm").length, 1 + list.filter((t) => t.polarity === "deny").length];
+/** movement(before, after, polarity) -> { surprisal, moved } in bits */
+export function movement(before, after, polarity) {
+  const a = counts(before), b = counts(after);
+  return { surprisal: -Math.log2(a[polarity === "affirm" ? 0 : 1] / (a[0] + a[1])), moved: klDirichlet(b, a) / Math.LN2, belief: b[0] / (b[0] + b[1]) };
+}
+
+/** consider(h) -> the entries written. Every observation not yet tested is proposed, tested and landed, in the order heard. Safe to call again: it writes nothing twice. */
+export function consider(h) {
+  const wrote = [];
+  const all = P.entries(h);
+  const tested = new Set(all.filter((e) => e.kind === "belief_test").map((e) => e.body.clause));
+  const pending = standingEntries(all).filter((e) => testifies(e) && !tested.has(e.id));
+  for (const obs of pending) {
+    const entries = P.entries(h), key = obs.body.key;
+    const upto = heard(entries, key), at = upto.findIndex((o) => o.id === obs.id);
+    const before = testimony(upto.slice(0, at)), after = testimony(upto.slice(0, at + 1));
+    // how it stood is what the record said last: whose words are at issue, or which cutting of a sentence stands, may have changed since
+    const last = entries.filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1)?.body.to ?? null;
+    const verdict = judgeKey(entries, key), was = { ...judge(before), state: last ?? "unheard" }, now = isMeaning(key) ? verdict : judge(after), m = movement(before.filter((t) => t.source !== obs.body.source), after, obs.body.polarity);
+    const repeat = before.some((t) => t.source === obs.body.source && t.polarity === obs.body.polarity);
+    if (!before.length) wrote.push(P.weave(h, { cell: KINDS.belief_proposed, kind: "belief_proposed", addr: `claim:${key}`, body: { key, giver: obs.body.source }, of: [obs.id] }));
+    const test = P.weave(h, { cell: KINDS.belief_test, kind: "belief_test", addr: `claim:${key}`, of: [obs.id], body: {
+      key, clause: obs.id, observation: obs.body.observation, source: obs.body.source, polarity: obs.body.polarity, repeat,
+      surprisalBits: repeat ? 0 : m.surprisal, movedBits: repeat ? 0 : movement(before, after, obs.body.polarity).moved, belief: m.belief,
+      rule: "the verdict survives removing any one source", without: now.without, state: now.state } });
+    wrote.push(test);
+    if (now.state !== was.state) {
+      const previous = entries.filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1);
+      wrote.push(P.weave(h, { cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of: [test.id, ...(previous ? [previous.id] : [])], body: { key, holder: PENELOPE, from: was.state, to: now.state, direction: now.direction, sources: after.map((t) => ({ source: t.source, polarity: t.polarity })), because: obs.id } }));
+    }
+  }
+  // a sentence taken back, or cut again, changes how its claim stands with no new saying about it
+  { const now = P.entries(h), gone = takenBack(now);
+    for (const key of new Set(now.filter(gone).filter((e) => e.body.asserted).map((e) => e.body.key))) {
+      const previous = P.entries(h).filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1), verdict = judgeKey(P.entries(h), key);
+      if (!previous || previous.body.to === verdict.state) continue;
+      wrote.push(P.weave(h, { cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of: [previous.id], body: { key, holder: PENELOPE, from: previous.body.to, to: verdict.state, direction: verdict.direction, sources: testimony(heard(P.entries(h), key)).map((t) => ({ source: t.source, polarity: t.polarity })), because: P.entries(h).some((e) => e.kind === "retraction") ? "a saying was taken back" : "a saying was cut again" } }));
+    } }
+  // what a word means is judged against whose words are at issue, so someone new using the word can change how it stands with no new saying about it
+  const entries = P.entries(h);
+  for (const key of new Set(entries.filter((e) => e.kind === "meaning_choice").map((e) => e.body.key))) {
+    const previous = entries.filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1), now = judgeKey(entries, key);
+    if (!previous || previous.body.to === now.state) continue;
+    wrote.push(P.weave(h, { cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of: [previous.id], body: { key, holder: PENELOPE, from: previous.body.to, to: now.state, direction: now.direction, sources: testimony(heard(entries, key)).map((t) => ({ source: t.source, polarity: t.polarity })), because: "whose words are at issue changed" } }));
+  }
+  return wrote;
+}
+
+/** belief(h, key, { upTo }) -> the state of one claim as the fold of the log up to a cursor (number of entries). */
+export function belief(h, key, { upTo = null } = {}) {
+  if (typeof key !== "string" || !key) throw new TypeError("belief: a claim key is needed; an unread saying has none");
+  const entries = upTo == null ? P.entries(h) : P.entries(h).slice(0, upTo);
+  const list = testimony(heard(entries, key));
+  const history = entries.filter((e) => e.kind === "belief_state" && e.body.key === key).map((e) => e.body.to);
+  const c = counts(list);
+  return { key, ...judgeKey(entries, key), sources: list, history, belief: c[0] / (c[0] + c[1]) };
+}
+
+/** content(h, key, polarity) -> the stored EOT meaning of the latest clause said that way */
+export function content(h, key, polarity = null) {
+  const c = heard(P.entries(h), key).filter((e) => !polarity || e.body.polarity === polarity).at(-1);
+  return c ? { meaning: c.body.meaning, language: c.body.language, clause: c.id } : null;
+}
+
+/** answer(h, key, { write }) -> { state, grounds, eot, text }. What is said back is WRITTEN FROM EOT by the caller's codec (write: meaning -> sentence); no source text is
+ *  copied. The few words around it that name the stance are fixed English and not yet in EOT: a declared gap. Never claims more than the state allows. */
+export function answer(h, key, { write }) {
+  const b = belief(h, key);
+  if (b.state === "unheard") return { state: b.state, grounds: [], eot: null, text: "Nobody has told me that.", gaps: [] };
+  const names = (p) => b.sources.filter((t) => t.polarity === p).map((t) => t.source).join(" and ");
+  const eot = content(h, key, b.state === "contested" ? "affirm" : b.direction);
+  const sentence = write(eot.meaning);
+  const frame = b.state === "waiting" ? `Not held yet; ${names(b.direction)} told me` : b.state === "held" ? `I hold, on ${names("affirm")}` : b.state === "refused" ? `I hold, on ${names("deny")}` : `Contested between ${names("affirm")} (for) and ${names("deny")} (against)`;
+  return { state: b.state, grounds: b.sources.map((t) => t.clause), eot, text: `${frame}: ${sentence}`, gaps: [{ gap: "stance_words_not_from_eot" }] };
+}
+
+/** who(h, key) -> every holder's stance, through the engine's own perspective projection (sources assert; Penelope holds only what passed) */
+export function who(h, key) {
+  const b = belief(h, key);
+  const lens = (holder, stance, basis) => ({ schema: "EOOperation@1", operator: "EVA", terrain: "Lens", payload: { holder, claim: key, stance, basis } });
+  const ops = b.sources.map((t) => lens(`source:${t.source}`, t.polarity === "affirm" ? STANCE.HOLDS : STANCE.REFUSES, BASIS.ASSERTED));
+  if (b.state === "held" || b.state === "refused") ops.push(lens(PENELOPE, b.state === "held" ? STANCE.HOLDS : STANCE.REFUSES, BASIS.WITNESSED));
+  else if (b.history.some((s) => s === "held" || s === "refused")) ops.push({ schema: "EOOperation@1", operator: "REC", terrain: "Lens", payload: { holder: PENELOPE, claim: key, stance: STANCE.CONCEDED } });
+  const view = projectPerspectives(ops);
+  return Object.fromEntries(view.holders.map((x) => [x, view.perspectives[x].beliefs[0]?.stance ?? null]));
+}
+
+export const STANDING_KINDS = Object.freeze({ standing_test: "EVA·Figure", standing: "REC·Figure" });
+
+/** everyone who said a premise: the told clauses under any of its keys, and what janus borrowed for it from a lexicon (its giver is one source like any other) */
+function voices(entries, p, among = null) {
+  const keys = p.keys ?? (p.key ? [p.key] : []), borrowed = new Set(p.borrowed ?? []);
+  // a link that needs a meaning counts beside a told statement only while Penelope HOLDS that meaning
+  for (const u of p.under ?? []) if (judgeKey(entries, u.key, among ?? clausesUnder(entries, [p])).state === "held") borrowed.add(u.borrowed);
+  return testimony(standingEntries(entries).filter((e) => borrowed.has(e.id) || keys.some((k) => said(e, k))));
+}
+/** the told clauses a set of premises rests on (a premise about a meaning is not one of them) */
+const clausesUnder = (entries, premises) => { const keys = new Set(premises.filter((p) => !isMeaning(p.key ?? "")).flatMap((p) => p.keys ?? (p.key ? [p.key] : []))); return new Set(entries.filter((e) => e.kind === "clause" && e.body.asserted && keys.has(e.body.key)).map((e) => e.id)); };
+/** a conflict janus recorded still stands while every premise in it still has someone saying it */
+function conflicted(entries) {
+  const latest = new Map(entries.filter((e) => e.kind === "conflict").map((e) => [e.addr, e]));
+  const out = new Set();
+  for (const c of latest.values()) if (c.body.premises.every((p) => voices(entries, p).some((t) => t.polarity === p.polarity))) for (const p of c.body.premises) out.add(p.statement ?? `${p.polarity}|${p.key}`);
+  return out;
+}
+/** how one premise of an inference stands: on its testimony, and on whether janus found it cannot be true together with others that are also said */
+function premiseStanding(entries, p, against, support) {
+  // what a word means is judged against whose words THIS support rests on
+  const j = isMeaning(p.key ?? "") ? judgeKey(entries, p.key, clausesUnder(entries, support)) : judge(voices(entries, p));
+  return j.state === "contested" || against.has(p.statement ?? `${p.polarity}|${p.key}`) ? "contested" : j.direction !== p.polarity ? "against" : j.state === "waiting" ? "waiting" : "held";
+}
+const canonical = (x) => JSON.stringify(x, (_, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v));
+/** weigh(h) -> entries written. Each of janus's inferences is weighed against the testimony; a standing is written only when it changes. */
+export function weigh(h) {
+  for (const [kind, cell] of Object.entries(STANDING_KINDS)) if (!P.hasKind(h, kind)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
+  const entries = P.entries(h), wrote = [];
+  const against = conflicted(entries);
+  const latest = new Map(entries.filter((e) => e.kind === "inference").map((e) => [e.addr, e]));
+  for (const [addr, inf] of latest) {
+    const supports = inf.body.supports.map((s) => {
+      const premises = s.premises.map((p) => ({ key: p.key, polarity: p.polarity, standing: premiseStanding(entries, p, against, s.premises) }));
+      const standing = premises.some((p) => p.standing === "contested" || p.standing === "against") ? "broken" : premises.every((p) => p.standing === "held") ? "held" : "waiting";
+      return { standing, premises };
+    });
+    const standing = supports.some((s) => s.standing === "held") ? "follows_from_held" : supports.some((s) => s.standing === "waiting") ? "rests_on_waiting" : "undermined";
+    const toldAgainst = testimony(heard(entries, inf.body.key)).filter((t) => t.polarity !== inf.body.polarity).map((t) => t.source);
+    const previous = entries.filter((e) => e.kind === "standing" && e.addr === addr).at(-1);
+    // the test is written again whenever how a premise stands has changed; the standing itself only when it has changed
+    const moved = !previous || previous.body.standing !== standing || JSON.stringify(previous.body.toldAgainst) !== JSON.stringify(toldAgainst);
+    const tested = entries.filter((e) => e.kind === "standing_test" && e.addr === addr).at(-1);
+    // compared whatever order the record keeps their fields in
+    if (!moved && tested && canonical(tested.body.supports) === canonical(supports)) continue;
+    const test = P.weave(h, { cell: STANDING_KINDS.standing_test, kind: "standing_test", addr, of: [inf.id], body: { key: inf.body.key, polarity: inf.body.polarity, inference: inf.id, supports, toldAgainst } });
+    wrote.push(test);
+    if (moved) wrote.push(P.weave(h, { cell: STANDING_KINDS.standing, kind: "standing", addr, of: [test.id, ...(previous ? [previous.id] : [])], body: { key: inf.body.key, polarity: inf.body.polarity, holder: PENELOPE, from: previous?.body.standing ?? null, standing, toldAgainst } }));
+  }
+  return wrote;
+}
+/** standingOf(h, key, polarity, { upTo }) -> { standing, toldAgainst, history } | null — the fold of the log up to a cursor */
+export function standingOf(h, key, polarity, { upTo = null } = {}) {
+  const entries = upTo == null ? P.entries(h) : P.entries(h).slice(0, upTo);
+  const list = entries.filter((e) => e.kind === "standing" && e.addr === `inference:${polarity}|${key}`);
+  if (!list.length) return null;
+  const last = list.at(-1).body;
+  return { standing: last.standing, toldAgainst: last.toldAgainst, history: list.map((e) => e.body.standing) };
+}
