@@ -45,3 +45,18 @@ test("a name comes only from that source's own sayings, is written before it is 
   assert.deepEqual(P.entries(h).filter((e) => e.kind.startsWith("name_")).map((e) => e.kind), ["name_guess", "name_reveal"]);
   assert.deepEqual(guessName(P, h, { source: "pair3", address: "shape", same }), { gap: "no_name_from_them" });
 });
+
+test("beliefs: two sources saying a split claim meet only when their referents are held one, and a merge told later reaches back", async () => {
+  const { openPenelope, consider, belief } = await import("./beliefs.mjs"), J = await import("../../janus/native/organs/aliases.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "ref-")), h = openPenelope(dir, "reading"); kind(h, "clause", "SEG·Figure"); kind(h, "observation", "INS·Figure");
+  const M = (v, d, t) => ({ nodes: [{ key: "v", lemma: v, upos: "VERB", markers: [], feats: [] }, { key: "d", lemma: d, upos: "NOUN", markers: [] }, { key: "t", lemma: t, upos: "NOUN", markers: [] }], markers: [], arcs: [{ from: null, to: "v", rel: "root" }, { from: "v", to: "d", rel: "nsubj", karaka: "kartṛ" }, { from: "v", to: "t", rel: "obj", karaka: "karman" }] });
+  const tell = (source, i, m) => J.writeClause(P, h, { source, observation: `o${i}`, record: 0, polarity: "affirm", asserted: true, key: m.nodes.map((n) => n.lemma).join(" "), meaning: m }, { cell: "SEG·Figure", kind: "clause", addr: `clause:o${i}:0:0`, of: [] });
+  const one = tell("clerk", 1, M("buy", "physician", "car")), two = tell("neighbour", 2, M("buy", "physician", "car"));
+  consider(h);
+  assert.notEqual(one.body.key, two.body.key, "the same words are not yet the same claim");
+  assert.equal(belief(h, one.body.key).state, "waiting");
+  for (const k of ["v", "d", "t"]) J.sameReferent(P, h, { a: one.body.claim.nodes.find((n) => n.key === k).referent, b: two.body.claim.nodes.find((n) => n.key === k).referent, by: "W" });
+  const before = belief(h, one.body.key); assert.equal(before.state, "held"); assert.equal(before.sources.length, 2);
+  consider(h); assert.equal(P.entries(h).filter((e) => e.kind === "belief_state" && e.body.key === one.body.key).at(-1).body.to, "held", "her standing is written when only a merge changed");
+  assert.deepEqual(consider(h), [], "and written once");
+});
