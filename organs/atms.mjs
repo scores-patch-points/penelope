@@ -11,6 +11,8 @@
 //
 // Medium-blind: it never reads a word. Nodes and assumptions are ids handed in by the caller.
 
+import { worded } from "./worded.mjs";
+
 const key = (env) => [...env].sort().join("\u0001");
 const subset = (a, b) => { for (const x of a) if (!b.has(x)) return false; return true; };
 
@@ -96,7 +98,8 @@ export function makeAtms() {
 //   an inference with premises -> `claim:<key>:<polarity>` justified by its premises' claim nodes
 //   affirm and deny of one key -> together a contradiction (a nogood over whatever supports both)
 // A perspective is then a set of assumption ids: `trustsAll(sources)` takes every saying of those sources.
-export function atmsFromEntries(entries) {
+export function atmsFromEntries(log) {
+  const entries = worded(log);
   const T = makeAtms(), said = new Map(), claims = new Map(), add = (k, p) => { const id = `claim:${k}:${p}`; (claims.get(k) ?? claims.set(k, new Set()).get(k)).add(p); return id; };
   const newest = new Map(); for (const e of entries.filter((x) => x.kind === "clause")) newest.set(e.addr, e);
   const gone = new Set(entries.filter((e) => e.kind === "retraction").map((e) => `${e.body.observation}:${e.body.record}`));

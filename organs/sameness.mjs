@@ -6,10 +6,13 @@
 // Every verdict names for whom and what it rests on; a "same" that needs a tie they have neither taken nor refused is "same (if ...)".
 // THE RULES ARE DECLARED, written by Claude 2026-12-03/04 and measured only on small and one-shot sets (Panini REGISTER). Not yet per person: opposites,
 // kind-of ties, converses and the role rules.
+import { worded } from "./worded.mjs";
+
 export const SAMENESS_KINDS = Object.freeze({ sameness_proposed: "DEF·Figure", sameness_test: "EVA·Figure", sameness_state: "REC·Figure" });
 
 /** claimsOf(entries, source): the asserted claims of that source's newest observation, from their EOT meanings (roles and referents), never the text */
-export function claimsOf(entries, source) {
+export function claimsOf(log, source) {
+  const entries = worded(log);
   const obs = entries.filter((e) => e.kind === "observation" && e.body.source === source).at(-1);
   if (!obs) return [];
   const clauses = [...new Map(entries.filter((e) => e.kind === "clause" && e.body.observation === obs.id).map((e) => [e.addr, e])).values()];
