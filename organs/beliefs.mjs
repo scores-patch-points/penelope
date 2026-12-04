@@ -17,6 +17,7 @@
 const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
 import { makeAtms } from "./atms.mjs";
 import { worded } from "./worded.mjs";
+import { sameFor, sameClaim } from "./referent-beliefs.mjs";
 const { klDirichlet } = await import("../../Zenodotus/native/kernel/bayes-surprise.js");
 const { projectPerspectives, STANCE, BASIS } = await import("../../Zenodotus/native/kernel/perspective.js");
 
@@ -40,7 +41,14 @@ const takenBack = (entries) => {
   return (e) => e.kind === "clause" && (newest.get(e.addr) !== e || gone.has(`${e.body.observation}:${e.body.record}`));
 };
 const standingEntries = (entries) => { const gone = takenBack(entries); return entries.filter((e) => !gone(e)); };
-const heard = (entries, key) => standingEntries(entries).filter((e) => said(e, key));
+// the sayings that bear on one claim. A split clause has a key of its own; another saying bears on it when their referents are held one, role by role, under
+// the same-referent sayings standing in these entries (so a merge told later reaches back). Clauses written whole, and meanings, still meet on their key.
+const heard = (entries, key) => {
+  const standing = standingEntries(entries), anchor = standing.filter((e) => said(e, key) && e.kind === "clause" && e.body.claim).at(-1);
+  if (!anchor) return standing.filter((e) => said(e, key));
+  const { same } = sameFor(entries);
+  return standing.filter((e) => said(e, key) || (e.kind === "clause" && e.body.asserted && e.body.claim && sameClaim(anchor.body.claim, e.body.claim, same, { polarity: false })));
+};
 /** the latest saying of each source, in first-heard order */
 export function testimony(clauses) {
   const by = new Map();
@@ -123,6 +131,12 @@ export function consider(h) {
       const previous = worded(P.entries(h)).filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1), verdict = judgeKey(worded(P.entries(h)), key);
       if (!previous || previous.body.to === verdict.state) continue;
       wrote.push(P.weave(h, { cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of: [previous.id], body: { key, holder: PENELOPE, from: previous.body.to, to: verdict.state, direction: verdict.direction, sources: testimony(heard(worded(P.entries(h)), key)).map((t) => ({ source: t.source, polarity: t.polarity })), because: worded(P.entries(h)).some((e) => e.kind === "retraction") ? "a saying was taken back" : "a saying was cut again" } }));
+    } }
+  // referents told to be one, or no longer one, change how a claim stands with no new saying about it: every claim that has a standing is weighed again
+  { const now = worded(P.entries(h)), keys = new Set(now.filter((e) => e.kind === "belief_state" && String(e.body.key).startsWith("ref:")).map((e) => e.body.key));
+    for (const key of keys) { const all = worded(P.entries(h)), previous = all.filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1), verdict = judgeKey(all, key);
+      if (previous.body.to === verdict.state) continue;
+      wrote.push(P.weave(h, { cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of: [previous.id], body: { key, holder: PENELOPE, from: previous.body.to, to: verdict.state, direction: verdict.direction, sources: testimony(heard(all, key)).map((t) => t.source), because: "referents held one changed" } }));
     } }
   // what a word means is judged against whose words are at issue, so someone new using the word can change how it stands with no new saying about it
   const entries = worded(P.entries(h));

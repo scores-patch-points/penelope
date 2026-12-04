@@ -53,12 +53,13 @@ export function concludeChains(P, h, { test, trusting = null }) {
 }
 
 const negated = (c) => [...c.nodes, ...(c.markers ?? [])].some((n) => (n.feats ?? []).some((f) => f.name === "Polarity" && f.value === "Neg"));
-/** sameClaim(x, y, same) -> do two claims say the same of the same referents, role by role? No word is read. */
-export function sameClaim(x, y, same) {
+/** sameClaim(x, y, same, { polarity }) -> do two claims say the same of the same referents, role by role? No word is read. With polarity false, a claim and
+ *  its denial meet (they are about one thing, on two sides). */
+export function sameClaim(x, y, same, { polarity = true } = {}) {
   const shape = (c) => { const at = new Map(c.nodes.map((n) => [n.key, n])); return { at, root: c.arcs.find((a) => !a.from)?.to, out: (k) => c.arcs.filter((a) => a.from === k) }; };
   const X = shape(x), Y = shape(y);
   const meet = (p, q) => { const n = X.at.get(p), m = Y.at.get(q); if (!n || !m || n.upos !== m.upos || !same(n.referent, m.referent)) return false;
     const left = X.out(p), right = [...Y.out(q)]; if (left.length !== right.length) return false;
     return left.every((a) => { const i = right.findIndex((b) => (a.karaka ?? a.rel) === (b.karaka ?? b.rel) && meet(a.to, b.to)); if (i < 0) return false; right.splice(i, 1); return true; }); };
-  return negated(x) === negated(y) && meet(X.root, Y.root);
+  return (!polarity || negated(x) === negated(y)) && meet(X.root, Y.root);
 }
