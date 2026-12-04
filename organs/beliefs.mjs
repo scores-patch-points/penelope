@@ -15,6 +15,7 @@
 // NOT DONE: sameness beyond identical roles (it is itself a belief to be tested, and its definition is not finalised); what an attitude verb means.
 // INFERENCES come from janus with the premises they rest on (weigh, below). Penelope never holds one: she says only how its premises stand, and whether anyone told against it.
 const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+import { makeAtms } from "./atms.mjs";
 const { klDirichlet } = await import("../../Zenodotus/native/kernel/bayes-surprise.js");
 const { projectPerspectives, STANCE, BASIS } = await import("../../Zenodotus/native/kernel/perspective.js");
 
@@ -46,12 +47,28 @@ export function testimony(clauses) {
   return [...by.values()];
 }
 const direction = (list) => (!list.length ? null : list.every((t) => t.polarity === list[0].polarity) ? list[0].polarity : "mixed");
-/** judge(testimony) -> { state, direction, without[] } — the test: drop each source in turn and ask again. */
+/** judge(testimony) -> { state, direction, without[], under } — the test: drop each source in turn and ask again. Now read from an assumption-based
+ *  TMS (organs/atms.mjs, after de Kleer 1986): each source's latest saying is an assumption; affirm and deny of one key are a nogood. "Removing a
+ *  source" is a perspective that trusts every other source; the verdict survives if the claim holds under each such perspective. `under` is the
+ *  claim's label: every minimal set of sources it holds under. */
 export function judge(list) {
-  const d = direction(list);
-  const without = list.map((t) => ({ dropped: t.source, direction: direction(list.filter((x) => x !== t)) }));
+  const T = makeAtms(), claim = (p) => `claim:${p}`;
+  for (const t of list) T.justify(claim(t.polarity), [T.assume(`said:${t.source}`)], "saying");
+  if (list.some((t) => t.polarity === "affirm") && list.some((t) => t.polarity === "deny")) T.justify(T.FALSE, [claim("affirm"), claim("deny")], "contradiction");
+  const d = direction(list), everyone = list.map((t) => `said:${t.source}`);
+  const without = list.map((t) => { const P = everyone.filter((a) => a !== `said:${t.source}`), aff = T.holds(claim("affirm"), P).holds, den = T.holds(claim("deny"), P).holds; return { dropped: t.source, direction: aff && den ? "mixed" : aff ? "affirm" : den ? "deny" : aff === null || den === null ? "mixed" : null }; });
   const state = d === null ? "unheard" : d === "mixed" ? "contested" : without.every((w) => w.direction === d) ? (d === "affirm" ? "held" : "refused") : "waiting";
-  return { state, direction: d, without };
+  const under = d && d !== "mixed" ? T.label(claim(d)).map((e) => e.map((a) => a.slice("said:".length))) : [];
+  return { state, direction: d, without, under, nogoods: T.nogoods().map((e) => e.map((a) => a.slice("said:".length))) };
+}
+/** holdsFor(entries, key, sources) -> does the claim hold FOR someone who trusts exactly these sources, and on whom it rests (no view from nowhere) */
+export function holdsFor(entries, key, sources) {
+  const list = testimony(heard(entries, key)), T = makeAtms(), claim = (p) => `claim:${p}`;
+  for (const t of list) T.justify(claim(t.polarity), [T.assume(`said:${t.source}`)], "saying");
+  if (list.some((t) => t.polarity === "affirm") && list.some((t) => t.polarity === "deny")) T.justify(T.FALSE, [claim("affirm"), claim("deny")], "contradiction");
+  const P = sources.map((s) => `said:${s}`), strip = (e) => e && e.map((a) => a.slice("said:".length));
+  const aff = T.holds(claim("affirm"), P), den = T.holds(claim("deny"), P);
+  return { key, for: sources, affirm: { holds: aff.holds, under: strip(aff.under) }, deny: { holds: den.holds, under: strip(den.under) }, missing: { affirm: T.missing(claim("affirm"), P).map(strip), deny: T.missing(claim("deny"), P).map(strip) } };
 }
 const isMeaning = (key) => key.startsWith("meaning:");
 /** whose words are at issue: the sources of the asserted clauses (all of them, or those named in `among`) whose EOT meaning holds that noun */
