@@ -26,7 +26,7 @@ export function claimsOf(entries, source) {
 
 /** makeSameness({ slot(a, b, pos), relate(verbA, verbB) -> "converse"|null, rests: [] }) -> { judge(claimsA, claimsB, asker) } */
 export function makeSameness({ slot, relate = () => null, rests: RESTS = [] }) {
-  const rel = { relate }, offered = new Set();
+  const rel = { relate }, offered = new Map();   // id -> { slot, text }
   // what the asker said themselves, both ways, ties two words for them only
   const tie = (a, b, pos, who) => (a !== b && who.told.has(`${a}|${b}`) && who.told.has(`${b}|${a}`) ? { v: "TOLD" } : slot(a, b, pos));
 
@@ -41,7 +41,7 @@ export function makeSameness({ slot, relate = () => null, rests: RESTS = [] }) {
       if (s.v === "KIND" && x.polarity === "affirm" && y.polarity === "affirm") { oneWay.push(`${label}: ${s.why} (${s.dir})`); return true; }
       if (s.v !== "SAME-IF") return false;
       const asked = s.options.map((o) => ({ o, says: o.ids.map((id) => who.accepts(id)) }));
-      for (const x of asked) for (const id of x.o.ids) offered.add(id);
+      for (const x of asked) for (const id of x.o.ids) offered.set(id, { slot: label, text: x.o.text, ask: x.o.ask ?? `Do you accept this: ${x.o.text}?` });
       const mine = asked.find((x) => x.says.every((y) => y.v === "yes"));
       if (mine) { notes.push(`${who.who} takes: ${mine.o.text} (${[...new Set(mine.says.map((y) => y.on))].join(", ")})`); for (const y of mine.says) assumed.add(`${who.who}'s records: ${y.on}`); return true; }
       const live = asked.filter((x) => x.says.every((y) => y.v === "yes" || y.v === "unsaid"));
@@ -93,10 +93,10 @@ export function makeSameness({ slot, relate = () => null, rests: RESTS = [] }) {
   // there is no view from nowhere: what every verdict stands on, each with its holder
 
   function judge(A, B, who) {
-    if (!who?.who || !who.asks) return { v: "refused", why: "sameness is for someone: no asker was given", offered: [] };
+    if (!who?.who || !who.asks) return { v: "refused", why: "sameness is for someone: no asker was given", offered: [], ties: {} };
     offered.clear();
     const v = passage(A, B, who);
-    return { ...v, conditions: v.conditions ?? [], notes: v.notes ?? [], offered: [...offered] };
+    return { ...v, conditions: v.conditions ?? [], notes: v.notes ?? [], offered: [...offered.keys()], ties: Object.fromEntries(offered) };
   }
   return { judge };
 }
