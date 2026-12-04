@@ -6,11 +6,13 @@
 //   asks:which-one                   "the physician" and "a doctor" differ for them
 // DECLARED, typed in: a refusal of one tie outranks the standing "takes dictionary"; trust goes one step; what, who and affirmed are always asked.
 import { holdsFor, testimony } from "./beliefs.mjs";
+import { worded } from "./worded.mjs";
 
 /** the one-way tie a person's own clause states: [doer, predicate] ("a car is an automobile" -> ["car", "automobile"]) */
 const stated = (m) => { const node = new Map(m.nodes.map((n) => [n.key, n])), root = m.arcs.find((x) => !x.from).to, k = m.arcs.find((x) => x.from === root && x.panini === "kartṛ"); return k ? [String(node.get(k.to).lemma).toLowerCase(), String(node.get(root).lemma).toLowerCase()] : null; };
 
-export function personOf(entries, name) {
+export function personOf(log, name) {
+  const entries = worded(log);
   const mine = (key) => testimony(entries.filter((e) => e.kind === "meaning_choice" && e.body.key === key));
   const trusted = [name, ...[...new Set(entries.filter((e) => e.kind === "meaning_choice" && e.body.key.startsWith("trusts:") && e.body.source === name && holdsFor(entries, e.body.key, [name]).affirm.holds === true).map((e) => e.body.key.slice(7)))]];
   const ask = (key) => holdsFor(entries, key, trusted);
