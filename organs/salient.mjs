@@ -1,7 +1,7 @@
 // penelope/organs/salient.mjs — BELIEVE ONLY WHAT A CHANGE TOUCHES. From the head of the log back to where she last believed, take what is new; find through
 // the pharos's referent index only what bears on it; weigh that. Because sameness does not chain, one hop is enough: a saying about two referents can change
 // only claims that mention one of them or a referent said to be one with them (beliefs.mjs heard()).
-//   new           clauses, same-referent sayings and retractions since her cursor (`believed_to`), read newest first (pharos recent)
+//   new           clauses, same-referent sayings and retractions since her cursor (`believed_to`), read newest first (pharos since, or recent)
 //   salient       claims mentioning a referent of the new, or one said to be one with it; the sayings about all those claims' referents, premises included;
 //                 their words, cuttings, retractions and her own entries under their keys
 //   whole instead no cursor yet; a chosen meaning is among the new (whose words are at issue is asked over every document); a new clause written whole
@@ -53,7 +53,7 @@ export function considerWhatChanged(h) {
   let mode = "whole: no pharos index", view = null;
   if (S && !cursor) mode = "whole: first time";
   if (cursor) {
-    const b = bearing(h, S.recent(h, { kinds: NEW, since: cursor.body.at }));
+    const b = bearing(h, S.since ? S.since(h, { kinds: NEW, at: cursor.body.at }) : S.recent(h, { kinds: NEW, since: cursor.body.at }));   // by the index where the pharos can: what is older is not read
     if (b.whole) mode = `whole: ${b.whole}`; else { mode = "what changed"; view = b.entries; }
   }
   let wrote = [];
