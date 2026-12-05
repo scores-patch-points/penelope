@@ -43,12 +43,26 @@ const takenBack = (entries) => {
 const standingEntries = (entries) => { const gone = takenBack(entries); return entries.filter((e) => !gone(e)); };
 // the sayings that bear on one claim. A split clause has a key of its own; another saying bears on it when their referents are held one, role by role, under
 // the same-referent sayings standing in these entries (so a merge told later reaches back). Clauses written whole, and meanings, still meet on their key.
-const heard = (entries, key) => {
-  const standing = standingEntries(entries), anchor = standing.filter((e) => said(e, key) && e.kind === "clause" && e.body.claim).at(-1);
-  if (!anchor) return standing.filter((e) => said(e, key));
-  const { same } = sameFor(entries);
-  return standing.filter((e) => said(e, key) || (e.kind === "clause" && e.body.asserted && e.body.claim && sameClaim(anchor.body.claim, e.body.claim, same, { polarity: false })));
-};
+/** remembered(entries) -> what stands in these entries, worked out ONCE and kept: asked about one claim after another, nothing is read or built again.
+ *  Claims that can meet share their root referent or one held one with it (sameness does not chain), so only those are compared. It holds for as long as no
+ *  saying, sentence or merge is added to the entries; her own judgements are none of these. */
+export function remembered(entries) {
+  const standing = standingEntries(entries), at = new Map(standing.map((e, i) => [e, i])), byKey = new Map(), byRoot = new Map(), partners = new Map();
+  const add = (m, k, v) => (m.get(k) ?? m.set(k, []).get(k)).push(v);
+  const rootOf = (c) => { const to = c.arcs.find((a) => !a.from)?.to; return c.nodes.find((n) => n.key === to)?.referent; };
+  for (const e of standing) { if (testifies(e)) add(byKey, e.body.key, e); if (e.kind === "clause" && e.body.asserted && e.body.claim) add(byRoot, rootOf(e.body.claim), e); }
+  let view = null;
+  const one = () => { if (!view) { view = sameFor(entries); for (const [a, b] of view.held) { add(partners, a, b); add(partners, b, a); } } return view; };
+  const heard = (key) => {
+    const own = byKey.get(key) ?? [], anchor = own.filter((e) => e.kind === "clause" && e.body.claim).at(-1);
+    if (!anchor) return [...own];
+    const { same } = one(), root = rootOf(anchor.body.claim), found = new Set(own);
+    for (const r of [root, ...(partners.get(root) ?? [])]) for (const e of byRoot.get(r) ?? []) if (!found.has(e) && sameClaim(anchor.body.claim, e.body.claim, same, { polarity: false })) found.add(e);
+    return [...found].sort((x, y) => at.get(x) - at.get(y));
+  };
+  return { standing, heard };
+}
+const heard = (entries, key) => remembered(entries).heard(key);
 /** the latest saying of each source, in first-heard order */
 export function testimony(clauses) {
   const by = new Map();
@@ -81,16 +95,17 @@ export function holdsFor(entries, key, sources) {
 }
 const isMeaning = (key) => key.startsWith("meaning:");
 /** whose words are at issue: the sources of the asserted clauses (all of them, or those named in `among`) whose EOT meaning holds that noun */
-function speakers(entries, key, among = null) {
+function speakers(standing, key, among = null) {
   const word = key.split(":")[1];
-  return [...new Set(standingEntries(entries).filter((e) => e.kind === "clause" && e.body.asserted && (!among || among.has(e.id)) && e.body.meaning?.nodes?.some((n) => n.lemma === word && n.upos === "NOUN")).map((e) => e.body.source))];
+  return [...new Set(standing.filter((e) => e.kind === "clause" && e.body.asserted && (!among || among.has(e.id)) && e.body.meaning?.nodes?.some((n) => n.lemma === word && n.upos === "NOUN")).map((e) => e.body.source))];
 }
 /** judgeKey(entries, key, among) -> judge's verdict, with one thing more for what a word MEANS (the owner, 2026-12-01: your own pick is enough for your own words):
  *  when everyone whose words are at issue has said the same and nobody has said otherwise, it stands (`own: true`). Anyone may still dispute it (that is contested). */
-export function judgeKey(entries, key, among = null) {
-  const list = testimony(heard(entries, key)), j = judge(list);
+export function judgeKey(entries, key, among = null) { return judged(remembered(entries), key, among); }
+function judged(memory, key, among = null) {
+  const list = testimony(memory.heard(key)), j = judge(list);
   if (!isMeaning(key) || j.state !== "waiting") return j;
-  const who = speakers(entries, key, among), own = who.length > 0 && who.every((s) => list.some((t) => t.source === s && t.polarity === j.direction));
+  const who = speakers(memory.standing, key, among), own = who.length > 0 && who.every((s) => list.some((t) => t.source === s && t.polarity === j.direction));
   return own ? { ...j, state: j.direction === "affirm" ? "held" : "refused", own: true } : j;
 }
 const counts = (list) => [1 + list.filter((t) => t.polarity === "affirm").length, 1 + list.filter((t) => t.polarity === "deny").length];
@@ -102,49 +117,47 @@ export function movement(before, after, polarity) {
 
 /** consider(h, { read }) -> the entries written. Every observation not yet tested is proposed, tested and landed, in the order heard. Safe to call again: it writes nothing twice. */
 export function consider(h, { read = null } = {}) {
-  const log = read ?? (() => P.entries(h));   // the whole log, or only what bears on what changed (salient.mjs)
-  const wrote = [];
-  const all = worded(log());
+  // ONE PASS READS ONCE AND REMEMBERS. The entries (the whole log, or only what bears on what changed: salient.mjs) are read at the start; what stands in
+  // them is worked out once; what she herself writes during the pass is kept as she writes it. Another writer's entries are for the next pass.
+  const all = worded((read ?? (() => P.entries(h)))()), memory = remembered(all), wrote = [], standingAt = new Map();
+  for (const e of all) if (e.kind === "belief_state") standingAt.set(e.body.key, e);
+  const keep = (entry) => { const e = P.weave(h, entry); wrote.push(e); if (e.kind === "belief_state") standingAt.set(e.body.key, e); return e; };
+  const land = (key, of, body) => keep({ cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of, body: { key, holder: PENELOPE, ...body } });
+  const said_by = (list) => list.map((t) => ({ source: t.source, polarity: t.polarity }));
   const tested = new Set(all.filter((e) => e.kind === "belief_test").map((e) => e.body.clause));
-  const pending = standingEntries(all).filter((e) => testifies(e) && !tested.has(e.id));
-  for (const obs of pending) {
-    const entries = worded(log()), key = obs.body.key;
-    const upto = heard(entries, key), at = upto.findIndex((o) => o.id === obs.id);
+  for (const obs of memory.standing.filter((e) => testifies(e) && !tested.has(e.id))) {
+    const key = obs.body.key;
+    const upto = memory.heard(key), at = upto.findIndex((o) => o.id === obs.id);
     const before = testimony(upto.slice(0, at)), after = testimony(upto.slice(0, at + 1));
     // how it stood is what the record said last: whose words are at issue, or which cutting of a sentence stands, may have changed since
-    const last = entries.filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1)?.body.to ?? null;
-    const verdict = judgeKey(entries, key), was = { ...judge(before), state: last ?? "unheard" }, now = isMeaning(key) ? verdict : judge(after), m = movement(before.filter((t) => t.source !== obs.body.source), after, obs.body.polarity);
+    const previous = standingAt.get(key), last = previous?.body.to ?? null;
+    const was = { ...judge(before), state: last ?? "unheard" }, now = isMeaning(key) ? judged(memory, key) : judge(after), m = movement(before.filter((t) => t.source !== obs.body.source), after, obs.body.polarity);
     const repeat = before.some((t) => t.source === obs.body.source && t.polarity === obs.body.polarity);
-    if (!before.length) wrote.push(P.weave(h, { cell: KINDS.belief_proposed, kind: "belief_proposed", addr: `claim:${key}`, body: { key, giver: obs.body.source }, of: [obs.id] }));
-    const test = P.weave(h, { cell: KINDS.belief_test, kind: "belief_test", addr: `claim:${key}`, of: [obs.id], body: {
+    if (!before.length) keep({ cell: KINDS.belief_proposed, kind: "belief_proposed", addr: `claim:${key}`, body: { key, giver: obs.body.source }, of: [obs.id] });
+    const test = keep({ cell: KINDS.belief_test, kind: "belief_test", addr: `claim:${key}`, of: [obs.id], body: {
       key, clause: obs.id, observation: obs.body.observation, source: obs.body.source, polarity: obs.body.polarity, repeat,
       surprisalBits: repeat ? 0 : m.surprisal, movedBits: repeat ? 0 : movement(before, after, obs.body.polarity).moved, belief: m.belief,
       rule: "the verdict survives removing any one source", without: now.without, state: now.state } });
-    wrote.push(test);
-    if (now.state !== was.state) {
-      const previous = entries.filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1);
-      wrote.push(P.weave(h, { cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of: [test.id, ...(previous ? [previous.id] : [])], body: { key, holder: PENELOPE, from: was.state, to: now.state, direction: now.direction, sources: after.map((t) => ({ source: t.source, polarity: t.polarity })), because: obs.id } }));
-    }
+    if (now.state !== was.state) land(key, [test.id, ...(previous ? [previous.id] : [])], { from: was.state, to: now.state, direction: now.direction, sources: said_by(after), because: obs.id });
   }
   // a sentence taken back, or cut again, changes how its claim stands with no new saying about it
-  { const now = worded(log()), gone = takenBack(now);
-    for (const key of new Set(now.filter(gone).filter((e) => e.body.asserted).map((e) => e.body.key))) {
-      const previous = worded(log()).filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1), verdict = judgeKey(worded(log()), key);
-      if (!previous || previous.body.to === verdict.state) continue;
-      wrote.push(P.weave(h, { cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of: [previous.id], body: { key, holder: PENELOPE, from: previous.body.to, to: verdict.state, direction: verdict.direction, sources: testimony(heard(worded(log()), key)).map((t) => ({ source: t.source, polarity: t.polarity })), because: worded(log()).some((e) => e.kind === "retraction") ? "a saying was taken back" : "a saying was cut again" } }));
-    } }
+  const gone = takenBack(all), why = all.some((e) => e.kind === "retraction") ? "a saying was taken back" : "a saying was cut again";
+  for (const key of new Set(all.filter(gone).filter((e) => e.body.asserted).map((e) => e.body.key))) {
+    const previous = standingAt.get(key), verdict = judged(memory, key);
+    if (!previous || previous.body.to === verdict.state) continue;
+    land(key, [previous.id], { from: previous.body.to, to: verdict.state, direction: verdict.direction, sources: said_by(testimony(memory.heard(key))), because: why });
+  }
   // referents told to be one, or no longer one, change how a claim stands with no new saying about it: every claim that has a standing is weighed again
-  { const now = worded(log()), keys = new Set(now.filter((e) => e.kind === "belief_state" && String(e.body.key).startsWith("ref:")).map((e) => e.body.key));
-    for (const key of keys) { const all = worded(log()), previous = all.filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1), verdict = judgeKey(all, key);
-      if (previous.body.to === verdict.state) continue;
-      wrote.push(P.weave(h, { cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of: [previous.id], body: { key, holder: PENELOPE, from: previous.body.to, to: verdict.state, direction: verdict.direction, sources: testimony(heard(all, key)).map((t) => t.source), because: "referents held one changed" } }));
-    } }
+  for (const key of [...standingAt.keys()].filter((k) => String(k).startsWith("ref:"))) {
+    const previous = standingAt.get(key), verdict = judged(memory, key);
+    if (previous.body.to === verdict.state) continue;
+    land(key, [previous.id], { from: previous.body.to, to: verdict.state, direction: verdict.direction, sources: testimony(memory.heard(key)).map((t) => t.source), because: "referents held one changed" });
+  }
   // what a word means is judged against whose words are at issue, so someone new using the word can change how it stands with no new saying about it
-  const entries = worded(log());
-  for (const key of new Set(entries.filter((e) => e.kind === "meaning_choice").map((e) => e.body.key))) {
-    const previous = entries.filter((e) => e.kind === "belief_state" && e.body.key === key).at(-1), now = judgeKey(entries, key);
+  for (const key of new Set(all.filter((e) => e.kind === "meaning_choice").map((e) => e.body.key))) {
+    const previous = standingAt.get(key), now = judged(memory, key);
     if (!previous || previous.body.to === now.state) continue;
-    wrote.push(P.weave(h, { cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of: [previous.id], body: { key, holder: PENELOPE, from: previous.body.to, to: now.state, direction: now.direction, sources: testimony(heard(entries, key)).map((t) => ({ source: t.source, polarity: t.polarity })), because: "whose words are at issue changed" } }));
+    land(key, [previous.id], { from: previous.body.to, to: now.state, direction: now.direction, sources: said_by(testimony(memory.heard(key))), because: "whose words are at issue changed" });
   }
   return wrote;
 }
