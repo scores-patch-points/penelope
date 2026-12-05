@@ -56,10 +56,10 @@ export function considerWhatChanged(h) {
     const b = bearing(h, S.recent(h, { kinds: NEW, since: cursor.body.at }));
     if (b.whole) mode = `whole: ${b.whole}`; else { mode = "what changed"; view = b.entries; }
   }
-  let wrote = [], read;
+  let wrote = [];
   if (view) {
-    if (view.length) { let size = -1, kept = view; read = () => { const n = S.count(h); if (size >= 0 && n !== size) kept = bearing(h, S.recent(h, { kinds: NEW, since: cursor.body.at })).entries; size = n; return kept; }; wrote = consider(h, { read }); }
-  } else { read = () => W.entries(h); wrote = consider(h, { read }); }
+    if (view.length) wrote = consider(h, { read: () => view });   // gathered once; she remembers what she writes during the pass
+  } else wrote = consider(h, { read: () => W.entries(h) });
   const entriesRead = view ? view.length : W.entries(h).length;
   P.weave(h, { cell: CURSOR.believed_to, kind: "believed_to", addr: "believed_to", body: { at: began, mode, entriesRead } });
   return { wrote, mode, entriesRead };
