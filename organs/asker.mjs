@@ -30,8 +30,8 @@ export function personOf(log, name) {
 }
 
 /** say(h, source, key, polarity): Penelope hears one saying of a person and keeps it as testimony */
-export function say(P, h, source, key, polarity = "affirm") {
+export function say(P, h, source, key, polarity = "affirm", of = []) {
   if (!source || !key || !["affirm", "deny"].includes(polarity)) throw new TypeError("say: source, key and affirm|deny are needed");
   if (!P.hasKind(h, "meaning_choice")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:meaning_choice", body: { name: "meaning_choice", cell: "DEF·Figure" } });
-  return P.weave(h, { cell: "DEF·Figure", kind: "meaning_choice", addr: `claim:${key}:${source}`, body: { source, key, polarity } });
+  return P.weave(h, { cell: "DEF·Figure", kind: "meaning_choice", addr: `claim:${key}:${source}`, body: { source, key, polarity }, of });
 }
