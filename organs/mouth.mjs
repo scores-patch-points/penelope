@@ -73,6 +73,12 @@ export async function gateFree({ reply, kind, told, read, known = [], synonym = 
 // The reaction says how it lands, never what happened: one short sentence, no name or number nobody told, no new thing or deed; a new quality ("that's
 // rough") is let through only where it is not said OF a being that was told. DECLARED, typed in: its length, the tries each of the two gets.
 export const REACTION = Object.freeze({ words: 14, tries: 3 });
+// HOW FAR EACH PART OF A REPLY MAY VARY (the owner, 2026-12-07: "one sentence at a time if needed with different temperatures on each bit").
+// A reaction claims nothing, so it may vary; a question is plain; a "nobody told me" restates facts and may not vary at all.
+// TYPED GAP: starting values typed in, not measured. FOLD_MOUTH_TEMPS (JSON) overrides them. The temperature that made each sentence is written in the log beside it.
+export const TEMPS = Object.freeze({ reaction: 0.8, question: 0.3, unsaid: 0, free: 0.3, ...(() => { try { return JSON.parse(process.env.FOLD_MOUTH_TEMPS || "{}"); } catch { return {}; } })() });
+// at temperature 0 a second try would be the same sentence again, so only the first try is held to it
+const tempFor = (kind, seed) => { const t = TEMPS[kind] ?? TEMPS.free; return t === 0 && seed > 1 ? TEMPS.free : t; };
 const wordCount = (s) => String(s).split(/\s+/).filter(Boolean).length; // regex-ok: white space of the model's own sentence
 export async function gateReaction({ reply, told, read, known = [], synonym = null, message = null }) {
   const r = String(reply ?? "").trim(); if (!r) return { passes: false, why: "the model did not answer" };
@@ -88,20 +94,25 @@ export async function gateReaction({ reply, told, read, known = [], synonym = nu
   }
   return { passes: true, why: "a reaction that claims nothing new" };
 }
-async function reactThenAsk({ shown = null, message, sources, told, read, known, synonym, model, gary, P, h, style, fallback }) {
+async function reactThenAsk({ shown = null, message, sources, told, read, known, synonym, model, gary, P, h, style, fallback, open = undefined, onPart = null }) {
   const addr = `mouth:told:${String(message).slice(0, 200)}`, ask = async (kind, lines, pick, gate) => {
     const p = handed(gary, [system([...manners(style), "A person just told you this:", ...sources, ...lines]), { role: "user", content: shown ?? message }]); if (p.refused) return { why: `Gary refused the prompt: ${p.refused.join(", ")}` };
     let why = "";
     for (let seed = 1; seed <= REACTION.tries; seed++) {
-      const reply = await model(p.messages, seed).catch(() => null), offered = log(P, h, "mouth_offered", addr, { kind, seed, reply, prompt: p.messages });
-      const s = pick(sentencesOf(String(reply ?? "").split("*").join(""))) ?? "", v = await gate(s); why = v.why;   // the model's emphasis marks are not words
+      const temperature = tempFor(kind, seed);
+      const reply = await model(p.messages, seed, temperature).catch(() => null), offered = log(P, h, "mouth_offered", addr, { kind, seed, temperature, reply, prompt: p.messages });
+      let s = pick(sentencesOf(String(reply ?? "").split("*").join(""))) ?? "";   // the model's emphasis marks are not words
+      if ((s.split('"').length - 1) % 2 === 1) s = s.split('"').join("");   // nor is a quotation mark it opened and never closed
+      const v = await gate(s); why = v.why;
       const checked = log(P, h, "mouth_checked", addr, { kind, seed, passes: v.passes, why }, offered ? [offered] : []);
-      if (v.passes) return { text: s, why, seed, checked };
+      if (v.passes) { onPart?.(s); return { text: s, why, seed, checked }; }   // shown now, one sentence at a time; the check is already in the log
     }
     return { why };
   };
   const reaction = await ask("reaction", ["Reply with one short sentence that reacts to it, the way a friend would."], (ss) => ss.find((x) => !x.endsWith("?")), (s) => gateReaction({ reply: s, told, read, known, synonym, message }));
-  const question = await ask("question", ["Ask one short open question about it, starting with what, why or how."], (ss) => ss.find((x) => x.endsWith("?")), (s) => gateFree({ reply: s, kind: "told", told, read, known, synonym, message }));
+  // ASK ONLY WHERE SOMETHING IS OPEN (found 2026-12-07: a question after every statement asked about what had just been said). A caller that knows what the sentence leaves empty names it in
+  // `open`, or passes null for nothing; a caller that does not say gets the one open question as before.
+  const question = open !== null ? await ask("question", [open ? `The sentence does not say ${open} did it. Ask that in one short question starting with ${open}.` : "Ask one short open question about it, starting with what, why or how."], (ss) => ss.find((x) => x.endsWith("?")), (s) => gateFree({ reply: s, kind: "told", told, read, known, synonym, message })) : { why: "nothing was left open" };
   const text = [reaction.text, question.text].filter(Boolean).join(" ");
   log(P, h, "mouth_said", addr, { text: text || fallback, by: text ? "model" : "system" }, [reaction.checked, question.checked].filter(Boolean));
   return { text: text || fallback, by: text ? "model" : "system", why: `reaction: ${reaction.why}; question: ${question.why}`, tries: (reaction.seed ?? REACTION.tries) + (question.seed ?? REACTION.tries), reacted: !!reaction.text, asked: !!question.text };
@@ -109,9 +120,9 @@ async function reactThenAsk({ shown = null, message, sources, told, read, known,
 
 /** how a chosen persona says to reply: information handed to the model beside what was told; what is said is gated the same */
 const manners = (style) => (style?.lines?.length ? [`The way you answer follows these notes from ${style.from}:`, ...style.lines] : []);
-export async function freely({ shown = null, style = null, kind, message, sources = [], hint = null, fallback, told = [], read, known = [], synonym = null, model, tries = 3, gary = null, P = null, h = null }) {
+export async function freely({ shown = null, style = null, kind, message, sources = [], hint = null, fallback, told = [], read, known = [], synonym = null, model, tries = 3, gary = null, P = null, h = null, open = undefined, onPart = null }) {
   if (!model) return { text: fallback, by: "system", why: "no model" };
-  if (kind === "told") return reactThenAsk({ shown, message, sources, told, read, known, synonym, model, gary, P, h, style, fallback });
+  if (kind === "told") return reactThenAsk({ shown, message, sources, told, read, known, synonym, model, gary, P, h, style, fallback, open, onPart });
   const lines = kind === "unsaid"
     ? ["The answer to their question is unknown to you: nobody told you.", "What you were told that comes closest:", ...sources, ...(hint ? [hint] : []), "Start your reply with the words “I don't know”, then say what you were told that bears on it, in one or two natural sentences." + (hint ? " Then ask them, in your own words, whether that is what they mean." : "")]
     : ["A person just told you this:", ...sources, "Reply in one or two natural sentences: show what you took from it, in the words they used, then ask one thing you would like to know about it, starting with what, why or how."];
@@ -119,11 +130,12 @@ export async function freely({ shown = null, style = null, kind, message, source
   if (p.refused) return { text: fallback, by: "system", why: `Gary refused the prompt: ${p.refused.join(", ")}` };
   const addr = `mouth:${kind}:${message}`; let why = ""; const offers = [];
   for (let seed = 1; seed <= tries; seed++) {
-    const reply = await model(p.messages, seed).catch(() => null);
-    const offered = log(P, h, "mouth_offered", addr, { kind, seed, reply, prompt: p.messages });
+    const temperature = tempFor(kind, seed);
+    const reply = await model(p.messages, seed, temperature).catch(() => null);
+    const offered = log(P, h, "mouth_offered", addr, { kind, seed, temperature, reply, prompt: p.messages });
     const gate = await gateFree({ reply, kind, told, read, known, synonym, message: kind === "told" ? message : null }); why = gate.why; if (reply) offers.push({ reply, offered });
     const checked = log(P, h, "mouth_checked", addr, { seed, passes: gate.passes, why }, offered ? [offered] : []);
-    if (gate.passes) { log(P, h, "mouth_said", addr, { text: reply, by: "model" }, checked ? [checked] : []); return { text: reply, by: "model", why, tries: seed }; }
+    if (gate.passes) { onPart?.(reply); log(P, h, "mouth_said", addr, { text: reply, by: "model" }, checked ? [checked] : []); return { text: reply, by: "model", why, tries: seed }; }
   }
   // being told something: where no whole reply passed, the sentences of one that each pass are kept and the rest dropped. Not for "not told": what is left
   // of such a reply may point back at a sentence that is gone.
