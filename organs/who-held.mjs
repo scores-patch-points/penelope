@@ -10,7 +10,8 @@
 // The habit is Panini's (scripts/coref-habit.mjs), learned over one admission habit, and only good over mentions admitted that way:
 //   PANINI_HABITS_DIR  the folder of kept habits;  PANINI_HOME  the Panini checkout that reads them
 // THE SAFE PASSES (Panini tables/who-passes.json, read when present; PANINI_SIEVES=off to leave them out): what they join is not weighed; its basis on the log
-// is "sieve". They are given no speakers (the log holds no transcript marks): quotation marks and the floor held are all they have.
+// is "sieve". They are given the speakers a CALLER declared on the layer's sentences (speakersOf: khora records them from declared turns, janus layerOf carries them);
+// a sentence with none declared has none: quotation marks and the floor held are all the sieves have there. The document's `source` is who told it, never a speaker.
 // No folder named, or none for the language: she weighs nothing and the gap no_linking_habit is named. A habit missing, with changed bytes, or learned
 // over another admission than the one khora's run names: a refusal, never a quiet fall back.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -27,6 +28,15 @@ export const DIFFERENCE = "reading.difference";
 const WHO = ["third", "speech", "noun"];
 /** declared order of judging: surer kinds first (nouns, then first and second person, then third) */
 const RANK = { noun: 0, speech: 1, third: 2 };
+
+/** speakersOf(layer) → Map(sentence order → { speaker, addressee? }): who speaks each sentence, as a CALLER declared it (khora's sentence entry, carried by janus layerOf). Panini's sieve pass 1
+ *  ("speaker": the I, you and we of one speaker are one) reads this. A sentence with no declared speaker is left out, and with none declared the map is empty: the sieves then run as they did
+ *  without one. A speaker is a non-empty string; anything else is no speaker, never a guess. The weigher reports how many sentences had one (`spoken`). */
+export function speakersOf(layer) {
+  const m = new Map();
+  for (const s of layer?.sentences ?? []) if (typeof s.speaker === "string" && s.speaker) m.set(s.order, { speaker: s.speaker, ...(typeof s.addressee === "string" && s.addressee ? { addressee: s.addressee } : {}) });
+  return m;
+}
 
 // A habit with a keyed copy beside it (Panini's scripts/habit-index.mjs, named for the habit's sha) is looked up clue by clue; without one, or with
 // PANINI_HABITS_WHOLE=1, it is read whole and its bytes checked. Which of the two happened is said on the habit returned (`loaded`).
@@ -71,7 +81,7 @@ export async function weigherFor(language, { admission = null, karakaRows, offer
     const R = reports({ describe: H.describe, karakaRows, stem: language, quotations }), known = { types: new Map(kinds.types), genders: new Map(kinds.genders) };
     safe = (layer) => {
       const floored = H.describe(layer, { roles: "karaka", floors: { held: (x, m) => R.floorsFor(x, m, verbs, floorsOf) } });
-      const out = sieves({ mentions: floored, layer, passes, knowledge: { ...known, speakers: new Map(), quotes: quotations(layer), quoteSpeakers: R.quoteSpeakers(layer, H.describe(layer), verbs) } });
+      const out = sieves({ mentions: floored, layer, passes, knowledge: { ...known, speakers: speakersOf(layer), quotes: quotations(layer), quoteSpeakers: R.quoteSpeakers(layer, H.describe(layer), verbs) } });
       const joins = new Map(), last = new Map();
       for (const m of out.mentions) { if (m.predicative) continue; const root = out.root.get(m.entry); if (last.has(root)) joins.set(m.entry, last.get(root)); last.set(root, m.entry); }
       return joins;
@@ -95,7 +105,7 @@ export async function weigherFor(language, { admission = null, karakaRows, offer
     const out = holdBeings({ order: x.ms, offers: x.asked, given: x.given, score: x.score, rank: x.rank });
     const at = new Map(x.ms.map((m, i) => [m.entry, i]));
     const reads = new Map([...out.reads].map(([a, seen]) => [a, [...seen].map((e) => at.get(e)).filter((i) => i !== undefined).sort((p, q) => p - q)]));
-    return { offers: x.offers, given: new Map([...x.given].filter(([f]) => !told.has(f))), first: out.first, revised: out.revised, reads, passes: out.passes, settled: out.settled, told, sieved: x.sieved };
+    return { offers: x.offers, given: new Map([...x.given].filter(([f]) => !told.has(f))), first: out.first, revised: out.revised, reads, passes: out.passes, settled: out.settled, told, sieved: x.sieved, spoken: speakersOf(layer).size };
   }
   /** rejudge(layer, links, { joins, from, to, check }) — one call is told otherwise. joins: Map mention → the newest join body. Only what read a changed
    *  being is judged again. check: also weigh everything afresh with the same telling, to see whether the short way reached the same calls. */
