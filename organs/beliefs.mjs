@@ -17,7 +17,7 @@
 const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
 import { makeAtms } from "./atms.mjs";
 import { worded } from "./worded.mjs";
-import { sameFor, sameClaim } from "./referent-beliefs.mjs";
+import { sameFor, sameClaim, FLAT_LEVEL } from "./referent-beliefs.mjs";
 const { klDirichlet } = await import("../../Zenodotus/native/kernel/bayes-surprise.js");
 const { projectPerspectives, STANCE, BASIS } = await import("../../Zenodotus/native/kernel/perspective.js");
 
@@ -43,6 +43,8 @@ const takenBack = (entries) => {
 const standingEntries = (entries) => { const gone = takenBack(entries); return entries.filter((e) => !gone(e)); };
 // the sayings that bear on one claim. A split clause has a key of its own; another saying bears on it when their referents are held one, role by role, under
 // the same-referent sayings standing in these entries (so a merge told later reaches back). Clauses written whole, and meanings, still meet on their key.
+// FOR WHOM, AT WHAT LEVEL: the merge is read FLAT, the way a plain "same" is meant, at the person level: a saying about two roles or two mentions does not pool into it and
+// cannot contest it, and a saying with no level counts, as it always did (referent-beliefs.mjs FLAT_LEVEL; measured, Rounds 20 to 22). A log with no leveled saying reads as before.
 /** remembered(entries) -> what stands in these entries, worked out ONCE and kept: asked about one claim after another, nothing is read or built again.
  *  Claims that can meet share their root referent or one held one with it (sameness does not chain), so only those are compared. It holds for as long as no
  *  saying, sentence or merge is added to the entries; her own judgements are none of these. */
@@ -52,7 +54,7 @@ export function remembered(entries) {
   const rootOf = (c) => { const to = c.arcs.find((a) => !a.from)?.to; return c.nodes.find((n) => n.key === to)?.referent; };
   for (const e of standing) { if (testifies(e)) add(byKey, e.body.key, e); if (e.kind === "clause" && e.body.asserted && e.body.claim) add(byRoot, rootOf(e.body.claim), e); }
   let view = null;
-  const one = () => { if (!view) { view = sameFor(entries); for (const [a, b] of view.held) { add(partners, a, b); add(partners, b, a); } } return view; };
+  const one = () => { if (!view) { view = sameFor(entries, { level: FLAT_LEVEL, flat: true }); for (const [a, b] of view.held) { add(partners, a, b); add(partners, b, a); } } return view; };
   const heard = (key) => {
     const own = byKey.get(key) ?? [], anchor = own.filter((e) => e.kind === "clause" && e.body.claim).at(-1);
     if (!anchor) return [...own];
