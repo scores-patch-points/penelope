@@ -3,9 +3,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { writeJudgement } from "../organs/terrain/judge.mjs";
-import { induceFor } from "../organs/terrain/for-whom.mjs";
-import { dealt } from "../organs/terrain/judge.mjs";
+import { writeJudgement, dealt } from "../organs/judge.mjs";
+import { induceFor } from "../organs/for-whom.mjs";
 import { pharos as P } from "../organs/outside.mjs";
 
 const need = (name, what) => { if (!process.env[name]) throw new Error(`typed gap: ${name} is not set (${what})`); return process.env[name]; };
