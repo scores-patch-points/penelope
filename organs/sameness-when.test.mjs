@@ -1,12 +1,12 @@
 // sameness-when.test.mjs — the `when` slot: the dates the reader marked in a clause, compared as a set, under any role.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { claimsOf, makeSameness } from "./sameness.mjs";
 import { personOf, say } from "./asker.mjs";
-const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+const P = await handed("PHAROS_LIB");
 
 const claim = (when, quantity = "", polarity = "affirm") => ({ pred: "take", polarity, when, roles: new Map([["kartṛ", { word: "dedication", name: false, which: "" }], ["karman", { word: "place", name: false, which: quantity }]]) });
 const S = makeSameness({ slot: (a, b) => (a === b ? { v: "SAME" } : { v: "OPEN" }), rests: ["test"] });

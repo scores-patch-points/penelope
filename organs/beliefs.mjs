@@ -14,12 +14,11 @@
 //
 // NOT DONE: sameness beyond identical roles (it is itself a belief to be tested, and its definition is not finalised); what an attitude verb means.
 // INFERENCES come from janus with the premises they rest on (weigh, below). Penelope never holds one: she says only how its premises stand, and whether anyone told against it.
-const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+import { need, pharos as P } from "./outside.mjs";
 import { makeAtms } from "./atms.mjs";
 import { worded } from "./worded.mjs";
 import { sameFor, sameClaim, FLAT_LEVEL } from "./referent-beliefs.mjs";
-const { klDirichlet } = await import("../../Zenodotus/native/kernel/bayes-surprise.js");
-const { projectPerspectives, STANCE, BASIS } = await import("../../Zenodotus/native/kernel/perspective.js");
+const klDirichlet = (...a) => need("bayesSurprise").klDirichlet(...a);
 
 export const PENELOPE = "holder:penelope";
 export const KINDS = Object.freeze({ belief_proposed: "DEF·Figure", belief_test: "EVA·Figure", belief_state: "REC·Figure" });
@@ -196,6 +195,7 @@ export function answer(h, key, { write }) {
 export function who(h, key) {
   const b = belief(h, key);
   const lens = (holder, stance, basis) => ({ schema: "EOOperation@1", operator: "EVA", terrain: "Lens", payload: { holder, claim: key, stance, basis } });
+  const { projectPerspectives, STANCE, BASIS } = need("perspective");
   const ops = b.sources.map((t) => lens(`source:${t.source}`, t.polarity === "affirm" ? STANCE.HOLDS : STANCE.REFUSES, BASIS.ASSERTED));
   if (b.state === "held" || b.state === "refused") ops.push(lens(PENELOPE, b.state === "held" ? STANCE.HOLDS : STANCE.REFUSES, BASIS.WITNESSED));
   else if (b.history.some((s) => s === "held" || s === "refused")) ops.push({ schema: "EOOperation@1", operator: "REC", terrain: "Lens", payload: { holder: PENELOPE, claim: key, stance: STANCE.CONCEDED } });

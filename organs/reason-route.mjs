@@ -13,20 +13,20 @@
 // It does not formalise a clause into an organ's input (`content_not_formalised`): that is said, not hidden.
 import fs from "node:fs";
 import zlib from "node:zlib";
-import { kernelImport, kernelPath } from "../../pharos/lib/reach.mjs";
+import { need, priorFile } from "./outside.mjs";
 import { loadKhora } from "./derive-say.mjs";
 import { recordOf } from "./say-eot.mjs";
 import crypto from "node:crypto";
 import { openLoom, loomStatus } from "./weave-mark.mjs";
 import * as RW from "./reason-weave.mjs";
-let RLm = null; const ledgerKit = async () => (RLm ??= await kernelImport("janus", "native/organs/reason-ledger.mjs"));
+let RLm = null; const ledgerKit = async () => (RLm ??= await need("reasonLedger"));
 
 const ISO3 = { en: "eng", fr: "fra", de: "deu", es: "spa", it: "ita", el: "ell", grc: "grc", sa: "san", pt: "por", nl: "nld", ru: "rus" };
 const ISO1 = Object.fromEntries(Object.entries(ISO3).map(([a, b]) => [b, a]));
 let DEPS = null;
 export async function routeDeps() {
   if (DEPS) return DEPS;
-  const [RD, QG, RN, CT, K] = await Promise.all([kernelImport("zenodotus", "native/reading.js"), kernelImport("zenodotus", "native/adapters/text/question-grammar.en.js"), kernelImport("janus", "native/organs/reasoning-flow.js"), kernelImport("janus", "native/organs/cue-transfer.mjs"), loadKhora()]);
+  const [RD, QG, RN, CT, K] = await Promise.all([need("reading"), need("questionGrammar"), need("reasoningFlow"), need("cueTransfer"), loadKhora()]);
   DEPS = { RD, QG, RN, CT, K, cues: new Map() }; return DEPS;
 }
 
@@ -34,14 +34,14 @@ export async function routeDeps() {
 export async function cuesFor(D, code) {
   if (D.cues.has(code)) return D.cues.get(code);
   let out = null;
-  try { const f = kernelPath("janus", `priors/reasoning-cues-${code}.json`); if (fs.existsSync(f)) out = { table: D.RN.cueTable(JSON.parse(fs.readFileSync(f, "utf8"))), standing: "received", gap: null }; } catch { out = null; }
+  try { const f = priorFile(`reasoning-cues-${code}.json`); if (fs.existsSync(f)) out = { table: D.RN.cueTable(JSON.parse(fs.readFileSync(f, "utf8"))), standing: "received", gap: null }; } catch { out = null; }
   if (!out) {
     const dir = process.env.HYPERLEXICON_BIN;
     if (!dir || !fs.existsSync(dir)) out = { table: null, standing: null, gap: { gap: "hyperlexicon-absent", language: code, why: "no received cue table for this language and no hyperlexicon store in reach (HYPERLEXICON_BIN); feature cues only, never English" } };
     else {
-      const B = await kernelImport("janus", "native/organs/hyperlexicon/bin.mjs"), store = B.openHyperlexiconBin(dir);
-      const eng = JSON.parse(fs.readFileSync(kernelPath("janus", "priors/reasoning-cues-eng.json"), "utf8")), candidates = {};
-      const gf = kernelPath("janus", `priors/ud-grammar-${code}.json.gz`);
+      const B = await need("hyperlexiconBin"), store = B.openHyperlexiconBin(dir);
+      const eng = JSON.parse(fs.readFileSync(priorFile("reasoning-cues-eng.json"), "utf8")), candidates = {};
+      const gf = priorFile(`ud-grammar-${code}.json.gz`);
       if (fs.existsSync(gf)) { const G = JSON.parse(zlib.gunzipSync(fs.readFileSync(gf))); for (const k of Object.keys(G.forms ?? {})) { const [upos, lemma] = k.split("|"); const cls = upos === "SCONJ" ? "connectives" : upos === "CCONJ" ? "coordinators" : upos === "AUX" ? "modals" : null; if (cls && lemma) candidates[lemma] = cls; } }
       const nullPool = Object.values(eng).filter((v) => v && typeof v === "object" && !Array.isArray(v)).flatMap((o) => Object.keys(o)).filter((w) => w.length > 2);
       const r = D.CT.transferCues({ store, source: eng, target: ISO1[code] ?? code, candidates, nullPool, head: store.head ?? null });

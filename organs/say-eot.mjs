@@ -13,12 +13,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { kernelImport } from "../../pharos/lib/reach.mjs";
+import { need } from "./outside.mjs";
 
 let K = null;
 async function kernel() {
   if (K) return K;
-  const [E, Z, PS] = await Promise.all([kernelImport("zenodotus", "native/kernel/eot-rich.js"), kernelImport("zenodotus", "native/kernel/eot-realize.js"), kernelImport("zenodotus", "native/the-fold/prior-source.mjs")]);
+  const [E, Z, PS] = await Promise.all([need("eotRich"), need("eotRealize"), need("priorSource")]);
   K = { E, Z, PS }; return K;
 }
 const writers = new Map();

@@ -35,9 +35,9 @@
 //   not_addressed    a copied span does not slice back to its bytes in its source sentence
 //   wall_leak        a premise's witnesses changed, or the product carries witnesses (it must stand on its premises alone)
 //
-// Pure of side effects but for reading priors from the khora checkout (kernel-reach). Selftest in the .test.mjs.
+// Pure of side effects but for reading priors from the folder it is handed (outside.mjs).
 import fs from "node:fs";
-import { kernelImport, kernelPath } from "../../pharos/lib/reach.mjs";
+import { need, priorFile } from "./outside.mjs";
 
 export const DERIVE_SAY_SCHEMA = "DeriveSay@1";
 
@@ -55,19 +55,19 @@ function parseAddress(a) {
 }
 
 let LOADED = null;
-/** Load the khora organs through the one reach; absence is typed (KernelAbsentError, code khora-absent). */
+/** Load the kernel organs from the kit; absence is typed (NotGiven, naming the organ). */
 export async function loadKhora() {
   if (LOADED) return LOADED;
   const [CR, P, TL, HLM, DV, DECL, RZ] = await Promise.all([
-    kernelImport("zenodotus", "native/organs/claim-realize.js"),
-    kernelImport("zenodotus", "native/adapters/text/english-parser.js"),
-    kernelImport("zenodotus", "native/kernel/task-log.js"),
-    kernelImport("zenodotus", "native/organs/hyperlexicon.js"),
-    kernelImport("zenodotus", "native/organs/derivation.js"),
-    kernelImport("zenodotus", "native/interpretation/declarations.js"),
-    kernelImport("zenodotus", "native/kernel/eot-realize.js"),
+    need("claimRealize"),
+    need("englishParser"),
+    need("taskLog"),
+    need("hyperlexicon"),
+    need("derivation"),
+    need("declarations"),
+    need("eotRealize"),
   ]);
-  const priorPath = kernelPath("janus", "priors/parser-eng-ewt.json");
+  const priorPath = priorFile("parser-eng-ewt.json");
   const priorJson = JSON.parse(fs.readFileSync(priorPath, "utf8"));
   const model = P.loadModel(priorJson);
   const hl = HLM.makeHyperlexicon(TL);

@@ -1,11 +1,11 @@
 // mouth.test.mjs — the gate: a model may word a verdict and nominate a tie; nothing it says passes unless the mechanical side finds it told, or tied by a giver.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { speak, think, gateSpeech, gateFree, freely, gateReaction } from "./mouth.mjs";
-const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+const P = await handed("PHAROS_LIB");
 
 const told = [{ pred: "sign", roles: { "kartṛ": "clerk", karman: "budget" }, deny: true, sentence: "The clerk did not sign it." }, { pred: "sign", roles: { "kartṛ": "Maria", karman: "budget" }, deny: false, sentence: "She signed the budget." }];
 const READ = { "the clerk did not sign the budget.": [{ pred: "sign", roles: { "kartṛ": "clerk", karman: "budget" }, deny: true }], "the clerk did not sell the budget.": [{ pred: "sell", roles: { "kartṛ": "clerk", karman: "budget" }, deny: true }], "the clerk signed the budget.": [{ pred: "sign", roles: { "kartṛ": "clerk", karman: "budget" }, deny: false }] };

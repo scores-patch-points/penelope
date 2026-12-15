@@ -1,12 +1,12 @@
 // sameness.test.mjs — for whom: the same two claims, different askers, each asker folded from a real pharos log. The ties are given by hand: no dictionary here.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { claimsOf, makeSameness, record } from "./sameness.mjs";
 import { personOf, say } from "./asker.mjs";
-const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+const P = await handed("PHAROS_LIB");
 
 const claim = (pred, doer, thing, polarity = "affirm", det = "a") => ({ pred, polarity, roles: new Map([["kartṛ", { word: doer, name: false, which: det }], ["karman", { word: thing, name: false, which: det }]]) });
 const ID = "meaning:doctor:hand:physician";

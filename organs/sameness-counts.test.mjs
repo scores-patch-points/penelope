@@ -1,12 +1,12 @@
 // sameness-counts.test.mjs — for whom AND for what: the same two claims, askers who say which slots count for them. Each asker is folded from a pharos log.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { makeSameness, record } from "./sameness.mjs";
 import { personOf, say } from "./asker.mjs";
-const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+const P = await handed("PHAROS_LIB");
 
 // a claim: roles given as [word, phrase-under-it]
 const claim = (pred, roles, polarity = "affirm") => ({ pred, polarity, roles: new Map(Object.entries(roles).map(([r, [word, which = ""]]) => [r, { word, name: false, which }])) });
