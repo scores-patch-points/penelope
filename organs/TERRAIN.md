@@ -25,3 +25,6 @@ A work product of penelope's. Units fall into **kinds** by what they share, agai
 
 ## Run
 `PHAROS_LIB=<pharos lib/pharos.mjs> PENELOPE_KIT=<a module exporting entityKindInduction, abstractionRegistry, rng> npm test`. With neither, the terrain tests are skipped with the need named; the gate still passes.
+
+## The run on the Prentice data
+`eval/terrain-prentice*` is a stamped run (REUSED data) scored on 2026-12-15 by the copy of this work that #43 landed under `organs/terrain/`, since removed so there is one home. Its preregistration names that path and is left as stamped. The script now imports the judge and for-whom door above; it has not been re-run on them, so the committed results are the earlier copy's.
