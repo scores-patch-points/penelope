@@ -22,8 +22,10 @@ export function recordEvidence(h, items) {
   declare(h);
   return items.map((it) => {
     if (!it.entityRef || !it.featureKey) throw new TypeError("evidence needs entityRef and featureKey");
+    // induction (kept as it was in Zenodotus) returns NO candidates, and no error, for evidence with no position: 24 units, 3 candidates with one and 0 without. A refusal that says so, not an empty answer.
+    if (!Number.isFinite(it.sequencePosition)) throw new TypeError(`evidence for ${it.entityRef}/${it.featureKey} needs a sequencePosition: induction finds nothing, silently, without one`);
     return P.weave(h, { cell: KINDS.terrain_evidence, kind: "terrain_evidence", addr: `evidence:${it.entityRef}/${it.featureKey}`, of: it.of ?? [],
-      body: { entityRef: it.entityRef, featureKey: it.featureKey, featureValue: it.featureValue ?? true, sequencePosition: it.sequencePosition ?? null } });
+      body: { entityRef: it.entityRef, featureKey: it.featureKey, featureValue: it.featureValue ?? true, sequencePosition: it.sequencePosition } });
   });
 }
 

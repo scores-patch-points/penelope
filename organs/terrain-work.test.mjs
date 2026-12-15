@@ -60,3 +60,9 @@ test("a log with no evidence yields a run that says so and no candidates", () =>
   assert.equal(written[0].body.candidates, 0);
   assert.deepEqual(candidatesIn(h), []);
 });
+
+test("evidence with no sequencePosition is refused, since induction would find nothing and say nothing", () => {
+  const h = log();
+  assert.throws(() => recordEvidence(h, [{ entityRef: "e0", featureKey: "g0" }]), /needs a sequencePosition/);
+  assert.deepEqual(evidenceIn(h), []);
+});
