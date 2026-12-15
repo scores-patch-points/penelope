@@ -16,3 +16,6 @@ The name rule scores by construction (rename 0, collision 100%).
 **Limits.** One page family, 24 pages a phase; kinds are hypotheses (`structural_kind_hypothesis`, not admitted) and are not promoted; the listed members are capped, so purity and placement count only the listed ones; the placement rule is mine; one machine; control count 5 is a declared count, not a measured one (typed gap: how many controls are enough is not derived).
 
 Logged: each judgement is a `terrain-judgement` (DEF·Pattern) with its `terrain-null` (EVA·Pattern); each scored result is a `terrain-scored` (EVA·Pattern) `of` the judgement, with the split and stamp.
+
+## Erratum 1 (2026-12-15, after the run; the measures and falsifiers above are unchanged)
+The probe has 252 presses, not 146: 146 is the held-out half used by the transfer test. Everything else stands as written. Found by reading the run's output; the stamp in `terrain-prentice-STAMP.txt` is the sha of the file before this erratum, and `terrain-prentice-STAMP-erratum1.txt` the sha after it.

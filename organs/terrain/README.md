@@ -13,3 +13,12 @@ What the tests show on planted data: three sorts of button, told apart only by w
 - The module also reads where in the sequence an instance came and who witnessed it. If the order tells the sort, kinds form from the order alone. Deal them in a control.
 - A kind comes out with the standing `structural_kind_hypothesis` and `admissible: false`: the release rule (hyperlexicon-abstraction) withholds a discovered kind by default. Replacing that rule with Penelope's own test (proposed, tested, landed as a belief for someone who trusts the sources) is not done.
 - `npm test` runs only the spine tests; run `node --test organs/terrain/terrain.test.mjs` for these.
+
+## The judgement (judge.mjs), her work product
+`writeJudgement({ log, forWhom, rows, split, stamp, controls, seed, witness }, { P, dir })` writes onto the log handed in (`PHAROS_LIB`; no default):
+- `terrain-judgement` at **DEF·Pattern**: the kinds (signatures, listed members, cohesion against the module's own null threshold, standing), the for-whom, the evidence (units, sha256 of what was handed in, split, stamp), and typed gaps. DEF because a kind is a class defined from what members share; Pattern because it is a class across instances; not REC because the kinds are hypotheses, not landed beliefs.
+- `terrain-null` at **EVA·Pattern**, `of` the judgement: the same induction on evidence dealt across the units (features, order, witness), `controls` times, from `seed`. Reported beside the real kinds; no line decides that a kind passes.
+- Refuses without: a for-whom, a position per row, split, stamp, a control count, a seed, a witness. Every entry carries the for-whom in its body and basis.
+
+Run on the Prentice data: `eval/terrain-prentice-PREREG.md` (stamped first), `eval/terrain-prentice.mjs`, `eval/terrain-prentice-results.json`.
+`npm test` now includes this folder.
