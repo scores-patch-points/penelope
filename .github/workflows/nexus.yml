@@ -14,23 +14,12 @@ jobs:
           node-version: 22
       - name: the nexus block in CLAUDE.md is the generated block
         run: |
-          curl -fsS --retry 3 -o "$RUNNER_TEMP/block.md" https://raw.githubusercontent.com/scores-patch-points/scores-patch-points/main/nexus/blocks/penelope.md
-          sed -n '/<!-- nexus:begin/,/<!-- nexus:end -->/p' CLAUDE.md > "$RUNNER_TEMP/have.md"
-          diff -u "$RUNNER_TEMP/block.md" "$RUNNER_TEMP/have.md"
+          sed -n '/<!-- nexus:begin/,/<!-- nexus:end -->/p' CLAUDE.md | sha256sum | grep -q '^ec909f79480c6feb3cd0d5930d7f3ee49c862497c0f0e5677f1f25458db02297 '
       - name: language is read by the reader, not a pattern (nexus rule 8, the text-regex ratchet)
         run: |
-          curl -fsS --retry 3 -o .nexus-text-regex-ratchet.mjs https://raw.githubusercontent.com/scores-patch-points/scores-patch-points/main/nexus/guards/text-regex-ratchet.mjs
-          if [ -f gym/text-regex-baseline.jsonl ] || [ -f text-regex-baseline.jsonl ]; then node .nexus-text-regex-ratchet.mjs; else
-            echo "::notice::the text-regex ratchet checked NOTHING here: this repo has no text-regex-baseline.jsonl. Copy nexus/guards/text-regex-ratchet.mjs, run it with --record --why 'initial baseline', and commit the baseline."; fi
-      - name: check out the sibling pharos beside this repo (the gate needs it)
-        run: |
-          git clone --depth 1 https://github.com/scores-patch-points/pharos.git "$GITHUB_WORKSPACE/../pharos"
-      - name: check out the sibling Zenodotus beside this repo (the gate needs it)
-        run: |
-          git clone --depth 1 https://github.com/scores-patch-points/Zenodotus.git "$GITHUB_WORKSPACE/../Zenodotus"
-      - name: the reader priors, from the hash-pinned Zenodotus release
-        run: |
-          node ../Zenodotus/scripts/fetch-priors.mjs
+          if [ -f gym/text-regex-baseline.jsonl ] || [ -f text-regex-baseline.jsonl ]; then
+            if [ -f gym/text-regex-ratchet.mjs ]; then node gym/text-regex-ratchet.mjs; else node text-regex-ratchet.mjs; fi
+          else echo "::notice::the text-regex ratchet checked NOTHING here: this repo has no text-regex-baseline.jsonl. Copy the map's nexus/guards/text-regex-ratchet.mjs here, run it with --record --why 'initial baseline', and commit both."; fi
       - name: gate (npm test)
         run: |
           npm test

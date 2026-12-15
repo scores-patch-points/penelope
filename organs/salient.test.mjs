@@ -1,20 +1,18 @@
 // salient.test.mjs — she believes only what a change touches, and what she writes matches a judgement over the whole log. Needs a pharos with the referent
 // index (lib/scoped.mjs pick) and the janus sibling; without the index the test says so and is skipped.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const LIB = process.env.PHAROS_LIB ?? new URL("../../pharos/lib/pharos.mjs", import.meta.url).href;
-const scoped = new URL("./scoped.mjs", LIB.startsWith("file:") ? LIB : `file://${LIB}`);
-const S = existsSync(fileURLToPath(scoped)) ? await import(scoped.href) : null;
-const skip = !S?.pick && "this pharos has no referent index (lib/scoped.mjs pick)";
+// the log library's referent index (scoped.mjs beside it) is what this checks
+const S = process.env.PHAROS_LIB ? await handed("PHAROS_LIB", "./scoped.mjs").catch(() => null) : null;
+const skip = !process.env.PHAROS_LIB ? "not given: PHAROS_LIB" : !S?.pick && "this log library has no referent index (scoped.mjs pick)";
 
 test("only what a change touches is read and weighed, and it agrees with the whole log", { skip }, async () => {
   const { openPenelope, judgeKey } = await import("./beliefs.mjs"), { considerWhatChanged, bearing } = await import("./salient.mjs"), { worded } = await import("./worded.mjs");
-  const J = await import("../../janus/native/organs/aliases.mjs"), P = await import(LIB);
+  const J = await handed("JANUS_ALIASES"), P = await handed("PHAROS_LIB");
   const h = openPenelope(mkdtempSync(join(tmpdir(), "salient-")), "reading");
   for (const [name, cell] of [["clause", "SEG·Figure"], ["retraction", "NUL·Figure"]]) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } });
   const M = (v, d, t) => ({ nodes: [{ key: "v", lemma: v, upos: "VERB", markers: [], feats: [] }, { key: "d", lemma: d, upos: "NOUN", markers: [] }, { key: "t", lemma: t, upos: "NOUN", markers: [] }], markers: [], arcs: [{ from: null, to: "v", rel: "root" }, { from: "v", to: "d", rel: "nsubj", karaka: "kartṛ" }, { from: "v", to: "t", rel: "obj", karaka: "karman" }] });

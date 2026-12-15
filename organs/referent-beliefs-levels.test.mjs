@@ -1,13 +1,13 @@
 // referent-beliefs-levels.test.mjs — a merge is a position of the kernel's cube (CON·<grain>@<level>): held at one level and refused at another, never one flat state. PREREG-17.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as RB from "./referent-beliefs.mjs";
 import * as AK from "./asker.mjs";
-const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
-const { makeRespects } = await import(process.env.RESPECTS_LIB ?? "../../Zenodotus/native/kernel/respects.js");
+const P = await handed("PHAROS_LIB");
+const { makeRespects } = await handed("RESPECTS_LIB");
 
 const log = () => P.open("reading", { dir: mkdtempSync(join(tmpdir(), "ref-lv-")), writer: "penelope" });
 const kind = (h, k, cell) => { if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell } }); };

@@ -1,13 +1,13 @@
 // Penelope's side only: janus's clause and inference entries are made by hand here (as janus would write them), so these tests say nothing about reading or proving.
 // Needs the pharos and Zenodotus siblings.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { openPenelope, consider, belief, answer, who, judge, weigh, standingOf, PENELOPE } from "./beliefs.mjs";
-const P = await import("../../pharos/lib/pharos.mjs");
-const W = await import("../../pharos/lib/writers.mjs");
+const P = await handed("PHAROS_LIB");
+const W = await handed("PHAROS_LIB", "./writers.mjs");
 
 const KEY = "claim-A";
 function world() {

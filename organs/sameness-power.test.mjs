@@ -1,12 +1,12 @@
 // sameness-power.test.mjs — the silent-probe and power rule (PREREG-15 T2a): answered and silent probes, measured power, and the two arms for a slot on one side only.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { makeSameness } from "./sameness.mjs";
 import { personOf, say } from "./asker.mjs";
-const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+const P = await handed("PHAROS_LIB");
 
 const claim = (roles, when = [], polarity = "affirm", pred = "treat") => ({ pred, polarity, when, roles: new Map(Object.entries(roles).map(([r, [word, which = ""]]) => [r, { word, name: false, which }])) });
 const base = (extra = {}) => ({ kartṛ: ["doctor"], karman: ["patient"], ...extra });

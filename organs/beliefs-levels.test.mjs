@@ -1,12 +1,12 @@
 // beliefs-levels.test.mjs — the belief path reads a merge FLAT, at the person level (referent-beliefs.mjs FLAT_LEVEL): a saying at another level (a role, a mention) neither pools two
 // people's claims nor contests a person's merge; a saying with no level counts as it always did; and a chain does not form across levels. Measured: dmd-at-forwhom Rounds 20 to 22.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sameFor, suggestions, concludeChains, FLAT_LEVEL } from "./referent-beliefs.mjs";
-const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+const P = await handed("PHAROS_LIB");
 const { openPenelope, consider, belief } = await import("./beliefs.mjs");
 
 const kind = (h, k, cell) => { if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell } }); };

@@ -11,12 +11,13 @@ import { pathToFileURL } from "node:url";
 import { consider } from "./beliefs.mjs";
 import { worded } from "./worded.mjs";
 
-const LIB = process.env.PHAROS_LIB ?? new URL("../../pharos/lib/pharos.mjs", import.meta.url).href;
-const P = await import(LIB);
+import { pharos as P } from "./outside.mjs";
+const LIB = process.env.PHAROS_LIB ?? null;
 // the pharos with the index (scoped.mjs) beside the whole one: both are the same log
-const beside = P.pick ? P : await import(new URL("./scoped.mjs", LIB.startsWith("file:") ? LIB : pathToFileURL(path.resolve(LIB))).href).catch(() => null);
+const picks = LIB && P.pick;
+const beside = !LIB ? null : picks ? P : await import(new URL("./scoped.mjs", LIB.startsWith("file:") ? LIB : pathToFileURL(path.resolve(LIB))).href).catch(() => null);
 const S = beside?.pick ? beside : null;   // a pharos without the referent index: the whole log is read, and the mode says so
-const W = P.pick ? await import(new URL("./pharos.mjs", LIB.startsWith("file:") ? LIB : pathToFileURL(path.resolve(LIB))).href) : P;
+const W = picks ? await import(new URL("./pharos.mjs", LIB.startsWith("file:") ? LIB : pathToFileURL(path.resolve(LIB))).href) : P;
 
 export const CURSOR = Object.freeze({ believed_to: "SIG·Figure" });
 const NEW = ["clause", "same_referent", "retraction", "meaning_choice"];

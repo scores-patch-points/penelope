@@ -11,7 +11,7 @@
 //                                 nomination AND on the held-out third). status EVA·Pattern when it passed (janus may then count that shape's trails),
 //                                 SIG·Pattern when it is registered but has not passed; written only when the status changes; `of` the credits it read
 // With her loom off, every write is refused with its reason and counted, and nothing is learned.
-import { kernelImport } from "../../pharos/lib/reach.mjs";
+import { need } from "./outside.mjs";
 import { weaveMark, marks } from "./weave-mark.mjs";
 
 export const LOG = "reason";
@@ -22,7 +22,7 @@ export const KINDS = Object.freeze({
   "reason-standing": { cell: "EVA·Pattern", why: "a reading shape tested against every credit in the log by khora trail-rules M4 (nomination and held-out third against seeded shuffles); EVA·Pattern when it passed" },
 });
 let U = null, TR = null, EO = null;
-const kit = async () => { U ??= await kernelImport("zenodotus", "native/kernel/undecided.js"); TR ??= await kernelImport("zenodotus", "native/kernel/trail-rules.js"); EO ??= await kernelImport("janus", "native/organs/eo.js"); return { U, TR, EO }; };
+const kit = async () => { U ??= await need("undecided"); TR ??= await need("trailRules"); EO ??= await need("eo"); return { U, TR, EO }; };
 const write = (kind, { addr, body, of = [], how, by }) => {
   const r = weaveMark({ by, log: LOG, kind, cell: KINDS[kind].cell, addr, body, of, witness: { how }, declare: { why: KINDS[kind].why } });
   return { kind, addr, ok: !!r.ok, id: r.id ?? null, refused: r.ok ? null : (r.reason ?? r.code ?? r.error ?? "refused") };

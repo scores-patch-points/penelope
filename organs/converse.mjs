@@ -20,14 +20,13 @@
 //         stated answer re-writes the premise's proposition; follows writes the derived proposition; denied writes the denial; both writes the two; none is a VOID: there is no proposition
 //         to assert, so nothing is written (NUL), never a stock sentence. A revision is its REC entry and the new answer's record, never prose about a revision. Grounds are addresses.
 //   WEAVE when the caller hands a pharos pointer, every DEF, EVA, REC and SAY is a mark through penelope's own door (organs/weave-mark.mjs), chained by `of`.
-import { kernelImport } from "../../pharos/lib/reach.mjs";
+import { need } from "./outside.mjs";
 import { loadKhora } from "./derive-say.mjs";
 import { loadWriter, coreOf, compose, recordOf, write } from "./say-eot.mjs";
 import { openLoom, weaveMark } from "./weave-mark.mjs";
 import { flowOfRead } from "./reason-route.mjs";
 import * as RW from "./reason-weave.mjs";
-import { kernelImport as kImp } from "../../pharos/lib/reach.mjs";
-const ledgerKit = (() => { let m = null; return async () => (m ??= await kImp("janus", "native/organs/reason-ledger.mjs")); })();
+const ledgerKit = (() => { let m = null; return async () => (m ??= await need("reasonLedger")); })();
 
 export const CONVERSE_SCHEMA = "Converse@1";
 export const KINDS = Object.freeze({
@@ -38,7 +37,7 @@ export const KINDS = Object.freeze({
 });
 async function loadDeps() {
   const K = await loadKhora();
-  const [RD, QG] = await Promise.all([kernelImport("zenodotus", "native/reading.js"), kernelImport("zenodotus", "native/adapters/text/question-grammar.en.js")]);
+  const [RD, QG] = await Promise.all([need("reading"), need("questionGrammar")]);
   return { K, RD, QG };
 }
 const featsHas = (row, kv) => String(row?.feats ?? "").split("|").includes(kv); // a UD feature, read as the reader wrote it

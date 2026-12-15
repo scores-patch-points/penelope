@@ -1,12 +1,12 @@
 // referent-beliefs.test.mjs — merges held for someone, chains only on a direct test, claims compared with no word read, and names from a source's own sayings.
-import { test } from "node:test";
+import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sameFor, suggestions, concludeChains, sameClaim } from "./referent-beliefs.mjs";
 import { guessName, reveal } from "./names.mjs";
-const P = await import(process.env.PHAROS_LIB ?? "../../pharos/lib/pharos.mjs");
+const P = await handed("PHAROS_LIB");
 
 const log = () => P.open("reading", { dir: mkdtempSync(join(tmpdir(), "ref-")), writer: "penelope" });
 const kind = (h, k, cell) => { if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell } }); };
@@ -47,7 +47,7 @@ test("a name comes only from that source's own sayings, is written before it is 
 });
 
 test("beliefs: two sources saying a split claim meet only when their referents are held one, and a merge told later reaches back", async () => {
-  const { openPenelope, consider, belief } = await import("./beliefs.mjs"), J = await import("../../janus/native/organs/aliases.mjs");
+  const { openPenelope, consider, belief } = await import("./beliefs.mjs"), J = await handed("JANUS_ALIASES");
   const dir = mkdtempSync(join(tmpdir(), "ref-")), h = openPenelope(dir, "reading"); kind(h, "clause", "SEG·Figure"); kind(h, "observation", "INS·Figure");
   const M = (v, d, t) => ({ nodes: [{ key: "v", lemma: v, upos: "VERB", markers: [], feats: [] }, { key: "d", lemma: d, upos: "NOUN", markers: [] }, { key: "t", lemma: t, upos: "NOUN", markers: [] }], markers: [], arcs: [{ from: null, to: "v", rel: "root" }, { from: "v", to: "d", rel: "nsubj", karaka: "kartṛ" }, { from: "v", to: "t", rel: "obj", karaka: "karman" }] });
   const tell = (source, i, m) => J.writeClause(P, h, { source, observation: `o${i}`, record: 0, polarity: "affirm", asserted: true, key: m.nodes.map((n) => n.lemma).join(" "), meaning: m }, { cell: "SEG·Figure", kind: "clause", addr: `clause:o${i}:0:0`, of: [] });

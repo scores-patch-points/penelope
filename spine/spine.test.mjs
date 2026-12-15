@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "../organs/given.mjs";
 import assert from "node:assert/strict";
 import { defineStandard } from "./def.mjs";
 import { judgeQuestion } from "./eva.mjs";
