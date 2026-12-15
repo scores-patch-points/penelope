@@ -1,21 +1,20 @@
 // penelope/organs/typed-neurons.mjs — a TYPED NEURON is a terrain_candidate (organs/terrain-work.mjs) read as a unit that can be asked "do you fire on this?".
 // Its type is where it reads and what it writes: { in: the terrain of the units it takes, out: the terrain of the thing it forms }. Induction from entities forms a Kind, so
 // the neurons that exist today are Entity → Kind. A unit of any other terrain is refused, and one neuron feeds another only when its out is the other's in.
-// What makes a neuron fire is not typed in: it is the features that set its members apart from the whole population, as induction found them against its null.
+// What makes a neuron fire is not typed in: it is the kind's signature, the features its members share, as induction found it against its null. A neuron is for someone: its forWhom is the candidate's.
 // Everything is read from the log; nothing here keeps a neuron anywhere else.
-import { candidatesIn, evidenceIn } from "./terrain-work.mjs";
+import { candidatesIn, evidenceIn, signatureOf } from "./terrain-work.mjs";
+
+export { signatureOf };
 
 export class TypeMismatch extends Error {
   constructor(message, detail = {}) { super(message); this.name = "TypeMismatch"; this.code = "TYPE_MISMATCH"; Object.assign(this, detail); }
 }
 
-/** the signature induction gives a feature: key=value, the value as JSON, an absent value meaning true */
-export const signatureOf = (featureKey, featureValue) => `${featureKey}=${featureValue === undefined ? "true" : JSON.stringify(featureValue)}`;
-
 /** the neurons the log holds now */
 export function neuronsIn(h) {
   return candidatesIn(h).map((e) => ({ id: e.id, kindKey: e.body.kindKey, type: e.body.type, standing: e.body.standing, released: e.body.released,
-    members: e.body.members, defines: (e.body.distinguishes ?? []).map((p) => p.signature) }));
+    forWhom: e.body.forWhom, matching: e.body.matching, defines: [...e.body.signatures] }));
 }
 
 /** the units the log holds evidence for, of one terrain: [{ entityRef, terrain, signatures }] */

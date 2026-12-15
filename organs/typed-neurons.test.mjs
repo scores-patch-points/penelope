@@ -7,30 +7,32 @@ import os from "node:os";
 import path from "node:path";
 import { recordEvidence, induce } from "./terrain-work.mjs";
 import { neuronsIn, unitsIn, fires, wire, signatureOf, TypeMismatch } from "./typed-neurons.mjs";
+import { planted, A } from "./terrain-planted.mjs";
 
 const P = await handed("PHAROS_LIB");
 await handed("PENELOPE_KIT");
 
 const world = () => {
   const h = P.open("penelope", { dir: fs.mkdtempSync(path.join(os.tmpdir(), "neurons-")), writer: "penelope.test" });
-  recordEvidence(h, Array.from({ length: 24 }, (_, i) => [{ entityRef: `e${i}`, featureKey: `g${i % 3}`, sequencePosition: i }, { entityRef: `e${i}`, featureKey: "shared", sequencePosition: i + 100 }]).flat());
-  induce(h, { populationMinPrevalence: 0.02, populationPermutations: 12 });
+  recordEvidence(h, planted().rows.flatMap((r) => Object.entries(r.features).map(([featureKey, featureValue]) => ({ entityRef: r.entity, featureKey, featureValue, sequencePosition: r.at, witness: r.witness }))));
+  induce(h, A);
   return h;
 };
 
-test("neurons are read off the log, typed Entity to Kind, and none is released", () => {
+test("neurons are read off the log, typed Entity to Kind, for someone, and none is released", () => {
   const ns = neuronsIn(world());
-  assert.ok(ns.length >= 3);
-  for (const n of ns) { assert.deepEqual(n.type, { in: "Entity", out: "Kind" }); assert.equal(n.released, false); assert.ok(n.defines.length > 0); }
+  assert.ok(ns.length >= 2);
+  for (const n of ns) { assert.deepEqual(n.type, { in: "Entity", out: "Kind" }); assert.equal(n.released, false); assert.equal(n.forWhom.errand, A.errand); assert.ok(n.defines.length > 0); }
 });
 
-test("every member of a neuron fires it", () => {
-  const h = world(), units = new Map(unitsIn(h).map((u) => [u.entityRef, u]));
-  for (const n of neuronsIn(h)) for (const m of n.members) assert.equal(fires(n, units.get(m)).fires, true, `${m} is a member of ${n.kindKey} and must fire it`);
+test("a neuron fires on exactly the units its kind counts: the ones that carry its signature", () => {
+  const h = world(), units = unitsIn(h);
+  for (const n of neuronsIn(h)) assert.equal(units.filter((u) => fires(n, u).fires).length, n.matching, `${n.kindKey}`);
 });
 
 test("a neuron fires on what carries what defines it, and says what a unit missed", () => {
-  const [n] = neuronsIn(world());
+  const n = neuronsIn(world()).find((x) => x.defines.length > 1);
+  assert.ok(n, "a kind with more than one defining feature");
   const has = { entityRef: "x", terrain: "Entity", signatures: n.defines }, lacks = { entityRef: "y", terrain: "Entity", signatures: [n.defines[0]] };
   assert.equal(fires(n, has).fires, true);
   const r = fires(n, lacks);

@@ -1,31 +1,36 @@
-// penelope/organs/terrain-work.mjs — terrain induction's WORK PRODUCT. What induction generates is written to the pharos log of the instance that ran it, and is read
-// back from there. Nothing here hands an induced object to a caller. The log library is handed in (organs/outside.mjs, PHAROS_LIB); so is the inner inducer (PENELOPE_KIT).
+// penelope/organs/terrain-work.mjs — terrain induction's WORK PRODUCT. What induction generates is written to the pharos log of the instance that ran it, and is read back
+// from there; nothing here hands an induced object to a caller. The log library is handed in (organs/outside.mjs, PHAROS_LIB), and so is the inner inducer (PENELOPE_KIT).
 //
-//   terrain_evidence  SIG·Figure   one witnessed feature of one unit; cites (`of`) the entry it was read from
-//   terrain_run       EVA·Pattern  one run of induction against its null: the options, what it saw, what it found; cites nothing it did not read
-//   terrain_candidate SIG·Pattern  one induced category, a HYPOTHESIS: its members, what they share, its cohesion against the null; cites the run and the evidence under it
+//   terrain_evidence   SIG·Figure   one witnessed feature of one unit, at one position; cites (`of`) the entry it was read from (a being, a button press, a document...)
+//   terrain_candidate  SIG·Pattern  one induced kind, FOR SOMEONE (forWhom in its body and basis): its signature, how many units match it, its cohesion against the module's null;
+//                                   cites the evidence of every unit that matches it. A hypothesis: never released here
+//   (organs/judge.mjs adds terrain-judgement, DEF·Pattern, and its terrain-null, EVA·Pattern)
 //
-// A candidate is never released here. Induction's own standing is "structural_kind_hypothesis" (terrain-induction.mjs); only a held-out consequence earns one (a later entry).
-import crypto from "node:crypto";
+// A kind is for someone only through which evidence is handed in (organs/for-whom.mjs): no induction without { who, errand, relevant }, and no unit without a position.
 import { pharos as P } from "./outside.mjs";
-import { terrainEvidence, createTerrainInductionIndex, terrainInductionCandidates, terrainInductionDiagnostics } from "./terrain-induction.mjs";
+import { induceFor } from "./for-whom.mjs";
 
-export const KINDS = Object.freeze({ terrain_evidence: "SIG·Figure", terrain_run: "EVA·Pattern", terrain_candidate: "SIG·Pattern" });
-const hash = (value) => crypto.createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
+export const KINDS = Object.freeze({ terrain_evidence: "SIG·Figure", terrain_candidate: "SIG·Pattern" });
+const gap = (what) => new TypeError(`typed gap: ${what}`);
+
+/** the signature induction gives a feature: key=value, the value as JSON, an absent value meaning true */
+export const signatureOf = (featureKey, featureValue) => `${featureKey}=${featureValue === undefined ? "true" : JSON.stringify(featureValue)}`;
+/** does a unit's feature vector carry every signature? A kind is its signature, so this is how its units are counted (the module lists only a capped sample of them) */
+export const matchesSignatures = (signatures, features) => signatures.every((sig) => { const at = sig.indexOf("="); return JSON.stringify(features[sig.slice(0, at)] ?? null) === sig.slice(at + 1); });
 
 function declare(h) {
   for (const [kind, cell] of Object.entries(KINDS)) if (!P.hasKind(h, kind)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
 }
 
-/** write evidence: [{ entityRef, featureKey, featureValue?, sequencePosition?, of: [entry ids it was read from] }]. Returns the entries written */
+/** write evidence: [{ entityRef, featureKey, featureValue?, sequencePosition, witness?, of: [entry ids it was read from] }]. Returns the entries written */
 export function recordEvidence(h, items) {
   declare(h);
   return items.map((it) => {
     if (!it.entityRef || !it.featureKey) throw new TypeError("evidence needs entityRef and featureKey");
-    // induction (kept as it was in Zenodotus) returns NO candidates, and no error, for evidence with no position: 24 units, 3 candidates with one and 0 without. A refusal that says so, not an empty answer.
-    if (!Number.isFinite(it.sequencePosition)) throw new TypeError(`evidence for ${it.entityRef}/${it.featureKey} needs a sequencePosition: induction finds nothing, silently, without one`);
+    // induction (kept as it was in Zenodotus) returns NO kinds, and no error, for evidence with no position: 24 units, 3 kinds with one and 0 without. A refusal that says so, not an empty answer.
+    if (!Number.isFinite(it.sequencePosition)) throw gap(`evidence for ${it.entityRef}/${it.featureKey} needs a sequencePosition: induction finds nothing, silently, without one`);
     return P.weave(h, { cell: KINDS.terrain_evidence, kind: "terrain_evidence", addr: `evidence:${it.entityRef}/${it.featureKey}`, of: it.of ?? [],
-      body: { entityRef: it.entityRef, featureKey: it.featureKey, featureValue: it.featureValue ?? true, sequencePosition: it.sequencePosition } });
+      body: { entityRef: it.entityRef, featureKey: it.featureKey, featureValue: it.featureValue ?? true, sequencePosition: it.sequencePosition, witness: it.witness ?? null } });
   });
 }
 
@@ -36,24 +41,34 @@ export function evidenceIn(h) {
   return [...latest.values()];
 }
 
-/** read the evidence off the log, run induction, write the run and each candidate. Returns the entries written (log entries, not induction's own objects) */
-export function induce(h, options = {}) {
+/** the units the log holds evidence for, as induceFor takes them, only with the features the errand depends on: { rows, evidenceOf: unit -> the evidence entries it rests on } */
+export function rowsIn(h, forWhom) {
+  if (!Array.isArray(forWhom?.relevant) || !forWhom.relevant.length) throw gap("a kind is for someone: forWhom needs { who, errand, relevant: [the feature keys this errand depends on] }");
+  const relevant = new Set(forWhom.relevant), by = new Map();
+  for (const e of evidenceIn(h)) {
+    if (!relevant.has(e.body.featureKey)) continue;
+    if (!by.has(e.body.entityRef)) by.set(e.body.entityRef, { features: {}, ats: new Set(), witness: null, evidence: [] });
+    const u = by.get(e.body.entityRef);
+    u.features[e.body.featureKey] = e.body.featureValue; u.ats.add(e.body.sequencePosition); u.witness ??= e.body.witness; u.evidence.push(e.id);
+  }
+  const rows = [], evidenceOf = new Map();
+  for (const [entity, u] of by) {
+    if (u.ats.size > 1) throw gap(`${entity} has evidence at ${u.ats.size} positions (${[...u.ats].join(", ")}): a unit stands at one position`);
+    rows.push({ entity, at: [...u.ats][0], witness: u.witness, features: u.features }); evidenceOf.set(entity, u.evidence);
+  }
+  return { rows, evidenceOf };
+}
+
+/** read the evidence off the log, induce for someone, write each kind found. Returns the candidate entries written (log entries, not induction's own objects) */
+export function induce(h, forWhom, options = {}) {
   declare(h);
-  const evidence = evidenceIn(h);
-  const index = createTerrainInductionIndex(evidence.map((e) => terrainEvidence({ id: e.id, entityRef: e.body.entityRef, featureKey: e.body.featureKey, featureValue: e.body.featureValue,
-    sequencePosition: e.body.sequencePosition, witness: e.id })), options);
-  const found = terrainInductionCandidates(index), diag = terrainInductionDiagnostics(index);
-  const entities = new Set(evidence.map((e) => e.body.entityRef)).size;
-  const runId = hash({ evidence: evidence.map((e) => e.id).sort(), options });
-  const run = P.weave(h, { cell: KINDS.terrain_run, kind: "terrain_run", addr: `terrain_run:${runId}`, of: [],
-    body: { options, evidence: evidence.length, entities, candidates: found.length, withheld: { noHoldout: diag.withheldNoHoldout, noConsequence: diag.withheldNoConsequence }, earned: diag.earnedKinds } });
-  const written = [run];
-  for (const c of found) {
-    const part = (p) => ({ signature: p.signature, prevalence: p.prevalence, populationPrevalence: p.populationPrevalence, distinctiveness: p.distinctiveness });
-    const shares = c.standardParameters.map(part), distinguishes = c.distinguishingParameters.map(part);
-    written.push(P.weave(h, { cell: KINDS.terrain_candidate, kind: "terrain_candidate", addr: `terrain_candidate:${c.kindKey}`, of: [run.id, ...new Set(c.evidenceRefs)],
-      body: { kindKey: c.kindKey, standing: c.standing, mechanism: c.mechanism, released: false, members: c.memberRefs, shares, distinguishes, cohesion: c.cohesion, cohesionThreshold: c.cohesionThreshold, cohesionNull: c.cohesionNull,
-        type: { in: "Entity", out: "Kind" } } }));
+  const { rows, evidenceOf } = rowsIn(h, forWhom), out = induceFor(forWhom, rows, options), written = [];
+  for (const k of out.kinds) {
+    const matching = rows.filter((r) => matchesSignatures(k.signatures, r.features)).map((r) => r.entity);
+    written.push(P.weave(h, { cell: KINDS.terrain_candidate, kind: "terrain_candidate", addr: `terrain_candidate:${out.forWhom.errand}:${k.id}`,
+      of: [...new Set(matching.flatMap((unit) => evidenceOf.get(unit) ?? []))], basis: { via: "penelope", forWhom: out.forWhom },
+      body: { kindKey: k.id, forWhom: out.forWhom, standing: k.standing, admissible: k.admissible, released: false, signatures: [...k.signatures], matching: matching.length,
+        membersListed: k.members.length, cohesion: k.cohesion, threshold: k.threshold, type: { in: "Entity", out: "Kind" } } }));
   }
   return written;
 }
