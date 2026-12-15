@@ -18,6 +18,8 @@ export const NEEDS = Object.freeze({
   englishParser: "loadModel, analyse", claimRealize: "formsFromParserLexicon", eotRich: "rich meaning records", eotRealize: "realizeRecord, realizeToken, normFeats",
   taskLog: "the task log", hyperlexicon: "makeHyperlexicon", derivation: "makeDerivation", declarations: "createDeclarationLog", priorSource: "the priors door",
   undecided: "undecided slots", trailRules: "trail standing",
+  rng: "lcg, shuffled",                                                                                                              // kernel/rng (Panini: the seeded generator the dealt control uses)
+  entityKindInduction: "induceEntityKindCandidates", abstractionRegistry: "createAbstractionRegistry, admitAbstraction, releaseDecision",        // kernel/entity-kind-induction, kernel/hyperlexicon-abstraction (terrain induction is hers; these two are not)
   reasoningFlow: "lays paths and slots", cueTransfer: "transferCues", reasonLedger: "openLedger, competencyFromLog", hyperlexiconBin: "openHyperlexiconBin", eo: "the nine operators",  // the reasoner
 });
 
