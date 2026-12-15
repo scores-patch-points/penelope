@@ -3,7 +3,7 @@
   "name": "penelope",
   "private": true,
   "scripts": {
-    "test": "node --test spine/*.test.mjs organs/*.test.mjs",
+    "test": "node --test spine/*.test.mjs organs/*.test.mjs organs/terrain/*.test.mjs",
     "tapestry": "node gym/check-tapestry.mjs",
     "tapestry:stamp": "node gym/check-tapestry.mjs --stamp",
     "handmaidens": "node gym/handmaidens.mjs",
