@@ -47,9 +47,10 @@ export function induce(h, options = {}) {
     body: { options, evidence: evidence.length, entities, candidates: found.length, withheld: { noHoldout: diag.withheldNoHoldout, noConsequence: diag.withheldNoConsequence }, earned: diag.earnedKinds } });
   const written = [run];
   for (const c of found) {
-    const shares = c.standardParameters.map((p) => ({ signature: p.signature, prevalence: p.prevalence, populationPrevalence: p.populationPrevalence, distinctiveness: p.distinctiveness }));
+    const part = (p) => ({ signature: p.signature, prevalence: p.prevalence, populationPrevalence: p.populationPrevalence, distinctiveness: p.distinctiveness });
+    const shares = c.standardParameters.map(part), distinguishes = c.distinguishingParameters.map(part);
     written.push(P.weave(h, { cell: KINDS.terrain_candidate, kind: "terrain_candidate", addr: `terrain_candidate:${c.kindKey}`, of: [run.id, ...new Set(c.evidenceRefs)],
-      body: { kindKey: c.kindKey, standing: c.standing, mechanism: c.mechanism, released: false, members: c.memberRefs, shares, cohesion: c.cohesion, cohesionThreshold: c.cohesionThreshold, cohesionNull: c.cohesionNull,
+      body: { kindKey: c.kindKey, standing: c.standing, mechanism: c.mechanism, released: false, members: c.memberRefs, shares, distinguishes, cohesion: c.cohesion, cohesionThreshold: c.cohesionThreshold, cohesionNull: c.cohesionNull,
         type: { in: "Entity", out: "Kind" } } }));
   }
   return written;
