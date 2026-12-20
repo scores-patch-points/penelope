@@ -21,7 +21,11 @@ export function makeTellers({ forWhom, record = () => {} } = {}) {
     open(at, how) { const frame = `f${(frames += 1)}`; stack.push(frame); write({ kind: "open", frame, inside: stack.at(-2), at }); stand(frame, null, how, at); return frame; },
     close(at) { if (stack.length > 1) write({ kind: "close", frame: stack.pop(), at }); },
     /** a sentence met: it holds only through every teller now open */
-    hear(id, at) { const chain = [...stack]; claims.set(id, { chain, at }); write({ kind: "heard", claim: id, chain, at }); },
+    // WHO "I" IS, carried (owner: "an I that hasn't been re-DEF'd is a NUL transformation and stays constant"). it is the teller of the innermost open frame:
+    // DEF when that changes, NUL when nothing re-defines it. a quotation re-DEFs it inside; closing restores the outer one, which is a DEF back to what stood before.
+    hear(id, at) { const chain = [...stack]; claims.set(id, { chain, at }); const i = chain.at(-1), before = [...log].reverse().find((e) => e.kind === "heard"); write({ kind: "heard", claim: id, chain, i, cell: before && before.i === i ? "NUL·Figure" : "DEF·Figure", at }); },
+    /** who "I" is in a sentence, as she stands now */
+    iOf(id) { const c = claims.get(id); if (!c) return null; const f = c.chain.at(-1); return { frame: f, who: standing.get(f).who }; },
     /** something bears on who the teller of an open (or given) frame is */
     name(who, basis, at, frame = stack.at(-1)) { const was = standing.get(frame); if (was?.who === who) return; stand(frame, who, basis, at); },
     /** a sentence she put through the wrong tellers: it was not what she took it to be. the earlier hearing stays; this one supersedes it */

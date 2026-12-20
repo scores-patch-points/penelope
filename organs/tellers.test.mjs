@@ -14,3 +14,11 @@ test("chains nest, a later naming replaces an earlier one without erasing it, an
   assert.ok(t.holds("c", before), "one who keeps the old naming still holds it through that: for whom");
   assert.equal(t.holds("c", [t.standingIds()[0]]), false, "one who takes only the outer teller does not hold what came through two more");
 });
+
+test("an I that nothing re-defines stays the same (NUL); a quotation defines another; closing gives the first back", () => {
+  const t = makeTellers({ forWhom: "Michael" }); t.name("Elinor", "she is telling", 0); t.hear("a", 1); t.hear("b", 2);
+  t.open(3, "a quotation"); t.name("Ben", "said Ben", 3); t.hear("c", 4); t.hear("d", 5); t.close(6); t.hear("e", 7);
+  const heard = t.log.filter((x) => x.kind === "heard");
+  assert.deepEqual(heard.map((x) => x.cell), ["DEF·Figure", "NUL·Figure", "DEF·Figure", "NUL·Figure", "DEF·Figure"]);
+  assert.deepEqual(["a", "b", "c", "d", "e"].map((k) => t.iOf(k).who), ["Elinor", "Elinor", "Ben", "Ben", "Elinor"]);
+});
