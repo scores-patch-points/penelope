@@ -3,9 +3,11 @@
 // stood on in its place, the earlier stays in the log, and every chain that rested on it follows without being rewritten. She reads no words: the marks and names are handed in.
 import { makeAtms } from "./atms.mjs";
 
-export function makeTellers({ record = () => {} } = {}) {
+// there is always a for-whom (forwhom.mjs says the same): whose understanding this record is. none is defaulted; without one she refuses
+export function makeTellers({ forWhom, record = () => {} } = {}) {
+  if (typeof forWhom !== "string" || !forWhom.trim()) throw new Error("tellers: refused: no for-whom (whose understanding is this? none is assumed)");
   const atms = makeAtms(), log = [], standing = new Map(), stack = [], claims = new Map(); let frames = 0, seq = 0;
-  const write = (e) => { const entry = { n: (seq += 1), ...e }; log.push(entry); record(entry); return entry; };
+  const write = (e) => { const entry = { n: (seq += 1), for: forWhom, ...e }; log.push(entry); record(entry); return entry; };
   const stand = (frame, who, basis, at) => {
     const was = standing.get(frame), id = `teller:${frame}:${seq + 1}`; atms.assume(id); standing.set(frame, { id, who, basis });
     // REC (owner: "REC revises what we thought something was earlier"): if sentences were already heard through this teller, naming them is not a new fact going forward, it re-understands them
