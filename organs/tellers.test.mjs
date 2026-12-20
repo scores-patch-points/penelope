@@ -4,7 +4,11 @@ test("chains nest, a later naming replaces an earlier one without erasing it, an
   assert.equal(t.chain("a").length, 1); assert.equal(t.chain("c").length, 3); assert.equal(t.chain("d").length, 1);
   t.name("Marlow", "said Marlow", 9, "f1"); assert.equal(t.chain("b")[1].who, "Marlow"); assert.equal(t.chain("c")[1].who, "Marlow");
   assert.ok(t.holds("c", t.standingIds()));
-  const before = t.standingIds(); t.name("Fresleven", "a correction", 10, "f1");
+  const before = t.standingIds(), then = t.log.at(-1).n; t.name("Fresleven", "a correction", 10, "f1");
+  const rec = t.log.at(-1); assert.equal(rec.cell, "REC·Figure"); assert.deepEqual([rec.was, rec.who], ["Marlow", "Fresleven"]); assert.deepEqual(rec.reaches, ["b", "c"], "it says which earlier sentences it re-understands");
+  assert.equal(t.asOf("c", then)[1].who, "Marlow", "what she thought then is still readable");
+  t.reframe("d", t.chain("c").map((x) => x.frame), "the quotation had not closed", 11); assert.equal(t.chain("d").length, 3);
+  assert.equal(t.asOf("d", then).length, 1);
   assert.equal(t.chain("c")[1].who, "Fresleven"); assert.ok(t.log.some((e) => e.who === "Marlow"), "the earlier naming stays");
   assert.ok(t.holds("c", t.standingIds()), "she holds it through the new naming");
   assert.ok(t.holds("c", before), "one who keeps the old naming still holds it through that: for whom");

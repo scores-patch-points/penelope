@@ -8,7 +8,9 @@ export function makeTellers({ record = () => {} } = {}) {
   const write = (e) => { const entry = { n: (seq += 1), ...e }; log.push(entry); record(entry); return entry; };
   const stand = (frame, who, basis, at) => {
     const was = standing.get(frame), id = `teller:${frame}:${seq + 1}`; atms.assume(id); standing.set(frame, { id, who, basis });
-    write({ kind: was ? "revise" : "propose", frame, who, basis, at, supersedes: was?.id ?? null, id });
+    // REC (owner: "REC revises what we thought something was earlier"): if sentences were already heard through this teller, naming them is not a new fact going forward, it re-understands them
+    const reaches = [...claims].filter(([, c]) => c.chain.includes(frame)).map(([claim]) => claim);
+    write({ kind: reaches.length ? "revise" : "propose", cell: reaches.length ? "REC·Figure" : "DEF·Figure", frame, who, was: was?.who ?? null, basis, at, supersedes: was?.id ?? null, reaches, id });
     return id;
   };
   // the outermost teller: whoever tells the text itself, not yet named
@@ -20,10 +22,14 @@ export function makeTellers({ record = () => {} } = {}) {
     hear(id, at) { const chain = [...stack]; claims.set(id, { chain, at }); write({ kind: "heard", claim: id, chain, at }); },
     /** something bears on who the teller of an open (or given) frame is */
     name(who, basis, at, frame = stack.at(-1)) { const was = standing.get(frame); if (was?.who === who) return; stand(frame, who, basis, at); },
+    /** a sentence she put through the wrong tellers: it was not what she took it to be. the earlier hearing stays; this one supersedes it */
+    reframe(claim, chain, basis, at) { const c = claims.get(claim); if (!c) return false; write({ kind: "revise", cell: "REC·Figure", claim, was: c.chain, chain, basis, at, reaches: [claim] }); claims.set(claim, { ...c, chain }); return true; },
+    /** how a sentence was understood at an earlier point in her reading (n = a log entry number) */
+    asOf(id, n) { const heard = [...log].reverse().find((e) => e.n <= n && e.claim === id && e.chain); if (!heard) return null; return heard.chain.map((f) => { const named = [...log].reverse().find((e) => e.n <= n && e.frame === f && e.id); return { frame: f, who: named?.who ?? null, basis: named?.basis ?? null }; }); },
     /** the chain as she stands now, outermost first */
     chain(id) { const c = claims.get(id); return c ? c.chain.map((f) => ({ frame: f, who: standing.get(f).who, basis: standing.get(f).basis })) : null; },
     /** does the sentence hold for someone who takes exactly these frames' tellers? */
-    holds(id, taken) { const c = claims.get(id); if (!c) return false; const node = `claim:${id}`, need = c.chain.map((f) => standing.get(f).id); atms.justify(node, need, "heard through these tellers"); return !!atms.holds(node, taken); },
+    holds(id, taken) { const c = claims.get(id); if (!c) return false; const node = `claim:${id}`, need = c.chain.map((f) => standing.get(f).id); atms.justify(node, need, "heard through these tellers"); return atms.holds(node, taken).holds === true; },
     standingIds: () => [...standing.values()].map((s) => s.id), log, open_: () => [...stack],
   };
 }
