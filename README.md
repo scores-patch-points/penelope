@@ -718,3 +718,11 @@ change the current position while retaining prior events under the position that
 produced them. Different event grounds or positions cannot collapse through
 provenance deduplication. This is additive to `Provenance@2`; it does not assert
 that a declaration establishes truth. `npm test` includes its regression tests.
+
+## Settling rival readings
+
+A reader that cannot tell which codec a sentence is in logs every reading. To have Penelope assert over them, run on the instance's log (see the header of `organs/collapse.mjs` for what is handed in):
+
+    PHAROS=<log folder> node organs/collapse.mjs
+
+Nothing runs this automatically.
