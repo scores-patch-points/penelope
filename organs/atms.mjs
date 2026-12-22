@@ -113,6 +113,14 @@ export function atmsFromEntries(log) {
     const ante = (s.premises ?? []).flatMap((p) => (p.keys ?? (p.key ? [p.key] : [])).map((k) => add(k, p.polarity ?? "affirm")));
     if (ante.length) T.justify(add(e.body.key, e.body.polarity), ante, "inference");
   }
+  // RIVAL READINGS of one sentence (Panini composed-codec): each is an assumption of its own, and no two of one sentence may be stood on together. They are nobody's
+  // saying, so trustsAll() takes none: a perspective picks one. The reader's guess is on the entry and decides nothing here.
+  const rivals = new Map();   // of -> addr -> node
+  for (const e of entries.filter((x) => x.kind === "reading")) {
+    const at = rivals.get(e.body.of) ?? rivals.set(e.body.of, new Map()).get(e.body.of);
+    if (!at.has(e.addr)) { const node = `reading:${e.body.of}:${e.body.codec}`; T.justify(node, [T.assume(`read:${e.body.of}:${e.body.codec}`)], "reading"); at.set(e.addr, node); }
+  }
+  for (const at of rivals.values()) { const ids = [...at.keys()].map((k) => at.get(k).replace(/^reading:/, "read:")); for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) T.justify(T.FALSE, [ids[i], ids[j]], "one of these"); }
   for (const [k, ps] of claims) if (ps.has("affirm") && ps.has("deny")) T.justify(T.FALSE, [`claim:${k}:affirm`, `claim:${k}:deny`], "contradiction");
   return { atms: T, trustsAll: (sources) => sources.flatMap((s) => said.get(s) ?? []), sources: () => [...said.keys()] };
 }
