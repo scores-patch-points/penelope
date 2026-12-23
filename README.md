@@ -8,6 +8,15 @@ The autonomous app pipeline: a user describes an app in plain words, and
 the system remembers (library), derives (box), gets (hunt), and asks the
 local mouth only for what none of those can say — usually nothing.
 
+## No wrong door
+Every repo of the Fold is a door into the whole: there is **no wrong door**. Whichever one you land in, these two answers are the same. The map: https://github.com/scores-patch-points/scores-patch-points.
+- **To read a text:** there is one reader, Pāṇini: `readDocument` in `reader/reading.js` of [Panini](https://github.com/scores-patch-points/Panini). It turns a text into EOT, with kāraka roles and referents. It refuses to read unless the hyperlexicon answers: get the hyperlexicon running, never switch it off. No other repo owns a reader, and any other way of reading you find is old.
+- **To install and start everything:** install Elinor, from [scores-patch-points/elinor](https://github.com/scores-patch-points/elinor) (private: ask for access), and follow its README. Do not put the parts together by hand. The parts stand alone, write to one shared log, Pharos, and do not call each other; an Elinor instance joins them.
+
+**Here** is Penelope, who believes: she weighs what was read and says what stands. She is handed the reader and holds none.
+
+> **What follows is mostly history.** It was written before the 2026-11-29 shrink. The servers, `gym/`, `ladder/`, `apps/` and the sibling paths it names (`../khora/native/` and others) are not in this repo. What is here now: `spine/`, `organs/` and `pharos-member.mjs`.
+
 ## Public generation API
 
 All artifact generation should enter through Penelope's artifact-neutral API.
@@ -48,6 +57,7 @@ artifact-generation API. A `POST /api/weave` body with neither `intent` nor
 loom), kept for its banked classes while its migration is staged.
 
 ## The tapestry — how generation works now
+
 
 Kept true by `node gym/check-tapestry.mjs` (source: [TAPESTRY.md](TAPESTRY.md);
 history and the evidence for every thread: [GLAUCA-EOT.md](GLAUCA-EOT.md),
