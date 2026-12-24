@@ -1,7 +1,7 @@
 // she can meet what is not words, come to expect, and say what that rests on (the owner, 2026-12-24)
 import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict"; import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
-const P = await handed("PHAROS_LIB"), { openPenelope, experience } = await import("./beliefs.mjs"), { meets, expects, makeExpecting } = await import("./meets.mjs");
+const P = await handed("PHAROS_LIB"), { openPenelope, experience } = await import("./beliefs.mjs"), { meets, expects, recognise, makeExpecting } = await import("./meets.mjs");
 const fresh = () => openPenelope(mkdtempSync(join(tmpdir(), "met-")), "reading"), ev = (list) => list.map((what, i) => ({ at: `t${i}`, what })), sum = (l) => l.reduce((s, e) => s + e.body.surprisalBits, 0);
 const tune = [60, 64, 67, 60, 64, 67, 60, 64, 67, 60, 64, 67], one = { medium: "m", possible: 128, source: "a", events: ev(tune) };
 test("a thing met is on her log, event by event, and is part of her experience", () => {
@@ -27,3 +27,7 @@ test("she knows a thing she has met, and no past voice is awake that foretells w
   const { H } = go("long", Array(12).fill([20, 21]).flat()), t = H.trust(), me = t[0].trust; assert.deepEqual(H.awake().sort(), t.slice(1).filter((x) => x.trust > me).map((x) => x.id).sort());
 });
 test("the chances add up to one, with and without what came before", () => { const E = makeExpecting(), all = [0, 1, 2, 3, 4], total = (H) => H.chances(all).reduce((s, x) => s + x, 0), a = E.hearing({ medium: "m", possible: 5 }); for (const x of [1, 2, 1, 2, 3]) { assert.ok(Math.abs(total(a) - 1) < 1e-12); a.meet(x); } const b = E.hearing({ medium: "m", possible: 5 }); for (const x of [4, 0, 4]) { assert.ok(Math.abs(total(b) - 1) < 1e-12); b.meet(x); } });
+test("more of the same thing is one hearing, with the same numbers as all at once; and she says from her log what she takes it for", () => {
+  const a = fresh(), b = fresh(), { events } = one; for (const h of [a, b]) meets(h, { ...one, source: "was" }); meets(a, { ...one, source: "now", events }); meets(b, { ...one, source: "now", events: events.slice(0, 5), goOn: true }); meets(b, { ...one, source: "now", events: events.slice(5), goOn: true });
+  const said = (h) => P.entries(h).filter((e) => e.kind === "met").map(({ body: { of, awake, ...x } }) => x).sort((x, y) => (x.source < y.source ? -1 : x.source > y.source ? 1 : x.i - y.i)); assert.deepEqual(said(b), said(a)); assert.equal(recognise(b, { ...one, source: "now" }).source, "was"); assert.equal(recognise(b, { ...one, source: "was" }), null, "it was the first");
+});
