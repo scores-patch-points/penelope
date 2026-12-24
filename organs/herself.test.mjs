@@ -22,3 +22,18 @@ test("what she gives is her record as handed in; with none, the gap is written, 
   assert.deepEqual(noteHerself(P, {}, { observation: "o2", record: q }).body.gives, { gap: "her_record_was_not_handed_in" });
   assert.equal(noteHerself(P, {}, { observation: "o3", record: R([n("k", "kind", "ADJ"), n("y", "you", "PRON", YOU)], "k", [{ from: "k", to: "y", rel: "nsubj" }]) }), null);
 });
+test("round 2: a doing left open under a quality said of her, and an order to tell of herself", () => {
+  const able = R([n("w", "what", "PRON", { PronType: "Int" }), n("y", "you", "PRON", YOU), n("a", "able", "ADJ"), n("d", "do", "VERB", { VerbForm: "Inf" })], "w", [{ from: "a", to: "y", rel: "nsubj", karaka: "kartṛ" }, { from: "w", to: "a", rel: "acl:relcl" }, { from: "a", to: "d", rel: "xcomp", karaka: "karman" }]);
+  assert.equal(signsOfHerself(able).asks, "doing"); assert.ok(signsOfHerself(able).signs.includes("asks_able"));
+  const tell = R([n("t", "tell", "VERB", { Mood: "Imp" }), n("i", "I", "PRON", { Person: "1", PronType: "Prs" }), n("y", "yourself", "PRON", { ...YOU, Reflex: "Yes" })], "t", [{ from: "t", to: "i", rel: "iobj" }, { from: "t", to: "y", rel: "obl", karaka: "karman" }]);
+  assert.equal(signsOfHerself(tell).asks, "being");
+  // FALSIFIER: a quality with no doing left open ("what are you afraid of"), and an order about another thing
+  assert.equal(signsOfHerself(R([n("w", "what", "PRON", { PronType: "Int" }), n("y", "you", "PRON", YOU), n("a", "afraid", "ADJ")], "a", [{ from: "a", to: "y", rel: "nsubj", karaka: "kartṛ" }, { from: "a", to: "w", rel: "obl" }])).asks, null);
+  assert.equal(signsOfHerself(R([n("t", "tell", "VERB", { Mood: "Imp" }), n("i", "I", "PRON", { Person: "1", PronType: "Prs" }), n("f", "fox", "NOUN")], "t", [{ from: "t", to: "i", rel: "iobj" }, { from: "t", to: "f", rel: "obl" }])).asks, null);
+});
+import { propositionsOfHerself } from "./herself.mjs";
+test("round 2: her record becomes one proposition a field, and a field not handed in gives none", () => {
+  const p = propositionsOfHerself({ name: "Elinor", started: "2026-12-24T21:33:48Z", parts: { janus: "1", khora: "2" }, met: 1 }); assert.deepEqual(p.map((x) => x.field), ["name", "started", "parts", "met"]);
+  assert.equal(p[1].rows.at(-1).lemma, "2026-12-24"); assert.equal(p[2].rows[2].lemma, "2"); assert.ok(p[3].rows[4].feats.includes("Number=Sing"));
+  assert.deepEqual(propositionsOfHerself({ parts: {}, met: null }), []); for (const x of p) assert.equal(x.rows.filter((r) => r.head === 0).length, 1);
+});

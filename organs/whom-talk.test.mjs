@@ -1,0 +1,12 @@
+// whom-talk.test.mjs — whom a pronoun in a talk is taken for. Run: node --test organs/whom-talk.test.mjs
+import { test } from "node:test"; import assert from "node:assert/strict"; import { believeWhom, noteWhom } from "./whom-talk.mjs";
+const he = { word: "he", kind: "Masc", possible: [{ word: "Biscuit", at: [26, 33], belief: 0.5627 }, { word: "Biscuit", at: [17, 24], belief: 0.3432 }, { word: "dog", at: [3, 6], belief: 0.0941 }] };
+test("two namings spelled alike are one, and over the reader's line the word is held on that one", () => { const b = believeWhom(he, { line: 0.846 }); assert.equal(b.standing, "held"); assert.equal(b.to, "Biscuit"); assert.equal(b.possible.length, 2); assert.equal(b.possible[0].belief, 0.9059); });
+test("under the line but over every rival together it is a guess that says so; otherwise it stays open and nobody is chosen", () => {
+  assert.equal(believeWhom({ word: "she", kind: "Fem", possible: [{ word: "Nora", belief: 0.8371 }, { word: "sister", belief: 0.1274 }] }, { line: 0.846 }).standing, "leaning");
+  const o = believeWhom({ word: "he", kind: "Masc", possible: [{ word: "Tom", belief: 0.45 }, { word: "Sam", belief: 0.4 }, { word: "dog", belief: 0.15 }] }, { line: 0.846 }); assert.equal(o.standing, "open"); assert.equal(o.to, null); assert.equal(o.possible.length, 3);
+  assert.equal(believeWhom({ word: "he", kind: "Masc", possible: [] }, { line: 0.8 }).standing, "open"); });
+test("a word that may stand for more than one chooses nobody and keeps every possible one", () => { const b = believeWhom({ word: "they", kind: "they", possible: [{ word: "Ann", belief: 0.7 }, { word: "Tom", belief: 0.24 }, { word: "apples", belief: 0.06 }] }, { line: 0.846 }); assert.equal(b.standing, "many"); assert.equal(b.to, null); assert.equal(b.possible.length, 3); });
+test("the belief is written once, and a changed belief rests on the one it takes the place of", () => { const log = [], P = { hasKind: () => true, entries: () => log, weave: (h, e) => { const x = { ...e, id: "e" + log.length }; log.push(x); return x; } };
+  const a = noteWhom(P, {}, { observation: "o1", key: "n2", word: he, line: 0.846 }); assert.equal(a.body.to, "Biscuit"); assert.equal(noteWhom(P, {}, { observation: "o1", key: "n2", word: he, line: 0.846 }), null);
+  const c = noteWhom(P, {}, { observation: "o1", key: "n2", word: { ...he, possible: [{ word: "Tom", belief: 0.9 }] }, line: 0.846 }); assert.equal(c.body.to, "Tom"); assert.deepEqual(c.of, ["o1", a.id]); });
