@@ -1,0 +1,4 @@
+// Short talks (PLAN.md): lives of 12, 8 texts, 4 of them met twice. node short.mjs <texts.json> <marks a talk>
+import fs from "node:fs"; const [f, M] = [process.argv[2], +process.argv[3]], A = await import("../../organs/meets.mjs"), T = JSON.parse(fs.readFileSync(f)); let good = 0, of = 0, mixed = 0, things = 0;
+for (let g = 0; g < 11; g++) { const G = T.slice(g * 8, g * 8 + 8), o = (t, j) => ({ id: `${t.name}#${j}`, source: `${t.name}#${j}`, medium: "said", possible: 1e6, marks: t.x.slice(j * M, j * M + M) }), life = [...G.map((t) => o(t, 0)), ...G.slice(0, 4).map((t) => o(t, 1))], th = A.things(life), nm = (r) => r.split("#")[0]; of += 4; things += th.length; for (const t of th) { const s = new Set(t.rests.map(nm)); if (s.size > 1) mixed++; else if (t.rests.length === 2) good++; } }
+console.log(M, "marks | met twice, joined rightly", good, "of", of, "| things of more than one text", mixed, "| things", things, "(should be 88)");
