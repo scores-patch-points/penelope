@@ -207,3 +207,6 @@ So she never says it wrongly here, and stays silent in 15 of 48. Two stories onl
 
 
 The dictionary's tie is now in organs/meets-said.mjs (heardAs; meetsSaid's `ties`), as in tests 43 to 51 but that a word already met as itself stays itself; tested with a small made-up dictionary, not scored again. The door does not hand its dictionary in yet, so in the chat a word is still only itself.
+
+# Recognition is said (the owner's yes, 2026-12-24)
+The first time in a talk that she takes it for a thing met before, that goes on the log (`recognised`) and she gives the kept words of one saying of that thing: the one whose things, met again here, had surprised her most there. Said once; nothing is said when she is not sure. Seen through the chat's own server on made-up talks: the bus and the farmer known again, the doctor new. Not a score: how often the saying given is the one a person would want has not been measured.
