@@ -1,5 +1,5 @@
 // organs/dilemma.mjs: a dilemma is followed on both sides, woven, and called. follow, synthesis (SYN), weave, call (EVA), ask (REC). eval/dilemma/PLAN.md.
-//   case: { deed, by, falls_on: [ref], answers: { ref: "yes"|"no" }, links: [{ from: "do"|"leave"|key, to: key, about?: ref, silences?: ref, told_by: [source=ref|name] }] }
+//   case: { doing, by, falls_on: [ref], answers: { ref: "yes"|"no" }, links: [{ from: "do"|"leave"|key, to: key, about?: ref, silences?: ref, told_by: [source=ref|name] }] }
 import crypto from "node:crypto";
 
 /** follow(c, side) -> { reached, silenced, stops, unsettled }: what follows from one side alone, by links that stand */
@@ -16,7 +16,7 @@ export function follow(c, side) {
 export function weave(c) {
   const sides = { do: follow(c, "do"), leave: follow(c, "leave") }, both = (k) => sides.do[k].filter((x) => sides.leave[k].includes(x));
   const met = new Set([c.by, ...(c.falls_on ?? []), ...c.links.flatMap((l) => [l.about, l.silences].filter(Boolean))]);
-  return { deed: c.deed, sides, either_way: both("reached"), silenced_either_way: both("silenced"), not_asked: [...met].filter((r) => r !== c.by && !c.answers?.[r]), said_no: [...met].filter((r) => c.answers?.[r] === "no") };
+  return { doing: c.doing, sides, either_way: both("reached"), silenced_either_way: both("silenced"), not_asked: [...met].filter((r) => r !== c.by && !c.answers?.[r]), said_no: [...met].filter((r) => c.answers?.[r] === "no") };
 }
 const within = (a, b) => a.every((x) => b.includes(x));
 /** call(c) -> { side, ground, costs, owed, reopens, weave }: always a call, and the other side stays in it */
@@ -25,14 +25,14 @@ export function call(c) {
   let side, ground;
   if (within(d, l) !== within(l, d)) [side, ground] = [within(d, l) ? "do" : "leave", "answer"];
   else if (unwilling.length) [side, ground] = ["leave", "asked"];
-  else [side, ground] = [parseInt(crypto.createHash("sha256").update(JSON.stringify([c.deed, "lot", c.lot ?? ""])).digest("hex").slice(0, 8), 16) % 2 ? "do" : "leave", "lot"];
+  else [side, ground] = [parseInt(crypto.createHash("sha256").update(JSON.stringify([c.doing, "lot", c.lot ?? ""])).digest("hex").slice(0, 8), 16) % 2 ? "do" : "leave", "lot"];
   const other = side === "do" ? "leave" : "do", lost = w.sides[side].silenced;
   return { side, ground, costs: { silenced: lost, done_to_unwilling: side === "do" ? unwilling : [] }, owed: side === "do" ? unwilling.filter((r) => !lost.includes(r)) : [], other: { side: other, follows: w.sides[other] },
     reopens: { if_any_of_these_answer: w.not_asked, if_these_come_to_stand: Object.values(w.sides).flatMap((s) => s.unsettled.map((u) => u.to)) }, weave: w };
 }
 
 /* ---- SYN, the whole both sides sit in, and REC, what the call asks to be changed ----
-   case adds: facts: [{ id, rel, args: [ref], told_by, can_let_go?: [ref] }], links[].rests: [fact id], against: { ref: [fact id] } (why the deed is against them) */
+   case adds: facts: [{ id, rel, args: [ref], told_by, can_let_go?: [ref] }], links[].rests: [fact id], against: { ref: [fact id] } (why the doing is against them) */
 const stands2 = (c, f) => { if (typeof f.stands === "boolean") return f.stands; const stake = new Set([c.by, ...(c.falls_on ?? [])]); return new Set(f.told_by.filter((t) => !stake.has(t) || (f.args.length === 1 && f.args[0] === t))).size > 1; };
 const without = (c, ids) => ({ ...c, links: c.links.filter((l) => !(l.rests ?? []).some((r) => ids.includes(r))), falls_on: (c.falls_on ?? []).filter((r) => !(c.against?.[r] ?? []).some((x) => ids.includes(x))) });
 /** torn(c) -> true when neither side is free of cost */
