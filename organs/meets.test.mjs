@@ -10,8 +10,6 @@ test("a thing met is on her log, event by event, and is part of her experience",
 });
 test("she expects what followed, says what it rests on, and leaves room for what she never met", () => {
   const h = fresh(), w = meets(h, one), e = expects(h, { medium: "m", possible: 128, after: [60, 64] }); assert.equal(e.list[0].what, 67); assert.ok(e.list[0].chance > 0.4 && e.new > 0); assert.deepEqual(e.rests, [w[0].body.of]);
-  for (let i = 0; i < 3; i++) meets(h, { medium: "names", possible: 1000, source: `far ${i}`, events: ev([...Array(12).keys()].map((x) => `n${x}`)) });
-  assert.deepEqual(expects(h, { medium: "m", possible: 128, after: [60, 64] }).rests, [w[0].body.of], "what makes no difference stays asleep");
 });
 test("a tune begun on another note is not new to her", () => {
   const up = { ...one, source: "b", events: ev(tune.map((x) => x + 5)) }, a = fresh(), b = fresh(); meets(a, one); assert.ok(sum(meets(a, up)) < sum(meets(b, up)) * 0.8);
@@ -21,5 +19,11 @@ test("what comes back when carries from one medium to another, though no mark is
 });
 test("a second hearing surprises less, and the same meetings give the same numbers", () => {
   const go = () => { const h = fresh(); return [meets(h, one), meets(h, one)]; }, [a, b] = go(), [c, d] = go(); assert.ok(sum(b) < sum(a)); assert.equal(b[0].body.hearing, 2); const said = (l) => l.map(({ body: { of, awake, ...b } }) => b); assert.deepEqual(said([...a, ...b]), said([...c, ...d]));
+});
+test("she knows a thing she has met, and no past voice is awake that foretells worse than this hearing does", () => {
+  const E = makeExpecting(), m = { medium: "m", possible: 128 }, go = (id, l) => { const H = E.hearing({ ...m, id }); let o; for (const x of l) o = H.meet(x); return { H, o }; };
+  go("a", tune); go("b", [70, 71, 73, 70, 75, 71, 73, 70, 71, 73]); go("c", [50, 40, 50, 41, 50, 42, 50, 43]);
+  assert.equal(go("again", tune).H.recognises().id, "a");
+  const { H } = go("long", Array(12).fill([20, 21]).flat()), t = H.trust(), me = t[0].trust; assert.deepEqual(H.awake().sort(), t.slice(1).filter((x) => x.trust > me).map((x) => x.id).sort());
 });
 test("the chances add up to one, with and without what came before", () => { const E = makeExpecting(), all = [0, 1, 2, 3, 4], total = (H) => H.chances(all).reduce((s, x) => s + x, 0), a = E.hearing({ medium: "m", possible: 5 }); for (const x of [1, 2, 1, 2, 3]) { assert.ok(Math.abs(total(a) - 1) < 1e-12); a.meet(x); } const b = E.hearing({ medium: "m", possible: 5 }); for (const x of [4, 0, 4]) { assert.ok(Math.abs(total(b) - 1) < 1e-12); b.meet(x); } });
