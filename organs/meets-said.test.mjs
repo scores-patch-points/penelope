@@ -27,3 +27,12 @@ test("a story told again in another language is known when the dictionary ties t
     hear("a", [M("sow", "bonde", "korn"), M("sell", "bonde", "korn")]); hear("b", [M("open", "lege", "brev"), M("pay", "lege", "bank")]); return hear("c", [M("saen", "bauer", "getreide"), M("verkaufen", "bauer", "getreide")]); };
   const w = go(ties); assert.equal(w.takes.source, "a"); assert.deepEqual([...new Set(w.wrote.map((e) => e.body.called.word))].sort(), ["bauer", "getreide"]); assert.equal(go(null).takes, null);
 });
+test("what brought a talk back is given in the words that were kept, once, and only to the one who said them", () => {
+  const h = fresh(); P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:held_text", body: { name: "held_text", cell: "NUL·Ground" } });
+  const tell = (source, whose, list) => { for (const [text, m] of list) { const k = P.weave(h, { cell: "NUL·Ground", kind: "held_text", addr: `held:${source}:${text}`, of: [], body: { blob: P.putBlob(h, Buffer.from(text)), source } }), o = P.weave(h, { cell: "INS·Figure", kind: "observation", addr: `obs:${source}:${text}`, of: [], body: { source, held: k.id, records: [m] } });
+    J.writeClause(P, h, { source, observation: o.id, record: 0, polarity: "affirm", asserted: true, key: text, meaning: m }, { cell: "SEG·Figure", kind: "clause", addr: `clause:${o.id}:0:0`, of: [o.id] }); } return meetsSaid(h, { source, whose }); };
+  const story = [["Bonden sådde kornet.", M("sow", "bonde", "korn")], ["Bonden solgte kornet!", M("sell", "bonde", "korn")]], other = [["Legen åpnet brevet.", M("open", "lege", "brev")], ["Legen betalte banken.", M("pay", "lege", "bank")]], again = [["x", M("eat", "bonde", "korn")], ["y", M("see", "bonde", "korn")]];
+  assert.equal(tell("a", "ann", story).recalls, null); assert.equal(tell("b", "ann", other).recalls, null); assert.equal(tell("bo1", "bo", again).recalls ?? null, null);
+  const r = tell("c", "ann", again).recalls; assert.equal(r.text, "Bonden sådde kornet."); assert.equal(r.source, "a"); assert.equal(r.at, P.entries(h).find((e) => e.addr === "held:a:Bonden sådde kornet.").at); assert.equal(P.entries(h).filter((e) => e.kind === "recognised").length, 1);
+  const more = tell("c", "ann", [["z", M("cut", "bonde", "korn")]]); assert.equal(more.takes.source, "a"); assert.equal(more.recalls, null, "said once in a talk");
+});
