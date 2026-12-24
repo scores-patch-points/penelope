@@ -1,55 +1,90 @@
 // penelope/organs/meets.mjs — SHE MEETS SOMETHING, AND COMES TO EXPECT. Not only sayings happen to her (the owner, 2026-12-24: "she can experience anything, like music"). An event is a mark and its address in the
 // thing met; which medium it is from is a name she keeps and never looks into. Before each event she holds a belief about what comes; meeting it moves the belief; the entry keeps both numbers. What she expects is
 // the fold of those entries: nothing is kept anywhere else, so it carries from one thing to the next and can always say what it rests on.
-//   met   INS·Figure   { medium, source, hearing, i, at, what, surprisalBits, movedBits }
-// THE BELIEF. For what followed each run of up to `back` events: the counts met, with one pseudo-count spread as the next shorter run would have it, down to every mark the medium has being alike.
-// The same recurrence at several grains as the reader's kernel/continuation.js, but mixed: a mark never met still has a chance, so a surprise is always a finite number.
-// DECLARED, typed in: BACK = 4, one pseudo-count. TYPED GAPS: one strand of events (what sounds together is put in an order by whoever hands it over); nothing here says what it is like, or whether it is good.
+//   hearing INS·Ground { nth, medium, possible, source, hearing }        met INS·Figure { of, medium, source, hearing, i, at, what, surprisalBits, movedBits, awake: [hearings that spoke] }
+// IT ALL CARRIES TOGETHER, AND WAKES ONLY AS FAR AS IT MAKES A DIFFERENCE (the owner, same day). Every hearing she has had is kept, of every medium. Three things are noticed in each:
+//   mark     the mark itself (heard again only in its own medium)
+//   step     how far from the last mark (in its own medium); only where marks are handed over as whole numbers from 0
+//   again    new, or the last thing met, or the one before it ...: it names no mark, so it is heard across every medium
+// This hearing and each past one speak to what comes next, and each is believed by how well it has foretold so far in this hearing (so, inside each, is each of the three). Then the bound: the past hearings are taken in the order they are
+// believed, and the fewest are awake whose answer differs from the answer of all by too little to matter. That is the rule of dmdWindow (reader kernel/activation.js) over hearings instead of time. When none is needed, none wakes.
+// A run is followed back as far as it has been met before, one pseudo-count spread as the next shorter run would have it: the recurrence of the reader's kernel/continuation.js, mixed, so nothing is impossible to her.
+// DECLARED, typed in: one pseudo-count; hearings start alike, and the three inside each, and give back 1 part in n+1 after n events; too little to matter is 1/(n+1) bits after n events, so that over a hearing it adds up to about ln n bits and no more. TYPED GAPS: one strand of events (what sounds together is put in an order by whoever hands it over); the
+// three things noticed are given, not found; every past hearing is still tried before each event to learn which matter, so a long life needs an index first; nothing here says what it is like, or whether it is good.
 import { pharos as P } from "./outside.mjs";
-export const BACK = 4;
-const KIND = "met", CELL = "INS·Figure", key = (a) => JSON.stringify(a);
+const KIND = "met", OPEN = "hearing", CELL = "INS·Figure", key = (a) => JSON.stringify(a);
 
-/** makeExpecting({ possible, back }) -> the belief alone, pure: chance(run, what), meet(run, what), all(run) */
-export function makeExpecting({ possible, back = BACK } = {}) {
-  if (!Number.isInteger(possible) || possible < 1) throw new TypeError("makeExpecting: how many marks the medium has must be said");
-  const tables = Array.from({ length: back + 1 }, () => new Map()), run = (r, k) => (k ? key(r.slice(-k)) : ""), depth = (r) => Math.min(back, r.length);
-  const chance = (r, what) => { let p = 1 / possible; for (let k = 0; k <= depth(r); k++) { const t = tables[k].get(run(r, k)); if (t) p = ((t.counts.get(what) ?? 0) + p) / (t.n + 1); } return p; };
-  const seen = (r) => [...(tables[0].get("")?.counts.keys() ?? [])];
+/** counts of what followed each run, as deep as a run has been met before */
+const table = () => {
+  const root = { n: 0, counts: new Map(), back: new Map() };
   return {
-    chance, seen,
-    meet(r, what) { for (let k = 0; k <= depth(r); k++) { const c = run(r, k), t = tables[k].get(c) ?? tables[k].set(c, { n: 0, counts: new Map() }).get(c); t.n++; t.counts.set(what, (t.counts.get(what) ?? 0) + 1); } },
-    /** every mark met so far with its chance after this run, likeliest first; `new` is the chance of one never met */
-    all(r) { const list = seen(r).map((what) => ({ what, chance: chance(r, what) })).sort((a, b) => b.chance - a.chance || (key(a.what) < key(b.what) ? -1 : 1)); return { list, new: Math.max(0, 1 - list.reduce((s, x) => s + x.chance, 0)) }; },
+    /** the counts that apply after this run, shortest first */
+    under(run) { const l = [root]; let t = root; for (let k = run.length - 1; k >= 0 && (t = t.back.get(run[k])); k--) l.push(t); return l; },
+    add(run, x) { let t = root; for (let k = run.length - 1; t; k--) { const met = t.n > 0; t.n++; t.counts.set(x, (t.counts.get(x) ?? 0) + 1); if (!met || k < 0) return; t = t.back.get(run[k]) ?? t.back.set(run[k], { n: 0, counts: new Map(), back: new Map() }).get(run[k]); } },
   };
+};
+const share = (under, x, floor) => { let p = floor; for (const t of under) p = ((t.counts.get(x) ?? 0) + p) / (t.n + 1); return p; };
+/** makeExpecting() -> one body of experience: hearing({ medium, possible, id }) opens one thing met; everything met in it is kept for all that come after */
+export function makeExpecting() {
+  const life = [];
+  return { hearing({ medium, possible, id = life.length + 1 }) {
+    if (!Number.isInteger(possible) || possible < 1) throw new TypeError("hearing: how many marks the medium has must be said");
+    const me = { id, medium, mark: table(), step: table(), again: table() }, all = [me, ...life], run = [], turns = [], moves = [], latest = []; let numbers = true, n = 0, trust = all.map(() => [1, 1, 1]), belief = all.map(() => 1); life.push(me);
+    const number = (x) => Number.isInteger(x) && x >= 0 && x < possible, turn = (x) => latest.indexOf(x) + 1;   // turn 0: new
+    /** what each voice has to go on now */
+    const listen = () => all.map((o) => {
+      const near = o.medium === medium, M = near ? o.mark.under(run) : null, S = near && numbers && run.length ? o.step.under(moves) : null, A = o.again.under(turns), old = latest.length, fresh = possible - old, last = run.at(-1);
+      let whole = 0, reach = 0; for (let i = fresh > 0 ? 0 : 1; i <= old; i++) whole += share(A, i, 1 / (old + 1)); if (S) for (let x = 0; x < possible; x++) reach += share(S, x - last, 1 / possible);
+      return { M, S, last, gives: (x) => { const i = turn(x); return [M && share(M, x, 1 / possible), S && number(x) ? share(S, x - last, 1 / possible) / reach : null, share(A, i, 1 / (old + 1)) / whole / (i ? 1 : Math.max(1, fresh))]; } };
+    });
+    /** what one hearing says of a mark: the three things noticed, one that cannot speak here leaving its share to the others */
+    const says = (g, i) => { let p = 0, w = 0; for (let k = 0; k < 3; k++) if (g[k] !== null) { p += trust[i][k] * g[k]; w += trust[i][k]; } return p / w; };
+    const mix = (said, who) => { let p = 0, w = 0; for (const i of who) { p += belief[i] * said[i]; w += belief[i]; } return p / w; }, rest = (c) => [...c, Math.max(0, 1 - c.reduce((a, b) => a + b, 0))];
+    const apart = (now, was) => now.reduce((s, q, k) => s + (q > 1e-12 && was[k] > 1e-12 ? q * Math.log2(q / was[k]) : 0), 0), said = (V, x) => V.map((v, i) => says(v.gives(x), i));
+    /** the bound: who is awake before the next event (this hearing always is), and what they give each mark */
+    const wake = (V = listen()) => {
+      const order = all.map((_, i) => i).slice(1).sort((a, b) => belief[b] - belief[a] || a - b), marks = new Set(latest);
+      for (const v of V) { if (v.M) for (const x of v.M.at(-1).counts.keys()) marks.add(x); if (v.S) for (const d of v.S.at(-1).counts.keys()) if (number(v.last + d)) marks.add(v.last + d); }
+      const G = [...marks].map((x) => said(V, x)), answer = (k) => rest(G.map((g) => mix(g, [0, ...order.slice(0, k)]))), whole = answer(order.length);
+      let k = 0; while (k < order.length && apart(whole, answer(k)) > 1 / (n + 1)) k++;
+      const who = [0, ...order.slice(0, k)]; return { who, chance: (x) => mix(said(V, x), who) };
+    };
+    const it = {
+      chance: (x) => wake().chance(x), chances: (xs) => { const w = wake(); return xs.map(w.chance); }, awake: () => wake().who.slice(1).map((i) => all[i].id),
+      /** how far each hearing is believed now, this one first */
+      trust: () => { const w = belief.reduce((a, b) => a + b, 0); return all.map((o, i) => ({ id: o.id, trust: belief[i] / w })); },
+      /** meets it. measure: also gives its surprise, who was awake, and how far it moved her: what the same voices would now answer to the question just put, from what they did answer (KL, bits), over every mark met here and all else together */
+      meet(x, { quiet = false, measure = false } = {}) {
+        const i = turn(x), marks = i ? [...latest] : [...latest, x], V = quiet ? null : listen(), w = quiet ? null : wake(V), out = quiet ? null : { surprisalBits: -Math.log2(w.chance(x)), awake: w.who.slice(1).map((k) => all[k].id) }, was = measure ? rest(marks.map(w.chance)) : null;
+        if (!quiet) { const g = V.map((v) => v.gives(x)), each = g.map(says), back = (l) => { const W = l.reduce((a, b) => a + b, 0); return l.map((y) => (1 - 1 / (n + 1)) * (y / W) + 1 / (n + 1) / l.length); }; n++;
+          trust = trust.map((t, a) => back(t.map((y, k) => (g[a][k] === null ? y : (y * g[a][k]) / each[a])))); belief = back(belief.map((y, a) => y * each[a])); }
+        numbers &&= number(x); const d = numbers && run.length ? x - run.at(-1) : null;
+        me.mark.add(run, x); me.again.add(turns, i); if (d !== null) me.step.add(moves, d);
+        if (measure) { const U = listen(), now = rest(marks.map((m) => mix(said(U, m), w.who))); out.movedBits = Math.max(0, apart(now, was)); }
+        if (d !== null) moves.push(d); turns.push(i); if (i) latest.splice(i - 1, 1); latest.unshift(x); run.push(x); return out;
+      },
+    }; return it;
+  } };
 }
-/** how far one event moved her, in bits: from what she expected after this run before it, to what she would expect there now (KL of after from before) */
-function moved(E, r, what, possible) {
-  const marks = E.seen(r), known = marks.includes(what) ? marks : [...marks, what], before = known.map((m) => E.chance(r, m)); E.meet(r, what); const after = known.map((m) => E.chance(r, m));
-  let kl = known.reduce((s, _, i) => s + after[i] * Math.log2(after[i] / before[i]), 0); const b = 1 - before.reduce((x, y) => x + y, 0), a = 1 - after.reduce((x, y) => x + y, 0);
-  if (possible > known.length && a > 0 && b > 0) kl += a * Math.log2(a / b);
-  return Math.max(0, kl);
+/** all she has met, hearing by hearing, each in its own order (a hearing is written at once, so the log keeps no order inside it), the hearings in the order of their openings */
+function past(h) {
+  const runs = new Map(), opened = []; for (const e of P.entries(h)) { if (e.kind === OPEN) opened.push(e); if (e.kind === KIND) (runs.get(e.body.of) ?? runs.set(e.body.of, []).get(e.body.of)).push(e); }
+  return opened.sort((a, b) => a.body.nth - b.body.nth).map((o) => ({ ...o.body, id: o.id, events: (runs.get(o.id) ?? []).sort((a, b) => a.body.i - b.body.i) }));
 }
-/** what she has met of a medium, hearing by hearing, each in its own order (they are written many at once, so the log's order says nothing) */
-function past(h, medium) {
-  const runs = new Map(); for (const e of P.entries(h)) if (e.kind === KIND && e.body.medium === medium) { const id = key([e.body.source, e.body.hearing]); (runs.get(id) ?? runs.set(id, []).get(id)).push(e); }
-  return [...runs.values()].map((r) => r.sort((a, b) => a.body.i - b.body.i));
-}
-const learnt = (hearings, possible, back) => { const E = makeExpecting({ possible, back }); for (const r of hearings) r.forEach((e, i) => E.meet(r.slice(Math.max(0, i - back), i).map((x) => x.body.what), e.body.what)); return E; };
+const lived = (hearings) => { const E = makeExpecting(); for (const o of hearings) { const H = E.hearing(o); for (const e of o.events) H.meet(e.body.what, { quiet: true }); } return E; };
 /** meets(h, { medium, possible, source, events: [{ at, what }] }) -> the entries written, one for each event, in order */
-export function meets(h, { medium, possible, source, events, back = BACK } = {}) {
+export function meets(h, { medium, possible, source, events } = {}) {
   if (!medium || !source || !Array.isArray(events)) throw new TypeError("meets: a medium, a source and its events are needed");
   if (!events.length) return [];
-  if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
-  const before = past(h, medium), E = learnt(before, possible, back), hearing = before.filter((r) => r[0].body.source === source).length + 1, run = [];
-  P.weaveMany(h, events.map(({ at, what }, i) => {
-    const r = run.slice(-back), surprisalBits = -Math.log2(E.chance(r, what)), movedBits = moved(E, r, what, possible); run.push(what);
-    return { cell: CELL, kind: KIND, addr: `${KIND}:${medium}:${source}:${hearing}:${i}`, of: [], body: { medium, source, hearing, i, at, what, surprisalBits, movedBits } };
-  }));
-  return past(h, medium).find((r) => r[0].body.source === source && r[0].body.hearing === hearing);
+  for (const [name, cell] of [[KIND, CELL], [OPEN, "INS·Ground"]]) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } });
+  const all = past(h), H = lived(all).hearing({ medium, possible }), hearing = all.filter((o) => o.medium === medium && o.source === source).length + 1;
+  const o = P.weave(h, { cell: "INS·Ground", kind: OPEN, addr: `${OPEN}:${all.length + 1}`, of: all.length ? [all.at(-1).id] : [], body: { nth: all.length + 1, medium, possible, source, hearing } });
+  P.weaveMany(h, events.map(({ at, what }, i) => ({ cell: CELL, kind: KIND, addr: `${KIND}:${all.length + 1}:${i}`, of: [o.id], body: { of: o.id, medium, source, hearing, i, at, what, ...H.meet(what, { measure: true }) } })));
+  return past(h).find((x) => x.id === o.id).events;
 }
-/** expects(h, { medium, possible, after }) -> what she expects after this run, and what it rests on: every event that followed the longest part of the run she has met before */
-export function expects(h, { medium, possible, after = [], back = BACK } = {}) {
-  const hearings = past(h, medium), rests = []; let deep = 0;
-  for (const r of hearings) r.forEach((e, i) => { let k = 0; while (k < back && k < i && k < after.length && key(r[i - 1 - k].body.what) === key(after.at(-1 - k))) k++; if (k > deep) { deep = k; rests.length = 0; } if (k === deep) rests.push(e.id); });
-  return { ...learnt(hearings, possible, back).all(after), back: deep, rests };
+/** expects(h, { medium, possible, after }) -> what she expects next after these marks: each with its chance, likeliest first; how far each hearing is believed; and the past hearings awake for it, on which it rests */
+export function expects(h, { medium, possible, after = [] } = {}) {
+  const all = past(h), E = lived(all), H = E.hearing({ medium, possible }); for (const x of after) H.meet(x);
+  const known = [...new Set([...all.filter((o) => o.medium === medium).flatMap((o) => o.events.map((e) => e.body.what)), ...after])], c = H.chances(known), list = known.map((what, i) => ({ what, chance: c[i] })).sort((a, b) => b.chance - a.chance || (key(a.what) < key(b.what) ? -1 : 1));
+  return { list, new: Math.max(0, 1 - c.reduce((a, b) => a + b, 0)), trust: H.trust(), rests: H.awake() };
 }
