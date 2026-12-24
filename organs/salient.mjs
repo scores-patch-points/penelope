@@ -6,6 +6,7 @@
 //                 their words, cuttings, retractions and her own entries under their keys
 //   whole instead no cursor yet; a chosen meaning is among the new (whose words are at issue is asked over every document); a new clause written whole
 //   TYPED GAPS: a referent mentioned very often brings many claims; inferences (weigh) still read the whole log.
+import { settle } from "./dilemma-log.mjs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { consider } from "./beliefs.mjs";
@@ -20,13 +21,14 @@ const S = beside?.pick ? beside : null;   // a pharos without the referent index
 const W = picks ? await import(new URL("./pharos.mjs", LIB.startsWith("file:") ? LIB : pathToFileURL(path.resolve(LIB))).href) : P;
 
 export const CURSOR = Object.freeze({ believed_to: "SIG·Figure" });
-const NEW = ["clause", "same_referent", "retraction", "meaning_choice", "retract", "same_work"];
+const NEW = ["clause", "same_referent", "retraction", "meaning_choice", "retract", "same_work", "speaks_as", "cannot_be_heard"];
+
 const referents = (c) => (c.body.split ? c.body.meaning.nodes.map((n) => n.referent) : []);
 const ends = (s) => [s.body.a, s.body.b, ...(s.body.premises ?? []).flatMap((p) => p.split("~"))];
 
 /** bearing(h, fresh) -> { entries } that bear on the new entries, or { whole: why } */
 export function bearing(h, fresh) {
-  for (const kind of ["retract", "same_work"]) if (fresh.some((e) => e.kind === kind)) return { whole: kind }; // either can change any belief that already stands
+  for (const kind of ["retract", "same_work", "speaks_as", "cannot_be_heard"]) if (fresh.some((e) => e.kind === kind)) return { whole: kind }; // either can change any belief that already stands
   if (fresh.some((e) => e.kind === "meaning_choice")) return { whole: "meaning_choice" };
   if (fresh.some((e) => e.kind === "clause" && !e.body.split)) return { whole: "unsplit_clause" };
   const refs = new Set(), take = (list) => { for (const r of list) refs.add(r); };
@@ -43,7 +45,7 @@ export function bearing(h, fresh) {
   const taken = clauses.length ? S.pick(h, { obs: clauses.map((c) => c.body.observation), kind: "retraction" }) : [];
   const keys = clauses.length ? [...new Set(worded([...clauses, ...words]).filter((e) => e.kind === "clause").map((e) => e.body.key))] : [];
   const mine = keys.length ? S.pick(h, { key: keys }) : [];
-  const all = new Map([...S.pick(h, { kind: "kind" }), ...S.pick(h, { kind: "retract" }), ...S.pick(h, { kind: "same_work" }), ...clauses, ...words, ...sayings.values(), ...taken, ...mine].map((e) => [e.id, e]));
+  const all = new Map([...S.pick(h, { kind: "kind" }), ...S.pick(h, { kind: "retract" }), ...S.pick(h, { kind: "same_work" }), ...S.pick(h, { kind: "speaks_as" }), ...S.pick(h, { kind: "cannot_be_heard" }), ...clauses, ...words, ...sayings.values(), ...taken, ...mine].map((e) => [e.id, e]));
   return { entries: S.inOrder([...all.values()]) };
 }
 
@@ -62,6 +64,7 @@ export function considerWhatChanged(h) {
   if (view) {
     if (view.length) wrote = consider(h, { read: () => view });   // gathered once; she remembers what she writes during the pass
   } else wrote = consider(h, { read: () => W.entries(h) });
+  wrote = [...wrote, ...settle(h)];   // a dilemma is weighed again on how its claims stand now (dilemma-log.mjs)
   const entriesRead = view ? view.length : W.entries(h).length;
   P.weave(h, { cell: CURSOR.believed_to, kind: "believed_to", addr: "believed_to", body: { at: began, mode, entriesRead } });
   return { wrote, mode, entriesRead };

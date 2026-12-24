@@ -15,6 +15,8 @@ const claim = (r) => ({ nodes: [{ key: "v", lemma: "hire", upos: "VERB", referen
 const tell = (h, source, i, refs) => P.weave(h, { cell: "SEG·Figure", kind: "clause", addr: `clause:o${i}:0:0`, of: [], body: { source, observation: `o${i}`, record: 0, polarity: "affirm", asserted: true, key: `claim-${i}`, meaning: claim(refs), claim: claim(refs) } });
 /** a merge saying; a writer of leveled sayings puts the level in the address, so sayings at two levels do not supersede each other */
 const merge = (h, a, b, by, { level = null, polarity = "affirm" } = {}) => P.weave(h, { cell: "CON·Figure", kind: "same_referent", addr: `same:${[a, b].sort().join("~")}:${by}${level ? `:${level}` : ""}`, body: { a, b, by, polarity, ...(level ? { level, grain: "Figure" } : {}) } });
+/** what it is said of is a thing: two with no part in the claim say that we cannot hear it, so the claim need not wait for its word (law 8) */
+const thing = (h, r) => { kind(h, "cannot_be_heard", "NUL·Figure"); for (const by of ["nurse", "baker"]) P.weave(h, { cell: "NUL·Figure", kind: "cannot_be_heard", addr: `cannot:${r}:${by}`, body: { referent: r, polarity: "affirm", told_by: by } }); };
 /** two sources tell the same thing about two sets of referents: the claims meet only if every pair of referents is held one */
 const scene = (h) => { const one = tell(h, "clerk", 1, ["a1", "b1", "c1"]), two = tell(h, "neighbour", 2, ["a2", "b2", "c2"]); return { one, two }; };
 const personAll = (h, by = "W") => { for (const k of ["a", "b", "c"]) merge(h, `${k}1`, `${k}2`, by, { level: FLAT_LEVEL }); };
@@ -22,7 +24,7 @@ const personAll = (h, by = "W") => { for (const k of ["a", "b", "c"]) merge(h, `
 test("the flat level is the person level", () => assert.equal(FLAT_LEVEL, "person"));
 
 test("a role-level denial does not contest a person's merge: the two claims still meet and are held on two sources", () => {
-  const h = fresh(), { one } = scene(h); personAll(h); merge(h, "a1", "a2", "R", { level: "role", polarity: "deny" });
+  const h = fresh(), { one } = scene(h); thing(h, "c1"); personAll(h); merge(h, "a1", "a2", "R", { level: "role", polarity: "deny" });
   assert.equal(sameFor(P.entries(h)).pair("a1", "a2").state, "contested", "read pooled it is a conflict (the old reading)");
   consider(h);
   const b = belief(h, one.body.key); assert.equal(b.state, "held"); assert.equal(b.sources.length, 2);
@@ -36,7 +38,7 @@ test("a role-level saying does not pool two people's claims", () => {
 });
 
 test("a log with no leveled saying reads exactly as before: an unleveled saying counts as a flat one", () => {
-  const h = fresh(), { one } = scene(h); for (const k of ["a", "b", "c"]) merge(h, `${k}1`, `${k}2`, "W");
+  const h = fresh(), { one } = scene(h); thing(h, "c1"); for (const k of ["a", "b", "c"]) merge(h, `${k}1`, `${k}2`, "W");
   consider(h);
   const b = belief(h, one.body.key); assert.equal(b.state, "held"); assert.equal(b.sources.length, 2);
   const flat = sameFor(P.entries(h), { level: FLAT_LEVEL, flat: true });

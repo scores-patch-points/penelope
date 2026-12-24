@@ -52,6 +52,7 @@ test("beliefs: two sources saying a split claim meet only when their referents a
   const M = (v, d, t) => ({ nodes: [{ key: "v", lemma: v, upos: "VERB", markers: [], feats: [] }, { key: "d", lemma: d, upos: "NOUN", markers: [] }, { key: "t", lemma: t, upos: "NOUN", markers: [] }], markers: [], arcs: [{ from: null, to: "v", rel: "root" }, { from: "v", to: "d", rel: "nsubj", karaka: "kartṛ" }, { from: "v", to: "t", rel: "obj", karaka: "karman" }] });
   const tell = (source, i, m) => J.writeClause(P, h, { source, observation: `o${i}`, record: 0, polarity: "affirm", asserted: true, key: m.nodes.map((n) => n.lemma).join(" "), meaning: m }, { cell: "SEG·Figure", kind: "clause", addr: `clause:o${i}:0:0`, of: [] });
   const one = tell("clerk", 1, M("buy", "physician", "car")), two = tell("neighbour", 2, M("buy", "physician", "car"));
+  kind(h, "cannot_be_heard", "NUL·Figure"); for (const by of ["nurse", "baker"]) for (const r of [one.body.claim.nodes.find((n) => n.key === "t").referent]) P.weave(h, { cell: "NUL·Figure", kind: "cannot_be_heard", addr: `cannot:${r}:${by}`, body: { referent: r, polarity: "affirm", told_by: by } }); // a car: we cannot hear it, say two with no part in this (law 8)
   consider(h);
   assert.notEqual(one.body.key, two.body.key, "the same words are not yet the same claim");
   assert.equal(belief(h, one.body.key).state, "waiting");

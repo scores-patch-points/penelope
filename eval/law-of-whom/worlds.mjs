@@ -1,0 +1,13 @@
+// two learners, same tellers; they differ only in what they do with one nobody has vouched for. Scored on nothing but false claims held and true claims held.
+let z=1;const r=()=>((z=Math.imul(z^z>>>15,z|1),z^=z+Math.imul(z^z>>>7,z|61),(z^z>>>14)>>>0)/4294967296);
+let sd=0;const rng=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const run=({some,gain,reach,speak,vouch,lieThing,honest=.9},N=3000,R=8)=>{sd=5;const o={ask:{f:0,t:0},thing:{f:0,t:0},n:0,truths:0};for(let i=0;i<N;i++){const S=rng()<some;let knownS={ask:0,thing:0},knownT=0;for(let k=0;k<R;k++){o.n++;const g=rng()<gain,truth=rng()<.5;if(truth)o.truths++;
+ const say=g?[true,true]:[rng()<honest?truth:!truth,rng()<honest?truth:!truth],agree=say[0]===say[1]&&say[0]; // those who gain always say yes, together
+ const vS=S&&rng()<vouch,own=S&&rng()<speak,vT=S?(g&&rng()<lieThing):rng()<vouch,ans=S&&rng()<reach;if(vS||own)knownS.thing=1,knownS.ask=1;if(vT&&!knownS.ask)knownT=1;if(knownS.ask)knownT=0;
+ for(const L of ["ask","thing"]){const gate=L==="ask"?!knownT||knownS.ask:!!knownS.thing;let hold=agree;if(gate&&agree)hold=(ans||own)&&truth;if(gate&&(ans||own))knownS[L]=1;if(hold)o[L][truth?"t":"f"]++}}}
+ return{fa:o.ask.f/o.n,ft:o.thing.f/o.n,ta:o.ask.t/o.truths,tt:o.thing.t/o.truths}};
+const base={some:.3,gain:.2,reach:.6,speak:.02,vouch:.3,lieThing:.2},pc=x=>(100*x).toFixed(1).padStart(5)+"%";
+console.log("world".padEnd(46),"FALSE held: ask first / thing first   TRUE held: ask / thing");const show=(n,w)=>{const q=run(w);console.log(n.padEnd(46),pc(q.fa),"/",pc(q.ft),"            ",pc(q.ta),"/",pc(q.tt))};
+show("base",base);for(const[n,x]of[["nobody gains by lying",{gain:0}],["half gain by lying",{gain:.5}],["someones are rare (2%)",{some:.02}],["only things",{some:0}],["someones cannot be reached",{reach:0}],["someones speak up unasked, always",{speak:1}],["liars always call them things",{lieThing:1}],["others vouch quickly",{vouch:1}],["nobody vouches",{vouch:0}]])show(n,{...base,...x});
+let worse=0,n=0,eq=0,cost=[];const W=[0,.05,.3,.7,1];for(const some of W)for(const gain of W)for(const reach of W)for(const speak of W)for(const vouch of W)for(const lieThing of[0,.5,1]){const q=run({some,gain,reach,speak,vouch,lieThing},60,8);n++;if(q.fa>q.ft)worse++;else if(q.fa===q.ft)eq++;cost.push([q.ft-q.fa,q.tt-q.ta])}
+console.log(`\n${n} worlds: asking first held MORE false claims in ${worse}, the same in ${eq}, fewer in ${n-worse-eq}`);const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;console.log("mean: false claims avoided",pc(mean(cost.map(c=>c[0]))),"| true claims given up",pc(mean(cost.map(c=>c[1]))));

@@ -22,6 +22,7 @@ test("only what a change touches is read and weighed, and it agrees with the who
   const stands = (c) => worded(P.entries(h)).filter((e) => e.kind === "belief_state" && e.body.key === c.body.key).at(-1)?.body.to;
 
   const one = tell("clerk", "sign", "clerk", "budget");
+  if (!P.hasKind(h, "cannot_be_heard")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:cannot_be_heard", body: { name: "cannot_be_heard", cell: "NUL·Figure" } }); for (const by of ["nurse", "baker"]) for (const r of [one.body.claim.nodes.find((n) => n.key === "t").referent]) P.weave(h, { cell: "NUL·Figure", kind: "cannot_be_heard", addr: `cannot:${r}:${by}`, body: { referent: r, polarity: "affirm", told_by: by } }); // a budget: we cannot hear it, say two with no part in this (law 8)
   assert.match(considerWhatChanged(h).mode, /first time/);
   for (let i = 0; i < 6; i++) tell(`s${i}`, `verb${i}`, `doer${i}`, `thing${i}`);
   await wait(); considerWhatChanged(h); await wait();
