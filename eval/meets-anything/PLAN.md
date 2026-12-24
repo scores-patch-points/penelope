@@ -210,3 +210,5 @@ The dictionary's tie is now in organs/meets-said.mjs (heardAs; meetsSaid's `ties
 
 # Recognition is said (the owner's yes, 2026-12-24)
 The first time in a talk that she takes it for a thing met before, that goes on the log (`recognised`) and she gives the kept words of one saying of that thing: the one whose things, met again here, had surprised her most there. Said once; nothing is said when she is not sure. Seen through the chat's own server on made-up talks: the bus and the farmer known again, the doctor new. Not a score: how often the saying given is the one a person would want has not been measured.
+
+What she has taken for one thing now stays one (`recognised` on her log, read back by recognise) until it is taken back or she takes it for another. Found by asking the same question twice: each asking had become a rival to the talk it was about, and the second got no answer. The scores above were made without this, by takes() and things() alone, which are unchanged when nothing is held. Its cost: a wrong recognition now also stays. That has not been measured.
