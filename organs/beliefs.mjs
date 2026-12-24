@@ -5,6 +5,9 @@
 // difference that makes the difference. It could fail, because the next source may say otherwise. No count line is typed in, though it works out to at least two
 // agreeing sources. A source counts once, by its latest saying; names that gave one text word for word, or were
 // told to be one work (`same_work`), are one teller. Another edition nobody told her of is not detected: a typed gap, said in every answer. A saying with no source counts for nothing: nobody said it.
+// WHAT WAS LIVED COMES FIRST (the owner, 2026-12-23). A saying may carry `how`: "mine" (she lived it), "theirs" (its source lived it and says so), or nothing (somebody says it). "mine" is held at once and
+// no one else's saying moves it; "theirs" is held as theirs, when she has not lived it herself, and waits for whoever it is said of like anything told. Lived both ways: held, `notAlways`. Only what is merely
+// told goes by the test above. TYPED GAPS: whom to believe is not learned yet, so tellers still count alike; nothing upstream writes `how` yet; who is wrong or lying about their own life is believed about it.
 //   Input is only the EOT meaning janus marked off (kind `clause`); this organ never reads a word or a parser row.
 //   unheard    nobody has said it            waiting    one side only, and removing a source changes the verdict ("you told me", never "I hold")
 //   held       affirmed, and survives        refused    denied, and survives          contested  sources on both sides, kept as they are
@@ -80,13 +83,42 @@ export function remembered(entries) {
     for (const r of [root, ...(partners.get(root) ?? [])]) for (const e of byRoot.get(r) ?? []) if (!found.has(e) && sameClaim(anchor.body.claim, e.body.claim, same, { polarity: false })) found.add(e);
     return [...found].sort((x, y) => at.get(x) - at.get(y));
   };
-  return { standing, heard, tellerOf };
+  return { standing, heard, tellerOf, ...ofSomeone(standing, one) };
+}
+/** WHOM IT IS SAID OF. A claim's own referents, but for the doer's part: the doer of a verb is never waited for (silence would then stall whatever is told against them).
+ *  With no verb ("X is Y") X is the one spoken of. Whatever is spoken of is waited for; nobody has to be shown to be a someone. */
+export function saidOf(claim) {
+  const root = claim?.arcs?.find((a) => !a.from)?.to, node = new Map((claim?.nodes ?? []).map((n) => [n.key, n])), out = new Set(); if (!root) return [];
+  const verb = node.get(root)?.upos === "VERB", role = (a) => a.panini ?? a.karaka ?? a.rel, take = (k) => { const r = node.get(k)?.referent; if (r) out.add(r); for (const a of claim.arcs) if (a.from === k) take(a.to); };
+  for (const a of claim.arcs) if (a.from === root && !(verb && role(a) === "kartṛ")) take(a.to);
+  return [...out];
+}
+function ofSomeone(standing, one) {
+  const mute = standing.filter((e) => e.kind === "cannot_be_heard" && e.body?.referent && e.body.told_by), as = standing.filter((e) => e.kind === "speaks_as" && e.body?.source && e.body?.referent && e.body?.told_by);
+  // both are claims, so both must survive losing any one voice (two tellers)
+  const is = (a, b) => a === b || one().same?.(a, b) === true, who = tellers(standing), two = (list) => new Set(list.map((e) => who(e.body.told_by))).size > 1;
+  const voicesOf = (r, not = new Set()) => { const by = new Map(); for (const e of as) if (is(e.body.referent, r) && who(e.body.told_by) !== who(e.body.source) && !not.has(who(e.body.told_by))) (by.get(who(e.body.source)) ?? by.set(who(e.body.source), []).get(who(e.body.source))).push(e); return [...by].filter(([, l]) => two(l)).map(([s]) => s); };
+  // NOT HEARING IS OURS: nothing is asked or kept about what anyone is. That we cannot hear them takes two tellers with no part in the claim and no known tie to its doers; one voice against it, or anyone said to speak as them, ends it
+  const beyondHearing = (r, not, doers = []) => { const tied = new Set(as.filter((e) => doers.some((d) => is(e.body.referent, d))).map((e) => who(e.body.source))), of = mute.filter((e) => is(e.body.referent, r));
+    return two(of.filter((e) => e.body.polarity !== "deny" && !not.has(who(e.body.told_by)) && !tied.has(who(e.body.told_by)))) && !of.some((e) => e.body.polarity === "deny") && !as.some((e) => is(e.body.referent, r)); };
+  return { any: as.length + mute.length > 0, voicesOf, beyondHearing };
+}
+/** WHAT IS SAID OF ANYONE WAITS UNTIL THEY ARE HEARD (law 8). Only a verdict that would stand is held back; hearing them is needed, never enough.
+ *  Where we cannot hear them, what was done to them or how they are may be held, marked as held without them; what they ARE, and a denial that it was done, still waits. */
+function awaited(memory, key, list, j) {
+  if (j.basis === "mine" || (j.state !== "held" && j.state !== "refused")) return j;   // what she lived is not a thing said of somebody: it waits for no one
+  const body = memory.heard(key).filter((e) => e.body.claim ?? e.body.meaning?.arcs).at(-1)?.body, claim = body?.claim ?? body?.meaning, of = saidOf(claim); if (!of.length) return j;
+  const said = new Set(list.map(voice)), missing = of.filter((r) => !memory.voicesOf(r, said).some((s) => said.has(s))); if (!missing.length) return j;
+  const root = claim.arcs.find((a) => !a.from)?.to, node = new Map(claim.nodes.map((n) => [n.key, n])), pos = node.get(root)?.upos;
+  const doers = pos === "VERB" ? claim.arcs.filter((a) => a.from === root && (a.panini ?? a.karaka ?? a.rel) === "kartṛ").map((a) => node.get(a.to)?.referent).filter(Boolean) : [];
+  const may = j.state === "held" && (pos === "VERB" || pos === "ADJ"), unheard_of = missing.filter((r) => !(may && memory.beyondHearing(r, said, doers)));
+  return unheard_of.length ? { ...j, state: "waiting", would_be: j.state, unheard_of } : { ...j, without_them: missing };
 }
 const heard = (entries, key) => remembered(entries).heard(key);
-/** the latest saying of each source, in first-heard order */
+/** the latest saying of each source, in first-heard order; of a lived saying, the latest each way (it happened once and not another time: both are so) */
 export function testimony(clauses, tellerOf = null) {
   const by = new Map();
-  for (const c of clauses) by.set(c.body.source, { source: c.body.source, polarity: c.body.polarity, observation: c.body.observation, clause: c.id, ...(tellerOf && tellerOf(c.body.source) !== c.body.source ? { teller: tellerOf(c.body.source) } : {}) });
+  for (const c of clauses) { const how = c.body.how === "mine" || c.body.how === "theirs" ? c.body.how : null; by.set(how ? `${c.body.source}|${c.body.polarity}` : c.body.source, { source: c.body.source, polarity: c.body.polarity, observation: c.body.observation, clause: c.id, ...(how ? { how } : {}), ...(tellerOf && tellerOf(c.body.source) !== c.body.source ? { teller: tellerOf(c.body.source) } : {}) }); }
   return [...by.values()];
 }
 const voice = (t) => t.teller ?? t.source;
@@ -98,6 +130,9 @@ const direction = (list) => (!list.length ? null : list.every((t) => t.polarity 
  *  source" is a perspective that trusts every other source; the verdict survives if the claim holds under each such perspective. `under` is the
  *  claim's label: every minimal set of sources it holds under. */
 export function judge(list) {
+  // WHAT WAS LIVED SETTLES IT, her own before another's, and nobody else's saying moves it (the owner, 2026-12-23: "she should believe her own experiences")
+  const mine = list.filter((t) => t.how === "mine"), theirs = list.filter((t) => t.how === "theirs"), lived = mine.length ? mine : theirs;
+  if (lived.length) { const direction = lived.some((t) => t.polarity === "affirm") ? "affirm" : "deny", with_ = lived.filter((t) => t.polarity === direction); return { state: direction === "affirm" ? "held" : "refused", direction, basis: mine.length ? "mine" : "theirs", without: [], nogoods: [], under: with_.map((t) => [t.source]), against: list.filter((t) => t.polarity !== direction).map((t) => t.source), ...(lived.some((t) => t.polarity !== direction) ? { notAlways: true } : {}) }; }
   const T = makeAtms(), claim = (p) => `claim:${p}`;
   for (const t of list) T.justify(claim(t.polarity), [T.assume(`said:${t.source}`)], "saying");
   if (list.some((t) => t.polarity === "affirm") && list.some((t) => t.polarity === "deny")) T.justify(T.FALSE, [claim("affirm"), claim("deny")], "contradiction");
@@ -127,7 +162,8 @@ function speakers(standing, key, among = null) {
 export function judgeKey(entries, key, among = null) { return judged(remembered(entries), key, among); }
 function judged(memory, key, among = null) {
   const list = testimony(memory.heard(key), memory.tellerOf), j = judge(list);
-  if (!isMeaning(key) || j.state !== "waiting") return j;
+  if (!isMeaning(key)) return awaited(memory, key, list, j);
+  if (j.state !== "waiting") return j;
   const who = speakers(memory.standing, key, among), own = who.length > 0 && who.every((s) => list.some((t) => t.source === s && t.polarity === j.direction));
   return own ? { ...j, state: j.direction === "affirm" ? "held" : "refused", own: true } : j;
 }
@@ -154,13 +190,13 @@ export function consider(h, { read = null } = {}) {
     const before = testimony(upto.slice(0, at), memory.tellerOf), after = testimony(upto.slice(0, at + 1), memory.tellerOf);
     // how it stood is what the record said last: whose words are at issue, or which cutting of a sentence stands, may have changed since
     const previous = standingAt.get(key), last = previous?.body.to ?? null;
-    const was = { ...judge(before), state: last ?? "unheard" }, now = isMeaning(key) ? judged(memory, key) : judge(after), m = movement(before.filter((t) => voice(t) !== memory.tellerOf(obs.body.source)), after, obs.body.polarity);
+    const was = { ...judge(before), state: last ?? "unheard" }, now = isMeaning(key) ? judged(memory, key) : awaited(memory, key, after, judge(after)), m = movement(before.filter((t) => voice(t) !== memory.tellerOf(obs.body.source)), after, obs.body.polarity);
     const repeat = before.some((t) => voice(t) === memory.tellerOf(obs.body.source) && t.polarity === obs.body.polarity);
     if (!before.length) keep({ cell: KINDS.belief_proposed, kind: "belief_proposed", addr: `claim:${key}`, body: { key, giver: obs.body.source }, of: [obs.id] });
     const test = keep({ cell: KINDS.belief_test, kind: "belief_test", addr: `claim:${key}`, of: [obs.id], body: {
       key, clause: obs.id, observation: obs.body.observation, source: obs.body.source, polarity: obs.body.polarity, repeat,
       surprisalBits: repeat ? 0 : m.surprisal, movedBits: repeat ? 0 : movement(before, after, obs.body.polarity).moved, belief: m.belief,
-      rule: "the verdict survives removing any one source", without: now.without, state: now.state } });
+      rule: "the verdict survives removing any one source", without: now.without, state: now.state, ...(now.unheard_of ? { unheard_of: now.unheard_of } : {}), ...(now.without_them ? { without_them: now.without_them } : {}) } });
     if (now.state !== was.state) land(key, [test.id, ...(previous ? [previous.id] : [])], { from: was.state, to: now.state, direction: now.direction, sources: said_by(after), because: obs.id });
   }
   // a sentence taken back, or cut again, changes how its claim stands with no new saying about it
@@ -171,7 +207,7 @@ export function consider(h, { read = null } = {}) {
     land(key, [previous.id], { from: previous.body.to, to: verdict.state, direction: verdict.direction, sources: said_by(testimony(memory.heard(key))), because: why });
   }
   // referents told to be one, or no longer one, change how a claim stands with no new saying about it: every claim that has a standing is weighed again
-  for (const key of [...standingAt.keys()].filter((k) => String(k).startsWith("ref:"))) {
+  for (const key of [...standingAt.keys()].filter((k) => memory.any ? !isMeaning(String(k)) : String(k).startsWith("ref:"))) {
     const previous = standingAt.get(key), verdict = judged(memory, key);
     if (previous.body.to === verdict.state) continue;
     land(key, [previous.id], { from: previous.body.to, to: verdict.state, direction: verdict.direction, sources: testimony(memory.heard(key)).map((t) => t.source), because: "referents held one changed" });
@@ -214,8 +250,8 @@ export function answer(h, key, { write }) {
   const names = (p) => b.sources.filter((t) => t.polarity === p).map((t) => t.source).join(" and ");
   const eot = content(h, key, b.state === "contested" ? "affirm" : b.direction);
   const sentence = write(eot.meaning);
-  const frame = b.state === "waiting" ? `Not held yet; ${names(b.direction)} told me` : b.state === "held" ? `I hold, on ${names("affirm")}` : b.state === "refused" ? `I hold, on ${names("deny")}` : `Contested between ${names("affirm")} (for) and ${names("deny")} (against)`;
-  return { state: b.state, grounds: b.sources.map((t) => t.clause), eot, text: `${frame}: ${sentence}`, gaps: [{ gap: "stance_words_not_from_eot" }, ...(new Set(b.sources.map(voice)).size > 1 ? [{ gap: "tellers_distinct_by_name_only" }] : []), ...(b.unattributed ? [{ gap: "sayings_with_no_teller", count: b.unattributed }] : [])] };
+  const frame = b.unheard_of ? `Told by ${names(b.direction)}, but not by the one it is said of` : b.state === "waiting" ? `Not held yet; ${names(b.direction)} told me` : b.state === "held" ? `I hold, on ${names("affirm")}${b.without_them ? ", without hearing the one it is said of" : ""}` : b.state === "refused" ? `I hold, on ${names("deny")}` : `Contested between ${names("affirm")} (for) and ${names("deny")} (against)`;
+  return { state: b.state, grounds: b.sources.map((t) => t.clause), eot, text: `${frame}: ${sentence}`, gaps: [{ gap: "stance_words_not_from_eot" }, ...(b.unheard_of ?? b.without_them ? [{ gap: "we_have_not_heard_them", of: b.unheard_of ?? b.without_them }] : []), ...(new Set(b.sources.map(voice)).size > 1 ? [{ gap: "tellers_distinct_by_name_only" }] : []), ...(b.unattributed ? [{ gap: "sayings_with_no_teller", count: b.unattributed }] : [])] };
 }
 
 /** who(h, key) -> every holder's stance, through the engine's own perspective projection (sources assert; Penelope holds only what passed) */
@@ -249,10 +285,11 @@ function conflicted(entries) {
   for (const c of latest.values()) if (c.body.premises.every((p) => voices(entries, p).some((t) => t.polarity === p.polarity))) for (const p of c.body.premises) out.add(p.statement ?? `${p.polarity}|${p.key}`);
   return out;
 }
+const gated = (entries, p) => { const memory = remembered(entries), list = voices(entries, p), key = (p.keys ?? [p.key]).find((k) => k && memory.heard(k).length); return key ? awaited(memory, key, list, judge(list)) : judge(list); };
 /** how one premise of an inference stands: on its testimony, and on whether janus found it cannot be true together with others that are also said */
 function premiseStanding(entries, p, against, support) {
   // what a word means is judged against whose words THIS support rests on
-  const j = isMeaning(p.key ?? "") ? judgeKey(entries, p.key, clausesUnder(entries, support)) : judge(voices(entries, p));
+  const j = isMeaning(p.key ?? "") ? judgeKey(entries, p.key, clausesUnder(entries, support)) : gated(entries, p);
   return j.state === "contested" || against.has(p.statement ?? `${p.polarity}|${p.key}`) ? "contested" : j.direction !== p.polarity ? "against" : j.state === "waiting" ? "waiting" : "held";
 }
 const canonical = (x) => JSON.stringify(x, (_, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v));
