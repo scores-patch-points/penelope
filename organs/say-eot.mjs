@@ -113,7 +113,13 @@ export async function concludeOf({ premises, about = null, reach = null, asked =
   while (said !== low(reach)) { const rule = all.find((x) => !used.has(x) && low(subjOf(x.rows).lemma) === said); if (!rule) return { text: null, record: null, gaps: [...gaps, { gap: "chain_not_walked", why: `no rule about ${said}` }] };
     used.add(rule); const made = await saidOf(rule.rec, rec, W); gaps.push(...made.gaps); if (!made.rows) return { text: null, record: null, gaps };
     rec = await recordOf(made.rows, { language }); said = low(rootOf(made.rows).lemma); steps++; }
-  if (!steps) return { text: null, record: null, gaps: [{ gap: "nothing_to_conclude", why: "what was asked is what was told" }] };
+  if (!steps) {
+    // WHAT WAS TOLD UNDER A CONDITION, now told outright: the clause with the clauses hung on it (the condition) taken off. Read from the relation the reader gives
+    // (advcl), in any language; with nothing hung on it, what was asked is what was told and there is nothing to conclude.
+    const root = rootOf(cur.rows), hung = cur.rows.filter((r) => r.head === root.id && base(r) === "advcl"); if (!hung.length) return { text: null, record: null, gaps: [{ gap: "nothing_to_conclude", why: "what was asked is what was told" }] };
+    const off = new Set(hung.flatMap((h) => subtree(cur.rows, h.id).map((r) => r.id))), kept = cur.rows.filter((r) => !off.has(r.id) && r.upos !== "PUNCT").sort((a, b) => a.id - b.id), no = new Map(kept.map((r, i) => [r.id, i + 1]));
+    rec = await recordOf(kept.map((r) => ({ ...r, id: no.get(r.id), head: r.head === 0 ? 0 : no.get(r.head) ?? no.get(root.id) })), { language });
+  }
   const closing = [...String(cur.rec.surface?.text ?? "").trim()].at(-1); rec.surface.text = `${rec.surface.text ?? ""}${closing ?? ""}`; // the new sentence closes as the told premise did (a statement's own stop in that script)
   const out = await write(rec, W); return { text: out.text, record: rec, gaps: [...gaps, ...out.gaps.filter((g) => g.gap === "form_unattested")] };
 }
