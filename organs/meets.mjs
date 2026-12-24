@@ -93,32 +93,33 @@ export function meets(h, { medium, possible, source, events, goOn = false } = {}
  *  The one that makes the most difference here, if what the two do for each other is theirs alone: more than that one does for anything else she has met and the next best does here put together, and the same the other way about,
  *  from this to that; and past the bits it takes to say which two of all she has met are being called one, so the more she has met the more it takes. Any two are compared over as many events as the shorter has. Nothing says what is ordinary for a language or a kind of thing: a past thing that merely shares it helps others as much.
  *  What was met twice must be handed over as one thing (see things), or the two hearings share the difference. With nothing else met to set the two against she cannot tell, and does not decide. */
-export function takes(before, now) {
-  const rest = (o) => [...before, now].filter((p) => p !== o), best = (o, n) => { const R = rest(o), d = differences(R, o, n); return R.map((p, j) => ({ p, bits: d[j] })).sort((x, y) => y.bits - x.bits); };
+export function takes(before, now, seen = new Map()) {
+  // seen: what each of them is helped by, weighed once for as long as the same things are being compared
+  const best = (o, n = o.marks.length) => { const at = `${n} ${o.id}`; if (!seen.has(at)) { const R = [...before, now].filter((p) => p !== o), d = differences(R, o, n); seen.set(at, R.map((p, j) => ({ p, bits: d[j] })).sort((x, y) => y.bits - x.bits)); } return seen.get(at); };
   const top = best(now)[0]; if (!(top?.bits > 0)) return null; const a = top.p; if (!before.some((p) => p !== a && p.source !== a.source)) return null;
   const price = Math.log2((before.length * (before.length + 1)) / 2);   // the bits it takes to say which two, of all there are, are one
   let others = 0; const alone = (x, y) => { // what x does for y is theirs alone
     const at = new Map(), here = (n) => at.get(n) ?? at.set(n, (([b, c]) => (b.p === x ? { bits: b.bits, next: Math.max(0, c?.bits ?? 0) } : null))(best(y, n))).get(n); if (!here(y.marks.length)) return false;
-    for (const p of before) { if (p === a || p === now || p.source === a.source) continue; const n = Math.min(p.marks.length, y.marks.length), h = here(n), R = rest(p), o = Math.max(0, differences(R, p, n, x)[R.indexOf(x)]); others = Math.max(others, o); if (!h || h.bits - price <= o + h.next) return false; } return true; };
-  return alone(a, now) && alone(now, a) ? { id: a.id, source: a.source, bits: top.bits, others } : null;
+    for (const p of before) { if (p === a || p === now || p.source === a.source) continue; const n = Math.min(p.marks.length, y.marks.length), h = here(n), o = Math.max(0, best(p, n).find((q) => q.p === x).bits); others = Math.max(others, o); if (!h || h.bits - price <= o + h.next) return false; } return true; };
+  return best(a)[0].p === now && alone(a, now) && alone(now, a) ? { id: a.id, source: a.source, bits: top.bits, others } : null;
 }
 // How well one thing met foretells another rests on those two alone, so it is worked out once for each pair, as far as it is asked, and kept while this program runs. Nothing is rounded: the answers are those of a hearing gone through whole.
-const kept = new Map(), one = (o) => { const k = key([o.medium, o.possible, o.marks]); return kept.get(k) ?? kept.set(k, { medium: o.medium, possible: o.possible, marks: o.marks, by: new Map() }).get(k); };
+const kept = new Map(), quick = new WeakMap(), one = (o) => { const q = quick.get(o.marks); if (q && q.medium === o.medium && q.possible === o.possible) return q; const k = key([o.medium, o.possible, o.marks]), x = kept.get(k) ?? kept.set(k, { medium: o.medium, possible: o.possible, marks: o.marks, by: new Map() }).get(k); quick.set(o.marks, x); return x; };
 /** what p (or, with no p, this hearing by itself) gave each of the first n events of o */
 function gave(p, o, n) {
   const x = one(o), y = p ? one(p) : null; let g = x.by.get(y); if (!g) { const E = makeExpecting(); if (y) { const H = E.hearing(y); for (const m of y.marks) H.meet(m, { quiet: true }); } x.by.set(y, (g = { H: E.hearing({ medium: x.medium, possible: x.possible }), said: [] })); }
   while (g.said.length < n) g.said.push(g.H.meet(x.marks[g.said.length]).each.at(-1)); return g.said;
 }
-/** how many bits each of these (or only `who`) has saved over the first n events of o: what the whole of them foretold, against the whole without it */
-function differences(before, o, n = o.marks.length, who = null) {
-  const V = [null, ...before].map((p) => gave(p, o, n)), without = (j) => { const U = V.filter((_, i) => !j || i !== j), m = U.length, w = new Array(m).fill(1 / m), y = new Array(m); let bits = 0; for (let t = 0; t < n; t++) { let p = 0; for (let k = 0; k < m; k++) p += y[k] = w[k] * U[k][t]; bits += Math.log2(p); for (let k = 0; k < m; k++) w[k] = (1 - 1 / (t + 2)) * (y[k] / p) + 1 / (t + 2) / m; } return bits; };
-  const all = without(0); return before.map((p, j) => (who && p !== who ? null : all - without(j + 1)));
+/** how many bits each of these has saved over the first n events of o: what the whole of them foretold, against the whole without it */
+function differences(before, o, n) {
+  const V = [null, ...before].map((p) => gave(p, o, n)), N = V.length, w = new Float64Array(N), y = new Float64Array(N), without = (j) => { const m = N - (j ? 1 : 0); w.fill(1 / m); if (j) w[j] = 0; let bits = 0; for (let t = 0; t < n; t++) { let p = 0; for (let k = 0; k < N; k++) if (k !== j || !j) p += y[k] = w[k] * V[k][t]; bits += Math.log2(p); const keep = (1 - 1 / (t + 2)) / p, back = 1 / (t + 2) / m; for (let k = 0; k < N; k++) if (k !== j || !j) w[k] = keep * y[k] + back; } return bits; };
+  const all = without(0); return before.map((_, j) => all - without(j + 1));
 }
 /** things(hearings) -> what she has met, thing by thing: each hearing in turn is joined to the one she takes it for, or else is a new thing. What she takes for one thing is one thing from then on, so being met twice makes it better
  *  known and never sets it against itself; `rests` keeps which hearings it was made of, and nothing on the log is changed by it. TYPED GAPS: a wrong joining stays joined; gone through again from the first each time it is asked */
 export function things(hearings) {
   const all = []; for (const o of hearings) { const same = all.find((x) => x.source === o.source && x.medium === o.medium); if (same) { same.marks = [...same.marks, ...o.marks]; same.rests.push(o.id); } else all.push({ ...o, rests: [o.id], alone: true }); }
-  for (let more = true; more;) { more = false; for (const u of [...all].reverse()) if (u.alone && all.includes(u)) { const rest = all.filter((x) => x !== u), t = rest.find((x) => x.id === takes(rest, u)?.id); if (!t) continue; const [a, b] = all.indexOf(t) < all.indexOf(u) ? [t, u] : [u, t]; a.marks = [...a.marks, ...b.marks]; a.rests.push(...b.rests); a.alone = false; all.splice(all.indexOf(b), 1); more = true; } }
+  let seen = new Map(); for (let more = true; more;) { more = false; for (const u of [...all].reverse()) if (u.alone && all.includes(u)) { const rest = all.filter((x) => x !== u), t = rest.find((x) => x.id === takes(rest, u, seen)?.id); if (!t) continue; seen = new Map(); const [a, b] = all.indexOf(t) < all.indexOf(u) ? [t, u] : [u, t]; a.marks = [...a.marks, ...b.marks]; a.rests.push(...b.rests); a.alone = false; all.splice(all.indexOf(b), 1); more = true; } }
   return all;
 }
 const asMet = (o) => ({ id: o.id, source: o.source, medium: o.medium, possible: o.possible, marks: o.events.map((e) => e.body.what) });

@@ -176,3 +176,7 @@ COST, a real limit: she goes through all she has met again for each question. 20
 Third meeting: 36 of 40 right, 0 wrong; 56 of 60 not met are new; second meetings joined 38 of 40, none mixed. Bars 37 and 38 were written for 60 and 90 cases by mistake; there are 40 and 60. In the same proportion they are 32 and 54, with at most 1 wrong.
 Time on a busy machine, talks of 40 marks: with 20 talks met, a new talk 1.2 s and a further saying in it 0.04 s; with 40 met, 16 s and 0.01 s. Still too slow at the start of a talk for a long life.
 
+# In the chat (2026-12-24, a check, not a score)
+Speed: what helps each thing is weighed once for as long as the same things are compared. The same answers on 90 used talks. With 40 talks of 40 marks met, a new talk 0.3 s (it was 16) and a further saying 0.01 s; with 80, about 5 s when one is joined.
+On the unmerged branch claude/meets-in-chat of the elinor repository, ask.mjs hands each talk to meetsSaid after Penelope has considered it, and carries in its reply what was met, which past talks were awake for each thing, and what she takes the talk for. It is shown to nobody. Five talks of two sayings through that door: the bus story is taken for the first talk from its first saying, at the second and the third telling; the corn and the letter are new. 0.2 to 0.4 s a saying after the first.
+
