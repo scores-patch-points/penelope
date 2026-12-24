@@ -111,7 +111,7 @@ function gave(p, o, n) {
   while (g.said.length < n) g.said.push(g.H.meet(x.marks[g.said.length]).each.at(-1)); return g.said;
 }
 /** how many bits each of these has saved over the first n events of o: what the whole of them foretold, against the whole without it */
-function differences(before, o, n) {
+export function differences(before, o, n) {
   const V = [null, ...before].map((p) => gave(p, o, n)), N = V.length, w = new Float64Array(N), y = new Float64Array(N), without = (j) => { const m = N - (j ? 1 : 0); w.fill(1 / m); if (j) w[j] = 0; let bits = 0; for (let t = 0; t < n; t++) { let p = 0; for (let k = 0; k < N; k++) if (k !== j || !j) p += y[k] = w[k] * V[k][t]; bits += Math.log2(p); const keep = (1 - 1 / (t + 2)) / p, back = 1 / (t + 2) / m; for (let k = 0; k < N; k++) if (k !== j || !j) w[k] = keep * y[k] + back; } return bits; };
   const all = without(0); return before.map((_, j) => all - without(j + 1));
 }
