@@ -1,6 +1,6 @@
 // organs/dilemma-log.mjs: dilemmas on the shared log. SYN, then EVA, then REC, each resting on the belief states it used. eval/dilemma/PLAN.md.
-//   dilemma        SIG·Figure  { id, deed, by, falls_on, against, facts: [{ id, key, rel, args, can_let_go }], links: [{ from, to, key, about, silences, rests }] }   keys name claims; nothing here says they stand
-//   dilemma_answer SEG·Figure  { dilemma, source, polarity, let_go? }   a yes or no to the deed, or to letting go of a fact, in a source's own voice
+//   dilemma        SIG·Figure  { id, doing, by, falls_on, against, facts: [{ id, key, rel, args, can_let_go }], links: [{ from, to, key, about, silences, rests }] }   keys name claims; nothing here says they stand
+//   dilemma_answer SEG·Figure  { dilemma, source, polarity, let_go? }   a yes or no to the doing, or to letting go of a fact, in a source's own voice
 import { pharos as P } from "./outside.mjs";
 import { belief } from "./beliefs.mjs";
 import { call, synthesis, ask } from "./dilemma.mjs";
@@ -25,7 +25,7 @@ export function settle(h) {
     const { weave: w, ...made } = k, how = Object.fromEntries([...new Set(keys)].map((x) => [x, standing(x)])), rests = [e.id, ...new Set(keys.map((x) => state.get(x)).filter(Boolean))];
     const put = (kind, body, of) => { const addr = `${kind}:${id}`, was = latest.get(addr); if (was && canonical(was.body) === canonical(body)) return was; const n = P.weave(h, { cell: DILEMMA_KINDS[kind], kind, addr, of: [...of, ...(was ? [was.id] : [])], body }); wrote.push(n); return n; };
     const syn = put("dilemma_synthesis", { dilemma: id, ...s, claims: how }, rests);
-    const called = put("dilemma_call", { dilemma: id, deed: own.deed, side: k.side, ground: k.ground, costs: made.costs, owed: made.owed, other: { side: made.other.side, silenced: made.other.follows.silenced, reached: made.other.follows.reached }, not_heard: w.not_asked, unsettled: made.reopens.if_these_come_to_stand }, [syn.id]);
+    const called = put("dilemma_call", { dilemma: id, doing: own.doing, side: k.side, ground: k.ground, costs: made.costs, owed: made.owed, other: { side: made.other.side, silenced: made.other.follows.silenced, reached: made.other.follows.reached }, not_heard: w.not_asked, unsettled: made.reopens.if_these_come_to_stand }, [syn.id]);
     put("dilemma_ask", { dilemma: id, shape: a.shape, seen_before: a.seen_before, asks: a.asks, nobody_can: a.nobody_can }, [called.id]);
   }
   return wrote;
