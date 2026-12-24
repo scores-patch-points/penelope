@@ -1,7 +1,7 @@
 // she can meet what is not words, come to expect, and say what that rests on (the owner, 2026-12-24)
 import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict"; import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
-const P = await handed("PHAROS_LIB"), { openPenelope, experience } = await import("./beliefs.mjs"), { meets, expects, recognise, makeExpecting } = await import("./meets.mjs");
+const P = await handed("PHAROS_LIB"), { openPenelope, experience } = await import("./beliefs.mjs"), { meets, expects, recognise, takes, makeExpecting } = await import("./meets.mjs");
 const fresh = () => openPenelope(mkdtempSync(join(tmpdir(), "met-")), "reading"), ev = (list) => list.map((what, i) => ({ at: `t${i}`, what })), sum = (l) => l.reduce((s, e) => s + e.body.surprisalBits, 0);
 const tune = [60, 64, 67, 60, 64, 67, 60, 64, 67, 60, 64, 67], one = { medium: "m", possible: 128, source: "a", events: ev(tune) };
 test("a thing met is on her log, event by event, and is part of her experience", () => {
@@ -30,4 +30,9 @@ test("the chances add up to one, with and without what came before", () => { con
 test("more of the same thing is one hearing, with the same numbers as all at once; and she says from her log what she takes it for", () => {
   const a = fresh(), b = fresh(), { events } = one; for (const h of [a, b]) meets(h, { ...one, source: "was" }); meets(a, { ...one, source: "now", events }); meets(b, { ...one, source: "now", events: events.slice(0, 5), goOn: true }); meets(b, { ...one, source: "now", events: events.slice(5), goOn: true });
   const said = (h) => P.entries(h).filter((e) => e.kind === "met").map(({ body: { of, awake, ...x } }) => x).sort((x, y) => (x.source < y.source ? -1 : x.source > y.source ? 1 : x.i - y.i)); assert.deepEqual(said(b), said(a)); assert.equal(recognise(b, { ...one, source: "now" }).source, "was"); assert.equal(recognise(b, { ...one, source: "was" }), null, "it was the first");
+});
+test("what merely shares a language with the one thing she has met in it is new to her; more of that thing is not", () => {
+  // ordinary marks (0 to 9) come in every one of them; the others are its own
+  const of = (id, own, from, n) => ({ id, source: id, medium: "said", possible: 1e6, marks: Array.from({ length: n }, (_, k) => { const i = k + from, r = (i * 7919 + own * 31) % 97; return `m${i % 2 ? r % 10 : own + (r % 6)}`; }) }), past = [of("a", 100, 0, 80), of("b", 200, 0, 80), of("c", 300, 0, 80)];
+  assert.equal(takes(past, of("more", 200, 80, 80)).id, "b"); assert.equal(takes(past, of("new", 900, 80, 80)), null); assert.equal(takes([], past[0]), null);
 });
