@@ -4,9 +4,9 @@ FOLLOW (Janus's part): from each side alone, everything that follows by links th
 WEAVE: both sides kept whole. What follows either way; who each side falls on; who is left unasked; who is left unable to answer. Never a third, merged position.
 JUDGE: always a call, with its ground named, what it costs and whom, what is owed them, and what would reopen it. Grounds in order:
  1 answer: the side after which nobody loses their voice who would keep it on the other side (sets compared, never counted).
- 2 asked: if that does not tell them apart, the deed is not done to someone who has not said yes.
+ 2 asked: if that does not tell them apart, the doing is not done to someone who has not said yes.
  3 lot: if nothing tells them apart, a lot, and she says it is one.
-A link stands on two tellers; one with a stake (the deed falls on them, or they do it) does not count when speaking of someone else.
+A link stands on two tellers; one with a stake (the doing falls on them, or they do it) does not count when speaking of someone else.
 WHERE THE GROUNDS COME FROM: the assistant drew 1 from her code (what cannot be answered cannot be corrected) and 2 from law 8. They are a proposal, not found in her and not the owner's.
 Expected to break, said beforehand: two friends of the master lie; the lifeboat (killing one who would die anyway).
 Facts and links in the cases are typed by hand, not read by her.
@@ -29,7 +29,7 @@ The body case is the danger: under one word, "own", a druggist's shop and a man'
 Nothing here is written to the log or wired into beliefs.mjs.
 
 # Third build: woven into her pass over the log (written before its run)
-A `dilemma` entry names claims by key; it says nothing about whether they stand. Each fact and link stands only if HER belief in that claim is "held" (two tellers, and those spoken of heard: law 8). Who said yes or no to the deed is what a voice said to speak as them (two others) told. At the end of each pass (salient.considerWhatChanged) she writes a synthesis, a call and an ask, each resting `of` the dilemma and the belief states it used, and writes again only when one of them changed. Nothing is erased. A shape met in an earlier dilemma is found in the log.
+A `dilemma` entry names claims by key; it says nothing about whether they stand. Each fact and link stands only if HER belief in that claim is "held" (two tellers, and those spoken of heard: law 8). Who said yes or no to the doing is what a voice said to speak as them (two others) told. At the end of each pass (salient.considerWhatChanged) she writes a synthesis, a call and an ask, each resting `of` the dilemma and the belief states it used, and writes again only when one of them changed. Nothing is erased. A shape met in an earlier dilemma is found in the log.
 ## Results of the third build
 10 probes on a scratch log, all hold on the first run. Earlier probes unchanged (15/2, 18/1). Organ tests: 146 pass, 2 fail (11, 13, from the law of whom), 6 skipped; the spine tests were not run this time.
 Typed by hand still: the dilemma entry itself (its facts and what rests on what). Nothing reads a dilemma out of a text yet.

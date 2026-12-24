@@ -70,7 +70,7 @@ export async function gateFree({ reply, kind, told, read, known = [], synonym = 
 /** freely({ kind: "unsaid" | "told", message, sources, near, hint, fallback, told, read, known, synonym, model(messages, seed), tries, gary, P, h }) -> { text, by, why } */
 // A REACTION, THEN AT MOST ONE OPEN QUESTION (owner 2026-12-05: "Yes, do that", to "a short real reaction, then at most one open question"): being told
 // something is answered the way a person would, not with a bare "why". The two are asked of the model apart and gated apart.
-// The reaction says how it lands, never what happened: one short sentence, no name or number nobody told, no new thing or deed; a new quality ("that's
+// The reaction says how it lands, never what happened: one short sentence, no name or number nobody told, no new thing or doing; a new quality ("that's
 // rough") is let through only where it is not said OF a being that was told. DECLARED, typed in: its length, the tries each of the two gets.
 export const REACTION = Object.freeze({ words: 14, tries: 3 });
 // HOW FAR EACH PART OF A REPLY MAY VARY (the owner, 2026-12-07: "one sentence at a time if needed with different temperatures on each bit").
