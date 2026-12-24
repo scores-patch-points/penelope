@@ -1,0 +1,10 @@
+[
+  { "name": "clock", "question": "what day is it?", "expect": { "kind": "answer", "answer": "day", "giver": "clock" } },
+  { "name": "president", "question": "who is the president?", "gap": "unknown description",
+    "expect": { "hypothesis": "referent+time-varying", "doors": ["person", "wiki", "search"] } },
+  { "name": "give-to", "premises": ["Mina gave Jonathan a book."], "question": "Who did she give a book to?", "expect": { "answer": "jonathan" } },
+  { "name": "give-have", "premises": ["Mina gave Jonathan a book."], "question": "Who has the book?", "gap": "no_answer",
+    "frame": { "derivation": { "from": "give", "to": "have", "role": "kartṛ" } }, "expect": { "answer": "jonathan", "hypothesis": "derivation" } },
+  { "name": "tolstoy-death", "premises": ["/wiki Leo Tolstoy"], "question": "When did Leo Tolstoy die?", "expect": { "answer": "20 november 1910" } },
+  { "name": "tolstoy-pronoun", "premises": ["/wiki Leo Tolstoy"], "question": "When did he die?", "expect": { "answer": "20 november 1910" } }
+]
