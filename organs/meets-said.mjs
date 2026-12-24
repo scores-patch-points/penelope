@@ -36,9 +36,10 @@ export function recall(h, { source, whose = null, takes }) {
   if (E.some((e) => e.kind === "recognised" && e.body.hearing === now.id && takes.rests.includes(e.body.as))) return null;
   const met = E.filter((e) => e.kind === "met"), here = new Set(met.filter((e) => e.body.of === now.id).map((e) => e.body.what)), sayings = new Map();
   for (const e of met) { if (e.body.of === now.id || !takes.rests.includes(e.body.of) || !here.has(e.body.what)) continue; const o = by.get(e.body.at.split(":")[0]), kept = by.get(o?.body.held); if (!kept?.body.blob || gone.has(o.id) || gone.has(kept.id)) continue; const s = sayings.get(o.id) ?? sayings.set(o.id, { o, kept, hearing: e.body.of, bits: 0 }).get(o.id); s.bits += e.body.surprisalBits; }
-  const best = [...sayings.values()].reduce((a, b) => (a && a.bits >= b.bits ? a : b), null); if (!best) return null; const words = P.getBlob(h, best.kept.body.blob); if (words == null) return null;
+  const best = [...sayings.values()].reduce((a, b) => (a && a.bits >= b.bits ? a : b), null), was = by.get(best?.hearing ?? takes.hearing);
   if (!P.hasKind(h, "recognised")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:recognised", body: { name: "recognised", cell: "SYN·Figure" } });
-  const was = by.get(best.hearing); P.weave(h, { cell: "SYN·Figure", kind: "recognised", addr: `recognised:${now.body.nth}:${was.body.nth}`, of: [now.id, was.id, best.o.id], body: { hearing: now.id, as: was.id, saying: best.o.id, bits: takes.bits } });
+  P.weave(h, { cell: "SYN·Figure", kind: "recognised", addr: `recognised:${now.body.nth}:${was.body.nth}`, of: [now.id, was.id, ...(best ? [best.o.id] : [])], body: { hearing: now.id, as: was.id, saying: best?.o.id ?? null, bits: takes.bits } });
+  const words = best && P.getBlob(h, best.kept.body.blob); if (words == null) return null;
   return { text: Buffer.from(words).toString("utf8"), at: best.kept.at, source: was.body.source, whose: was.body.whose ?? null, saying: best.o.id };
 }
 /** meetsSaid(h, { source, as }) -> what this source has said that she has not yet met, met now; and what she takes it for. `as` names the occasion (a talk, a book), so that one source can be met more than once. `whose`: the person it belongs to; not given, it belongs to that occasion alone and is compared with nobody's; null, given on purpose, is nobody's (a book). `ties`: the dictionary, handed in (see heardAs); without it a word is only itself */

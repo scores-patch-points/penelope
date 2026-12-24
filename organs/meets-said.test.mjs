@@ -36,3 +36,9 @@ test("what brought a talk back is given in the words that were kept, once, and o
   const r = tell("c", "ann", again).recalls; assert.equal(r.text, "Bonden sådde kornet."); assert.equal(r.source, "a"); assert.equal(r.at, P.entries(h).find((e) => e.addr === "held:a:Bonden sådde kornet.").at); assert.equal(P.entries(h).filter((e) => e.kind === "recognised").length, 1);
   const more = tell("c", "ann", [["z", M("cut", "bonde", "korn")]]); assert.equal(more.takes.source, "a"); assert.equal(more.recalls, null, "said once in a talk");
 });
+test("what she took for one thing stays one: asking about it again and again, in one talk or in new ones, is known every time", () => {
+  const h = fresh(), hear = (source, list, whose = "ann") => { say(h, source, list); return meetsSaid(h, { source, whose }); }, q = () => [M("sell", "bonde", "korn")];
+  hear("a", [M("sow", "bonde", "korn"), M("sell", "bonde", "korn")]); hear("b", [M("open", "lege", "brev"), M("pay", "lege", "bank")]);
+  for (const s of ["q1", "q2", "q3", "q1", "q4", "q2"]) { const t = hear(s, q()).takes; assert.ok(t, s); assert.ok(t.rests.includes(P.entries(h).find((e) => e.kind === "hearing" && e.body.source === "a").id), s); }
+  assert.equal(hear("bo1", q(), "bo").takes, null); assert.equal(hear("d", [M("open", "lege", "brev")]).takes?.source, "b");
+});

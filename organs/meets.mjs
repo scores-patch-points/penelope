@@ -118,10 +118,11 @@ export function differences(before, o, n) {
   const V = [null, ...before].map((p) => gave(p, o, n)), N = V.length, w = new Float64Array(N), y = new Float64Array(N), without = (j) => { const m = N - (j ? 1 : 0); w.fill(1 / m); if (j) w[j] = 0; let bits = 0; for (let t = 0; t < n; t++) { let p = 0; for (let k = 0; k < N; k++) if (k !== j || !j) p += y[k] = w[k] * V[k][t]; bits += Math.log2(p); const keep = (1 - 1 / (t + 2)) / p, back = 1 / (t + 2) / m; for (let k = 0; k < N; k++) if (k !== j || !j) w[k] = keep * y[k] + back; } return bits; };
   const all = without(0); return before.map((_, j) => all - without(j + 1));
 }
-/** things(hearings) -> what she has met, thing by thing: each hearing in turn is joined to the one she takes it for, or else is a new thing. What she takes for one thing is one thing from then on, so being met twice makes it better
+/** things(hearings, held) -> (held: hearing -> the one she has already taken it for, off her log; those two are one before anything is weighed)
+ *   what she has met, thing by thing: each hearing in turn is joined to the one she takes it for, or else is a new thing. What she takes for one thing is one thing from then on, so being met twice makes it better
  *  known and never sets it against itself; `rests` keeps which hearings it was made of, and nothing on the log is changed by it. TYPED GAPS: a wrong joining stays joined; gone through again from the first each time it is asked */
-export function things(hearings) {
-  const all = []; for (const o of hearings) { const same = all.find((x) => x.source === o.source && x.medium === o.medium); if (same) { same.marks = [...same.marks, ...o.marks]; same.rests.push(o.id); } else all.push({ ...o, rests: [o.id], alone: true }); }
+export function things(hearings, held = new Map()) {
+  const all = []; for (const o of hearings) { const as = held.get(o.id), same = all.find((x) => (x.source === o.source && x.medium === o.medium) || (as && x.rests.includes(as))); if (same) { if (as && same.rests.includes(as)) same.alone = false; same.marks = [...same.marks, ...o.marks]; same.rests.push(o.id); } else all.push({ ...o, rests: [o.id], alone: true }); }
   let seen = new Map(); for (let more = true; more;) { more = false; for (const u of [...all].reverse()) if (u.alone && all.includes(u)) { const rest = all.filter((x) => x !== u), t = rest.find((x) => x.id === takes(rest, u, seen)?.id); if (!t) continue; seen = new Map(); const [a, b] = all.indexOf(t) < all.indexOf(u) ? [t, u] : [u, t]; a.marks = [...a.marks, ...b.marks]; a.rests.push(...b.rests); a.alone = false; all.splice(all.indexOf(b), 1); more = true; } }
   return all;
 }
@@ -133,7 +134,9 @@ export function known(h, { medium, whose = null } = {}) {
 /** recognise(h, { medium, source }) -> what she takes the latest hearing of this for (see takes): { hearing: the first one of that thing, source, rests: all of them, bits, others }, or null, it is new to her */
 export function recognise(h, { medium, source, whose = null } = {}) {
   const all = theirs(past(h), whose), o = all.findLast((x) => x.medium === medium && x.source === source && (x.whose ?? null) === whose); if (!o) return null;
-  const met = things(all.filter((x) => x.nth < o.nth).map(asMet)), r = takes(met, asMet(o)); if (!r) return null; const { id, ...rest } = r; return { hearing: id, rests: met.find((t) => t.id === id).rests, ...rest };
+  // WHAT SHE HAS TAKEN FOR ONE THING STAYS ONE until it is taken back or she takes it for another: else each new asking about a thing would be one more rival to it, and the same question would stop being answered
+  const E = P.entries(h), gone = P.takenBack(E), held = new Map(E.filter((e) => e.kind === "recognised" && !gone.has(e.id)).map((e) => [e.body.hearing, e])), met = things(all.filter((x) => x.nth < o.nth).map(asMet), new Map([...held].map(([k, e]) => [k, e.body.as])));
+  const was = held.get(o.id), t = was && met.find((x) => x.rests.includes(was.body.as)), r = takes(met, asMet(o)) ?? (t ? { id: t.id, source: t.source, bits: was.body.bits, held: was.id } : null); if (!r) return null; const { id, ...rest } = r; return { hearing: id, rests: met.find((t) => t.id === id).rests, ...rest };
 }
 /** expects(h, { medium, possible, after }) -> what she expects next after these marks: each with its chance, likeliest first; how far each hearing is believed; and the past hearings awake for it, on which it rests */
 export function expects(h, { medium, possible, after = [], whose = null } = {}) {
