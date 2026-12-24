@@ -43,6 +43,15 @@ test("two copies of one book are one teller, whether she is told before or after
   assert.deepEqual(belief(after.pen, KEY).history, ["waiting", "held", "waiting"]);
   after.say("someone else"); consider(after.pen); assert.equal(belief(after.pen, KEY).state, "held");
 });
+test("one text word for word under two names is one teller; one sentence said alike by two people is two", () => {
+  for (const [sentences, state] of [[900, "waiting"], [1, "held"]]) { const w = world(); for (const source of ["gutenberg/16", "gitenberg/pg16"]) P.weave(w.janus, { cell: "SEG·Figure", kind: "clause", addr: `clause:${source}`, body: { source, polarity: "affirm", key: KEY, asserted: true, observation: source, doc: "ab", sentences, language: "eng", meaning: {} } });
+    consider(w.pen); assert.equal(belief(w.pen, KEY).state, state); }
+});
+test("a belief falls when the saying under its clause is taken back, though the clause itself was not", () => {
+  const w = world(); kind(w.janus, "observation", "INS·Figure"); const o = P.weave(w.janus, { cell: "INS·Figure", kind: "observation", addr: "obs", body: { source: "x" } });
+  P.weave(w.janus, { cell: "SEG·Figure", kind: "clause", addr: "clause:x", of: [o.id], body: { source: "x", polarity: "affirm", key: KEY, asserted: true, observation: o.id, language: "eng", meaning: {} } }); w.say("y");
+  consider(w.pen); assert.equal(belief(w.pen, KEY).state, "held"); back(w.janus, [o.id]); consider(w.pen); assert.deepEqual(belief(w.pen, KEY).history, ["waiting", "held", "waiting"]);
+});
 test("a belief falls when the log takes back what it rests on, by the whole read and by the short one", () => {
   for (const think of [consider, considerWhatChanged]) { const w = world(), s = w.say("x"); w.say("y"); think(w.pen); assert.equal(belief(w.pen, KEY).state, "held");
     back(w.janus, [s.id]); think(w.pen); assert.deepEqual(belief(w.pen, KEY).history, ["waiting", "held", "waiting"]); }

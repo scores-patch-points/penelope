@@ -3,8 +3,8 @@
 //
 // THE TEST (a candidate: what should count as a test is the owner's open question). The verdict must SURVIVE REMOVING ANY ONE SOURCE: no single source may be the
 // difference that makes the difference. It could fail, because the next source may say otherwise. No count line is typed in, though it works out to at least two
-// agreeing sources. A source counts once, by its latest saying; two names told to be one work (kind `same_work`)
-// are one teller. Copies nobody told her of are not detected: a typed gap, said in every answer. A saying with no source counts for nothing: nobody said it.
+// agreeing sources. A source counts once, by its latest saying; names that gave one text word for word, or were
+// told to be one work (`same_work`), are one teller. Another edition nobody told her of is not detected: a typed gap, said in every answer. A saying with no source counts for nothing: nobody said it.
 //   Input is only the EOT meaning janus marked off (kind `clause`); this organ never reads a word or a parser row.
 //   unheard    nobody has said it            waiting    one side only, and removing a source changes the verdict ("you told me", never "I hold")
 //   held       affirmed, and survives        refused    denied, and survives          contested  sources on both sides, kept as they are
@@ -35,16 +35,19 @@ export function openPenelope(dir, name = "beliefs") {
 const speaks = (e) => (e.kind === "clause" && e.body.asserted) || e.kind === "meaning_choice";
 const named = (e) => typeof e.body.source === "string" && e.body.source.trim() !== "";
 const testifies = (e) => speaks(e) && named(e);
-/** what the log itself took back (pharos `retract`; a retraction can be taken back too): an entry read after its retraction is no longer testimony */
+/** what still stands in these entries: not what the log took back (pharos `retract`), nor a clause cut from a saying that was */
 export function unretracted(entries) {
-  const gone = new Set();
-  for (let i = entries.length - 1; i >= 0; i--) if (entries[i].kind === "retract" && !gone.has(entries[i].id)) for (const t of entries[i].of ?? []) gone.add(t);
-  return gone.size ? entries.filter((e) => !gone.has(e.id)) : entries;
+  if (!entries.some((e) => e.kind === "retract")) return entries;
+  const gone = P.takenBack(entries); return entries.filter((e) => !gone.has(e.id) && !(e.kind === "clause" && gone.has(e.body.observation)));
 }
-/** who is really speaking: sources told to be copies of one work (kind `same_work`, body { sources }) are one teller */
+/** who is really speaking: sources are one teller when told to be copies of one work (kind `same_work`, body { sources }), or when they gave the same text word for word (khora names a
+ *  document by its text) and that text is more than one sentence: two people may each say one sentence alike, and that is agreement, not copying. Another edition is not caught. */
 export function tellers(entries) {
-  const up = new Map(), root = (s) => { while (up.has(s)) s = up.get(s); return s; };
-  for (const e of entries) if (e.kind === "same_work" && Array.isArray(e.body?.sources)) { const [first, ...rest] = e.body.sources; for (const s of rest) { const a = root(first), b = root(s); if (a !== b) up.set(b, a); } }
+  const up = new Map(), root = (s) => { while (up.has(s)) s = up.get(s); return s; }, one = (x, y) => { const a = root(x), b = root(y); if (a !== b) up.set(b, a); }, gave = new Map();
+  for (const e of entries) {
+    if (e.kind === "same_work" && Array.isArray(e.body?.sources)) for (const s of e.body.sources.slice(1)) one(e.body.sources[0], s);
+    if (e.kind === "clause" && e.body.doc && e.body.sentences > 1 && named(e)) { if (gave.has(e.body.doc)) one(gave.get(e.body.doc), e.body.source); else gave.set(e.body.doc, e.body.source); }
+  }
   return root;
 }
 const said = (e, key) => testifies(e) && e.body.key === key;
