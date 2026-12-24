@@ -134,3 +134,17 @@ Said through the chat path itself, four stories of three or four sentences (a ch
     talk 4 | met: letter 19.9, doctor 20.6, bank 20.6, letter 2.1, bank 5.2, doctor 3.3 | takes it for talk 2 (1.3 bits, others 0.0) | in all 41
 
 Talk 3 is the bus story told again in other sentences, and she takes it for talk 1. Talk 4 is a stranger wrongly taken for talk 2, by 1.3 bits: with few things met, almost nothing is enough. "Parks" and "park" are two marks: the reader gave one name two forms.
+
+# Books she has not met being taken for known ones (the owner said yes to mending this; written before its one run)
+**Why it happened (DEV, used texts):** the old rule asks whether one past thing makes more difference than all the others together. With few past things alike in language or kind there is nothing to set it against: of 30 texts not met, 8, 24, 28 and 29 were left as new after 3, 8, 20 and 50 things met. Reading more of the same few did not mend it (novels, 300, 1000 and 3000 things of each: 15, 13 and 16 of 22).
+**The rule now:** she takes a thing for the past one that makes the most difference, if it helps here nearer to how much that one helped with its own next part than to the most it ever helped with anything else she has met: more than halfway between the two. Both are her own record of that thing, each measured over the same number of events (150: half of what was met of each). Nothing about a language or a kind is given to her. Chosen from five on DEV: few met (4) 55 of 60 right, 87 of 90 new (old rule 57 and 25); twenty met, all sets, 73 of 82 right, 97 of 112 new (old 71 and 95); of these the ten-language novels 20 and 18 of 22 (old 17 and 15).
+**Material:** English texts of the opened collection never used here, the sealed books and everything in split.json left out, in the order of a hash of "round 4" and the name; the same text twice is dropped. Few: 20 lives of 4 met and 2 not. Many: 3 lives of 20 met and 10 not. Each met one is also heard with its opening taken out. One run.
+26. Few met: right at least 68 of 80. 27. Few met: wrong at most 1. 28. Few met: new at least 144 of 160. 29. Many met: right at least 51 of 60, wrong at most 1. 30. Many met: new at least 78 of 90.
+There is no unused material in other languages that is open to this work, so what it does across languages stays DEV.
+
+### Result (one run): 26 to 30 all PASS
+Few met: 71 of 80 right, no wrong one, 114 of 120 new. Many met: 55 of 60 right, no wrong one, 80 of 90 new. The old rule on the same texts: 79 and 30; 53 and 86. So with few things met she now says "new" far more rightly and misses a few more that she had met; with many, about the same as before.
+An error in bar 28 as written: it said 160 where there are 120 such cases (80 and 40). The same nine in ten is 108.
+The scoring script let a book taken out still count among "anything else she has met". Through organs/meets.mjs itself, where it does not, the few-met lives give 71 of 80, none wrong, 116 of 120 (the same texts again: a check of the code, not a second score).
+Through the chat path (a check, not a score): the bus story told again is taken for talk 1; the unrelated talk 4, taken for talk 2 before, is now new. A third telling of the bus story is NOT known: the first two tellings share the difference, and the second is counted among "anything else" the first helped with. What she has taken for one thing has to be one thing from then on: the next step.
+

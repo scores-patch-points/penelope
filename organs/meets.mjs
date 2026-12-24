@@ -8,10 +8,10 @@
 //   again    new, or the last thing met, or the one before it ...: it names no mark, so it is heard across every medium
 // This hearing and each past one speak to what comes next, and each is believed by how well it has foretold so far in this hearing (so, inside each, is each of the three). Then the bound. A past hearing is awake only while it is believed more than this one alone, which is to say while it has foretold what is being met better than meeting it fresh has. Often none is, and none wakes.
 // HAVE I MET THIS BEFORE is another question, asked of the whole of what has been met so far, by the difference each past hearing makes: how many bits worse would all of it have been foretold had she never had that one? She takes
-// this for the one that makes the most, if it makes more than all the others together; otherwise it is new to her. The more she has met, the more that takes.
+// this for the one that makes the most, if that one helps here nearer to how it helped with its own next part than to the most it ever helped with anything else (takes, below); otherwise it is new to her.
 // A run is followed back as far as it has been met before, one pseudo-count spread as the next shorter run would have it: the recurrence of the reader's kernel/continuation.js, mixed, so nothing is impossible to her.
 // DECLARED, typed in: one pseudo-count; hearings start alike, and the three inside each, and give back 1 part in n+1 after n events. TYPED GAPS: one strand of events (what sounds together is put in an order by whoever hands it over); the
-// three things noticed are given, not found; every past hearing is still tried before each event to learn which matter, so a long life needs an index first; with only a few things met a stranger can be taken for one of them; nothing here says what it is like, or whether it is good.
+// three things noticed are given, not found; every past hearing is still tried before each event to learn which matter, so a long life needs an index first; nothing here says what it is like, or whether it is good.
 import { pharos as P } from "./outside.mjs";
 const KIND = "met", OPEN = "hearing", CELL = "INS·Figure", key = (a) => JSON.stringify(a);
 
@@ -87,10 +87,22 @@ export function meets(h, { medium, possible, source, events, goOn = false } = {}
   P.weaveMany(h, events.map(({ at, what }, k) => ({ cell: CELL, kind: KIND, addr: `${KIND}:${o.nth}:${from + k}`, of: [o.id], body: { of: o.id, medium, source, hearing: o.hearing, i: from + k, at, what, ...H.meet(what, { measure: true }) } })));
   return past(h).find((x) => x.id === o.id).events.slice(from);
 }
-/** recognise(h, { medium, source }) -> what she takes the latest hearing of this for: { hearing, source, bits, others }, the past one that made more difference than all the others together; or null, it is new to her */
+/** takes(before, now) -> which of the things met before she takes this for, or null: it is new to her. Each is { id, source, medium, possible, marks }.
+ *  The one that makes the most difference here, if it helps here more than halfway from the most it ever helped with anything else she has met to how much it helped with its own next part; all over as many events
+ *  (half of what was met of it, or all there is of this if that is less). Nothing says what is ordinary for a language or a kind of thing: a past thing that merely shares it helps others as much.
+ *  TYPED GAPS: what was met twice shares its difference between the two hearings, so a third meeting may be harder to know than a second; two past things and one new take three or four hearings gone through again. */
+export function takes(before, now) {
+  const hear = (past, o, marks, at) => { const E = makeExpecting(); for (const p of past) { const H = E.hearing(p); for (const x of p.marks) H.meet(x, { quiet: true }); } const H = E.hearing({ ...o, id: null }), help = (id) => H.difference().find((d) => d.id === id)?.bits ?? 0; let then = null; marks.forEach((x, i) => { H.meet(x); if (at && i + 1 === at.n) then = help(at.id); }); return { all: H.difference(), then, help }; };
+  const first = hear(before, now, now.marks).all.sort((a, b) => b.bits - a.bits)[0], a = first?.bits > 0 && before.find((p) => p.id === first.id), n = a ? Math.min(Math.floor(a.marks.length / 2), now.marks.length) : 0; if (!n) return null;
+  const half = Math.floor(a.marks.length / 2), here = hear(before, now, now.marks.slice(0, n), { id: a.id, n }).then, own = Math.max(0, hear(before.map((p) => (p === a ? { ...a, marks: a.marks.slice(0, half) } : p)), a, a.marks.slice(half, half + n)).help(a.id));
+  const others = before.filter((p) => p !== a && p.source !== a.source).reduce((m, p) => Math.max(m, hear(before.filter((q) => q !== p), p, p.marks.slice(0, n)).help(a.id)), 0);
+  return here > (own + others) / 2 ? { id: a.id, source: a.source, bits: first.bits, here, own, others } : null;
+}
+const asMet = (o) => ({ id: o.id, source: o.source, medium: o.medium, possible: o.possible, marks: o.events.map((e) => e.body.what) });
+/** recognise(h, { medium, source }) -> what she takes the latest hearing of this for (see takes): { hearing, source, bits, here, own, others }, or null, it is new to her */
 export function recognise(h, { medium, source } = {}) {
   const all = past(h), o = all.findLast((x) => x.medium === medium && x.source === source); if (!o) return null;
-  const r = again(all, o).recognises(), p = r && all.find((x) => x.id === r.id); return p ? { hearing: p.id, source: p.source, bits: r.bits, others: r.others } : null;
+  const r = takes(all.filter((x) => x.nth < o.nth).map(asMet), asMet(o)); if (!r) return null; const { id, ...rest } = r; return { hearing: id, ...rest };
 }
 /** expects(h, { medium, possible, after }) -> what she expects next after these marks: each with its chance, likeliest first; how far each hearing is believed; and the past hearings awake for it, on which it rests */
 export function expects(h, { medium, possible, after = [] } = {}) {
