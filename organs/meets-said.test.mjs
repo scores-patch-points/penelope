@@ -9,9 +9,16 @@ const say = (h, source, list) => { const o = P.weave(h, { cell: "INS·Figure", k
 test("the things spoken of come by role, whatever order the language puts them in", () => assert.deepEqual(spokenOf(M("a", "b", "c")).map((n) => n.lemma), spokenOf(M("a", "b", "c", ["n1", "n2", "n0"])).map((n) => n.lemma)));
 test("clauses janus split from their names are met by those names, once each, and only what is new is met again", () => {
   const h = fresh(), lines = [M("sow", "bonde", "korn"), M("sell", "bonde", "korn")]; say(h, "ann", lines); assert.ok(P.entries(h).some((e) => e.kind === "clause" && e.body.split), "the log holds them split, as in the chat");
-  assert.equal(saidEvents(worded(P.entries(h)), { source: "ann" }).length, 4); const a = meetsSaid(h, { source: "ann", as: "talk 1" }); assert.deepEqual(a.wrote.map((e) => e.body.what), ["korn", "bonde", "korn", "bonde"].map((_, i) => spokenOf(lines[i >> 1])[i % 2].lemma)); assert.equal(a.takes, null);
-  assert.equal(meetsSaid(h, { source: "ann", as: "talk 1" }).wrote.length, 0); say(h, "ann", [M("eat", "bonde", "korn")]); const more = meetsSaid(h, { source: "ann", as: "talk 1" }).wrote; assert.deepEqual(more.map((e) => [e.body.hearing, e.body.i]), [[1, 4], [1, 5]]);
+  assert.equal(saidEvents(worded(P.entries(h)), { source: "ann" }).length, 4); const a = meetsSaid(h, { source: "ann", as: "talk 1", whose: "ann" }); assert.deepEqual(a.wrote.map((e) => e.body.what), ["korn", "bonde", "korn", "bonde"].map((_, i) => spokenOf(lines[i >> 1])[i % 2].lemma)); assert.equal(a.takes, null);
+  assert.equal(meetsSaid(h, { source: "ann", as: "talk 1", whose: "ann" }).wrote.length, 0); say(h, "ann", [M("eat", "bonde", "korn")]); const more = meetsSaid(h, { source: "ann", as: "talk 1", whose: "ann" }).wrote; assert.deepEqual(more.map((e) => [e.body.hearing, e.body.i]), [[1, 4], [1, 5]]);
   // another talk, about other things: without one she has nothing to set the first against, and does not decide
-  say(h, "bo", [M("open", "lege", "brev"), M("pay", "lege", "bank")]); assert.equal(meetsSaid(h, { source: "bo", as: "talk 2" }).takes, null);
-  say(h, "ann", lines); assert.equal(meetsSaid(h, { source: "ann", as: "talk 3" }).takes.source, "talk 1"); assert.equal(experience(h).filter((e) => e.medium === "said").length, 14);
+  say(h, "ann too", [M("open", "lege", "brev"), M("pay", "lege", "bank")]); assert.equal(meetsSaid(h, { source: "ann too", as: "talk 2", whose: "ann" }).takes, null);
+  say(h, "ann", lines); assert.equal(meetsSaid(h, { source: "ann", as: "talk 3", whose: "ann" }).takes.source, "talk 1"); assert.equal(experience(h).filter((e) => e.medium === "said").length, 14);
+});
+test("one person's talk is never known by another's, nor surprises less for it", () => {
+  const h = fresh(), story = [M("sow", "bonde", "korn"), M("sell", "bonde", "korn")], other = [M("open", "lege", "brev"), M("pay", "lege", "bank")], hear = (source, list, whose) => { say(h, source, list); return meetsSaid(h, { source, whose }); };
+  hear("a1", story, "ann"); hear("a2", other, "ann"); const bo = hear("b1", story, "bo"), alone = (() => { const g = fresh(); say(g, "b1", story); return meetsSaid(g, { source: "b1", whose: "bo" }); })();
+  assert.equal(bo.takes, null); assert.ok(bo.wrote.every((e) => e.body.awake.length === 0)); assert.deepEqual(bo.wrote.map((e) => e.body.surprisalBits), alone.wrote.map((e) => e.body.surprisalBits), "as if nobody else had spoken");
+  assert.equal(hear("x1", story).takes, null, "with nobody named, it is compared with nobody's"); assert.equal(hear("a3", story, "ann").takes.source, "a1", "her own is known");
+  hear("book", other, null); assert.equal(hear("b2", other, "bo").takes.source, "book", "a book is nobody's, and may be known by anyone");
 });
