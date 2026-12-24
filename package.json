@@ -1,0 +1,15 @@
+{
+  "license": "MIT",
+  "name": "penelope",
+  "private": true,
+  "scripts": {
+    "test": "node --test spine/*.test.mjs organs/*.test.mjs",
+    "tapestry": "node gym/check-tapestry.mjs",
+    "tapestry:stamp": "node gym/check-tapestry.mjs --stamp",
+    "handmaidens": "node gym/handmaidens.mjs",
+    "handmaidens:test": "node --test gym/handmaidens/handmaidens.test.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "description": "The keeper: DEF/EVA/REC operators (converse, derivation, say). Thin by design; stands alone: the reader, the log and the reasoner are handed to it."
+}
