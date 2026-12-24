@@ -5,9 +5,9 @@
 // difference that makes the difference. It could fail, because the next source may say otherwise. No count line is typed in, though it works out to at least two
 // agreeing sources. A source counts once, by its latest saying; names that gave one text word for word, or were
 // told to be one work (`same_work`), are one teller. Another edition nobody told her of is not detected: a typed gap, said in every answer. A saying with no source counts for nothing: nobody said it.
-// WHAT WAS LIVED COMES FIRST (the owner, 2026-12-23). A saying may carry `how`: "mine" (she lived it), "theirs" (its source lived it and says so), or nothing (somebody says it). "mine" is held at once and
-// no one else's saying moves it; "theirs" is held as theirs, when she has not lived it herself, and waits for whoever it is said of like anything told. Lived both ways: held, `notAlways`. Only what is merely
-// told goes by the test above. TYPED GAPS: whom to believe is not learned yet, so tellers still count alike; nothing upstream writes `how` yet; who is wrong or lying about their own life is believed about it.
+// HER EXPERIENCE IS THE ENCOUNTER (the owner, 2026-12-24): she does not have the experiences in a book. What happens to her is meeting data and coming to believe something about it, and that is
+// already on her log, one belief_test for each saying met: who said it, how unexpected it was, how far it moved her, where it left her. experience() reads it back. Whatever a text says was lived, in
+// the first person or not, is told by that text and judged like anything told; no mark on a saying makes it hers.
 //   Input is only the EOT meaning janus marked off (kind `clause`); this organ never reads a word or a parser row.
 //   unheard    nobody has said it            waiting    one side only, and removing a source changes the verdict ("you told me", never "I hold")
 //   held       affirmed, and survives        refused    denied, and survives          contested  sources on both sides, kept as they are
@@ -106,7 +106,7 @@ function ofSomeone(standing, one) {
 /** WHAT IS SAID OF ANYONE WAITS UNTIL THEY ARE HEARD (law 8). Only a verdict that would stand is held back; hearing them is needed, never enough.
  *  Where we cannot hear them, what was done to them or how they are may be held, marked as held without them; what they ARE, and a denial that it was done, still waits. */
 function awaited(memory, key, list, j) {
-  if (j.basis === "mine" || (j.state !== "held" && j.state !== "refused")) return j;   // what she lived is not a thing said of somebody: it waits for no one
+  if (j.state !== "held" && j.state !== "refused") return j;
   const body = memory.heard(key).filter((e) => e.body.claim ?? e.body.meaning?.arcs).at(-1)?.body, claim = body?.claim ?? body?.meaning, of = saidOf(claim); if (!of.length) return j;
   const said = new Set(list.map(voice)), missing = of.filter((r) => !memory.voicesOf(r, said).some((s) => said.has(s))); if (!missing.length) return j;
   const root = claim.arcs.find((a) => !a.from)?.to, node = new Map(claim.nodes.map((n) => [n.key, n])), pos = node.get(root)?.upos;
@@ -115,10 +115,10 @@ function awaited(memory, key, list, j) {
   return unheard_of.length ? { ...j, state: "waiting", would_be: j.state, unheard_of } : { ...j, without_them: missing };
 }
 const heard = (entries, key) => remembered(entries).heard(key);
-/** the latest saying of each source, in first-heard order; of a lived saying, the latest each way (it happened once and not another time: both are so) */
+/** the latest saying of each source, in first-heard order */
 export function testimony(clauses, tellerOf = null) {
   const by = new Map();
-  for (const c of clauses) { const how = c.body.how === "mine" || c.body.how === "theirs" ? c.body.how : null; by.set(how ? `${c.body.source}|${c.body.polarity}` : c.body.source, { source: c.body.source, polarity: c.body.polarity, observation: c.body.observation, clause: c.id, ...(how ? { how } : {}), ...(tellerOf && tellerOf(c.body.source) !== c.body.source ? { teller: tellerOf(c.body.source) } : {}) }); }
+  for (const c of clauses) by.set(c.body.source, { source: c.body.source, polarity: c.body.polarity, observation: c.body.observation, clause: c.id, ...(tellerOf && tellerOf(c.body.source) !== c.body.source ? { teller: tellerOf(c.body.source) } : {}) });
   return [...by.values()];
 }
 const voice = (t) => t.teller ?? t.source;
@@ -130,9 +130,6 @@ const direction = (list) => (!list.length ? null : list.every((t) => t.polarity 
  *  source" is a perspective that trusts every other source; the verdict survives if the claim holds under each such perspective. `under` is the
  *  claim's label: every minimal set of sources it holds under. */
 export function judge(list) {
-  // WHAT WAS LIVED SETTLES IT, her own before another's, and nobody else's saying moves it (the owner, 2026-12-23: "she should believe her own experiences")
-  const mine = list.filter((t) => t.how === "mine"), theirs = list.filter((t) => t.how === "theirs"), lived = mine.length ? mine : theirs;
-  if (lived.length) { const direction = lived.some((t) => t.polarity === "affirm") ? "affirm" : "deny", with_ = lived.filter((t) => t.polarity === direction); return { state: direction === "affirm" ? "held" : "refused", direction, basis: mine.length ? "mine" : "theirs", without: [], nogoods: [], under: with_.map((t) => [t.source]), against: list.filter((t) => t.polarity !== direction).map((t) => t.source), ...(lived.some((t) => t.polarity !== direction) ? { notAlways: true } : {}) }; }
   const T = makeAtms(), claim = (p) => `claim:${p}`;
   for (const t of list) T.justify(claim(t.polarity), [T.assume(`said:${t.source}`)], "saying");
   if (list.some((t) => t.polarity === "affirm") && list.some((t) => t.polarity === "deny")) T.justify(T.FALSE, [claim("affirm"), claim("deny")], "contradiction");
@@ -224,6 +221,15 @@ export function consider(h, { read = null } = {}) {
     land(key, [previous.id], { from: previous.body.to, to: now.state, direction: now.direction, sources: said_by(testimony(memory.heard(key))), because: "whose words are at issue changed" });
   }
   return wrote;
+}
+
+/** experience(h, { key, upTo }) -> what has happened to her, in order: each saying she met and what it did to what she believed. Of one claim, or of all. Nothing a text tells of is in here as hers. */
+export function experience(h, { key = null, upTo = null } = {}) {
+  const entries = upTo == null ? P.entries(h) : P.entries(h).slice(0, upTo), was = new Map();
+  return entries.filter((e) => e.kind === "belief_test" && (key == null || e.body.key === key)).map((e) => {
+    const b = e.body, before = was.get(b.key) ?? "unheard"; was.set(b.key, b.state);
+    return { met: b.clause, key: b.key, source: b.source, polarity: b.polarity, again: b.repeat, surprisalBits: b.surprisalBits, movedBits: b.movedBits, before, after: b.state, entry: e.id };
+  });
 }
 
 /** belief(h, key, { upTo }) -> the state of one claim as the fold of the log up to a cursor (number of entries). */
