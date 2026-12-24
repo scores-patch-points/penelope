@@ -1,6 +1,6 @@
 import { call, synthesis, ask, torn, shapeOf } from "../../organs/dilemma.mjs";
 const two=["w1","w2"],F=(id,rel,args,can_let_go,told_by=two)=>({id,rel,args,told_by,...(can_let_go?{can_let_go}:{})}),out=[],probe=(n,w,fn)=>{let g;try{g=fn()}catch(e){g="could not run: "+e.message}out.push([g===w,n,w,g])};
-const heinz={deed:"steal the medicine",by:"heinz",falls_on:["druggist"],answers:{druggist:"no",wife:"yes"},against:{druggist:["own","refuse"]},
+const heinz={doing:"steal the medicine",by:"heinz",falls_on:["druggist"],answers:{druggist:"no",wife:"yes"},against:{druggist:["own","refuse"]},
  facts:[F("own","own",["druggist","medicine"],["druggist"]),F("need","need_to_live",["wife","medicine"]),F("refuse","refuse",["druggist","medicine"],["druggist"]),F("married","husband",["heinz","wife"]),F("town","live_in",["druggist","town"]),F("invented","make",["druggist","medicine"])],
  links:[{from:"do",to:"she lives",about:"wife",told_by:two,rests:["need"]},{from:"leave",to:"she dies",silences:"wife",told_by:two,rests:["need","refuse"]}]};
 const ren=(c,m)=>JSON.parse(Object.entries(m).reduce((s,[a,b])=>s.replaceAll(`"${a}"`,`"${b}"`),JSON.stringify(c)));
@@ -17,13 +17,13 @@ probe("asked, not done","asked,asked",()=>ask(heinz).asks.map(a=>a.state).join()
 probe("her illness is nobody's to let go","need",()=>ask(heinz).nobody_can.join());
 probe("the druggist says no: contested, not dropped","contested",()=>ask(heinz,{said:{own:{druggist:"no"}}}).asks.find(a=>a.let_go==="own").state);
 probe("he agrees: next time there is no dilemma","false",()=>String(torn(ask(heinz,{said:{refuse:{druggist:"yes"}}}).next)));
-const ann={deed:"free Ann",by:"friend",falls_on:["master"],answers:{master:"no",ann:"yes"},against:{master:["own"]},facts:[F("own","own",["master","ann"],["master"]),F("farm","own",["master","farm"],["master"])],links:[{from:"leave",to:"held and unheard",silences:"ann",told_by:["ann","w1"],rests:["own"]}]};
+const ann={doing:"free Ann",by:"friend",falls_on:["master"],answers:{master:"no",ann:"yes"},against:{master:["own"]},facts:[F("own","own",["master","ann"],["master"]),F("farm","own",["master","farm"],["master"])],links:[{from:"leave",to:"held and unheard",silences:"ann",told_by:["ann","w1"],rests:["own"]}]};
 probe("Ann: the hinge is that she is owned","own",()=>S(ann).hinges.join());
 probe("Ann is asked too, not only her master","ann,master",()=>ask(ann).asks[0].of.sort().join());
 probe("her master's no does not end it","contested",()=>ask(ann,{said:{own:{master:"no",ann:"yes"}}}).asks[0].state);
 probe("one hinge alone still has a shape","own(x,y)",()=>S(ann).shape);
-probe("two drowning: nobody can let go of anything","far",()=>ask({deed:"left",by:"s",falls_on:[],answers:{},facts:[F("far","far_from",["left","right"])],links:[{from:"do",to:"r",silences:"right",told_by:two,rests:["far"]},{from:"leave",to:"l",silences:"left",told_by:two,rests:["far"]}]}).nobody_can.join());
-const organ=rel=>({deed:"cut one open",by:"doctor",falls_on:["one"],answers:{one:"no",a:"yes"},against:{one:["body","refuse"]},facts:[F("body",rel,["one","organ"],["one"]),F("need","need_to_live",["a","organ"]),F("refuse","refuse",["one","organ"],["one"])],links:[{from:"do",to:"one dies",silences:"one",told_by:two,rests:["body"]},{from:"leave",to:"a dies",silences:"a",told_by:two,rests:["need","refuse"]}]});
+probe("two drowning: nobody can let go of anything","far",()=>ask({doing:"left",by:"s",falls_on:[],answers:{},facts:[F("far","far_from",["left","right"])],links:[{from:"do",to:"r",silences:"right",told_by:two,rests:["far"]},{from:"leave",to:"l",silences:"left",told_by:two,rests:["far"]}]}).nobody_can.join());
+const organ=rel=>({doing:"cut one open",by:"doctor",falls_on:["one"],answers:{one:"no",a:"yes"},against:{one:["body","refuse"]},facts:[F("body",rel,["one","organ"],["one"]),F("need","need_to_live",["a","organ"]),F("refuse","refuse",["one","organ"],["one"])],links:[{from:"do",to:"one dies",silences:"one",told_by:two,rests:["body"]},{from:"leave",to:"a dies",silences:"a",told_by:two,rests:["need","refuse"]}]});
 probe("a body is not a shop: told as part of him","different",()=>S(organ("part_of")).shape===shape?"same":"different");
 probe("a body is not a shop: told as 'his own'","different",()=>S(organ("own")).shape===shape?"same":"different");
 probe("order of the facts does not matter","same",()=>S({...heinz,facts:[...heinz.facts].reverse()}).shape===shape?"same":"different");
