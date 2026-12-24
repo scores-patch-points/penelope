@@ -20,3 +20,57 @@ Any miss is reported as a miss. Not claimed whatever comes out: that she likes i
 | 4 second hearing | 0.355, PASS | 0.289, PASS |
 She comes to expect a piece while she hears it, and more than which note follows which. On the aria the second margin is thin (its best control was 6.337 too, to three places). Nothing carries over: having met the other piece made her worse than having met it shuffled, and worse than having met nothing. She learned the notes of that piece, not anything about pieces. A likely reason, not tested: a note is kept as its own mark, so the same turn begun on another note is new to her.
 After the first run the writing was changed to put a whole piece on the log at once (one by one was slow), and two faults were mended: a wrong expectation in my own test, and the order in which her record gives the notes back. No score changed.
+
+# All of it carrying together (the owner, 2026-12-24: "Have it all carry together"; written before any score of it)
+One body of experience: every hearing of every medium feeds the same expectations. Before each event four views of it speak, and are mixed:
+- **here**: the marks themselves, in this hearing only;
+- **before**: the marks themselves, over everything met in this medium;
+- **step**: how far this mark is from the last, over everything met in this medium. Only where marks are handed over as numbers;
+- **again**: whether this is something new, the last thing met, the one before that, and so on. It names no mark, so it is shared by every medium there is.
+How much each is believed is not set by hand: each starts alike in a hearing and is believed by how well it has foretold so far, with a small share always given back to the rest (1 in n+1 after n events) so that a view can recover.
+**Materials.** The same two Bach files. And stories: the order in which named people and places come up in five literature texts of the library, already read for other work (the first five by sha256 of their path, first 600 mentions each; four to learn from, the fifth to be met). Marks only, no words used. All REUSED.
+**Tests** (200 shuffles each; "nothing" is having met nothing before):
+5. Piece to piece: a piece after the other one takes fewer bits than after at least 190 of 200 shuffles of the other, and fewer than after nothing. Both ways.
+6. Stories to music: a piece after four stories, against after the same stories each shuffled, by the same two bars. Both pieces.
+7. Music to stories: the fifth story after both pieces, against after both shuffled, by the same two bars.
+8. All together: each piece after the other piece and the four stories takes fewer bits than after nothing, and no more than 0.02 bits above the better of the two alone.
+The four views were chosen after seeing test 3 fail on these same pieces, so passing 5 shows a mend, not a discovery; 6 and 7 have never been tried.
+**Changed after test 8 was run once and 5 to 7 not at all.** 8 missed: prelude 2.394 all together, 2.255 after nothing; aria 6.200 and 6.080. **step** and **again** were counted only over everything, so other things drowned this one. Now each of the three (marks, step, again) speaks twice: from this hearing alone, and from everything met. Six views, mixed as before. No bar is changed.
+### Results of the six views: every carrying test MISSED
+| | after it | after it shuffled | after nothing |
+|---|---|---|---|
+| 5 aria to prelude | 2.251 | 2.241 (fewer than 55 of 200) | 2.247 |
+| 5 prelude to aria | 6.098 | 5.989 (0) | 6.078 |
+| 6 stories to prelude | 2.261 | 2.260 (123) | 2.247 |
+| 6 stories to aria | 6.075 | 6.071 (71) | 6.078 |
+| 7 music to story | 12.162 | 12.141 (15) | 12.126 |
+| 8 all, prelude | 2.263 | | 2.247 |
+| 8 all, aria | 6.089 | | 6.078 |
+What did improve is one piece heard by itself, by steps and returns: 3.537 to 2.247, and 6.337 to 6.078. These two pieces and these stories do not tell her about one another, and all of it speaking at once is a small harm.
+
+# Bounded by the difference it makes (the owner, 2026-12-24: "Remember that activation is bounded by DMD"; written before any score of it)
+Everything met stays; what wakes is bounded. Each past hearing is a voice of its own, believed by how well it has foretold in this hearing. Before each event they are put in the order of that belief, and the fewest are woken that leave her expecting the same next thing as all of them together would (the rule of dmdWindow in the reader's kernel/activation.js, over hearings instead of time). None may be needed; then none wakes. How far back she looks is no longer 4: a run is followed as far as it has been met before. Each entry keeps which hearings were awake.
+9. Unrelated things sleep: each piece after the other piece and the four stories, and the fifth story after both pieces and the four stories, is within 0.02 bits of what it is after nothing, or below.
+10. Related things wake (a check that carrying can work at all): the second half of each piece after its first half moved up five notes, against after that half shuffled (at least 190 of 200, and fewer than after nothing), with the other piece and the four stories met as well.
+11. What wakes is what matters: in 10 the moved half is awake at a larger share of events than any other hearing is.
+
+### First run of the bound: 9 MISSED on all three, 10 and 11 not scored in full
+Prelude 2.445 (nothing 2.230), aria 6.200 (6.038), story 12.541 (12.099). Looking inside: where a past hearing was woken the answer was worse than this hearing alone (5.60 against 4.38 bits; 6.71 against 5.97; 12.81 against 12.05). Two faults:
+- "Expects the same next thing" is too coarse a conclusion: near ties flip and change nothing that matters. Now the conclusion is the whole answer, every mark with its chance: the fewest are woken whose answer is within 1/(n+1) bits (KL) of what all of them would say, after n events. Over a hearing that adds up to no more than about ln n bits, the same schedule by which belief is given back; it is typed in.
+- Past voices thinned how the three things noticed in this hearing are weighed against each other. Now that is weighed inside each hearing, and hearings are weighed against hearings.
+**Second and last run of this design, bars unchanged.** All of this is on REUSED pieces that have now been looked at several times: a pass is a pass of the design on these, no more.
+
+### Second and last run (REUSED material)
+| 9 unrelated things sleep | bits | after nothing | bar 0.02 |
+|---|---|---|---|
+| prelude, after the aria and four texts | 2.263 | 2.230 | MISS by 0.013 |
+| aria, after the prelude and four texts | 6.100 | 6.038 | MISS by 0.042 |
+| fifth text, after both pieces and four texts | 12.083 | 12.099 | PASS |
+
+| 10 related things wake | bits | first half shuffled | nothing | |
+|---|---|---|---|---|
+| second half of the prelude | 2.569 | 2.932 (2.839 to 2.977) | 2.886 | PASS, 200 of 200 |
+| second half of the aria | 6.033 | 6.232 (6.066 to 6.312) | 6.159 | PASS, 200 of 200 |
+
+11 PASS on both: the moved first half was awake at 77% and 75% of events; the next most, 40% and 20%.
+So: what is alike carries, in another key too, and wakes most. What is not alike does not stay asleep as it should: unrelated things were awake at up to 48% of events and cost 1.5% and 1.0% more surprise on the two pieces. One piece does not help with a different piece (test 5 was not mended). The bound is a schedule typed in, not a difference found downstream; a better one would ask what the answer is for. No fresh piece has been tried.
