@@ -726,3 +726,7 @@ A reader that cannot tell which codec a sentence is in logs every reading. To ha
     PHAROS=<log folder> node organs/collapse.mjs
 
 Nothing runs this automatically.
+
+## Licence
+
+[PolyForm Noncommercial 1.0.0](LICENSE): free for personal use, research, teaching, charities and public bodies; not for commercial use.
