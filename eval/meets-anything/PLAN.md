@@ -105,3 +105,32 @@ In my own unit test a stranger was taken for one of three short things met; that
 ### The two Bach pieces again on this version (REUSED; 50 shuffles, not a bar)
 Second half after the moved first half: prelude 2.635 (nothing 2.886; least of 50 shuffles 2.900), aria 6.113 (6.159; 6.220): still carries, less strongly than before (2.569, 6.033). Unrelated: prelude 2.326 (2.230), aria 6.133 (6.038), the fifth text 12.321 (12.099): all three MISS, and worse than the bound before (2.263, 6.100, 12.083). Unrelated things now sleep more (at most 8% awake on the two pieces, was 48%) yet cost more, since they are woken at the wrong moments. The two bounds were never compared on fresh texts.
 Stopped here. The design has been changed five times in a day; the next change should wait for new music and for a decision by the owner about what a difference should matter to.
+
+# Recognised by the difference it makes (the owner: "Yeah recognition"; written before its one run on fresh texts)
+Prior art looked at first: memory research (knowing something is familiar and remembering which one it was are told apart, though whether they are two processes is disputed); latent-cause models (is this the same as before, or new?); Hegel's Phänomenologie, Vorrede and Einleitung (the familiar is not yet the known; knowing is tested against its object, and the test can change). Read as search summaries, except Hegel, read in the German.
+**Rule.** For each past hearing: how many bits worse would all of this have been foretold had she never met that one? That is the difference it makes. She takes this for the one that makes the most, if it makes more than all the others together; otherwise for something new. No number is typed in. What it would cost more past things to be met is part of the rule: the more she has met, the more it takes.
+Worked out on the 60 texts already used (DEV): the most difference is made by the right one in 38 of 40; the rule as a whole gives 32 of 40 right, no wrong one, 19 of 20 strangers new. The old rule on the same: 21, 0, 19. Also tried on them: winning again on the second half (24, 0, 16), more than twice the next (36, 0, 14; not taken, since the 2 is typed in and it takes more strangers for known).
+**Fresh, one run:** the next 30 texts by the same rule; mentions 301 to 600 of all 30, having met 1 to 300 of the first 20.
+20. Right: at least 15 of 20. 21. A wrong one: at most 1 of 20. 22. Strangers taken as new: at least 8 of 10.
+
+### Result (FRESH, one run): 20 MISS by one, 14 of 20 right. 21 PASS, no wrong one. 22 MISS by one, 7 of 10 strangers new
+Her past took fewer bits on 18 of 20 met before and 7 of 10 strangers. Where she was right she had mostly settled on it within the first 11 mentions (12 of 14).
+Hearing the part each plays and the deed beside who it is was tried on the 90 texts now used (DEV): it made her take fewer things for known (33 of 60 right against 46, no wrong one either way). Who alone is kept.
+
+# What is said, in any language (the owner: "make this work for [natural language] and everything else"; written before its one run)
+`organs/meets-said.mjs` turns clauses on the log into events by their marks alone: each thing or person spoken of (NOUN, PROPN), in the order of sentence, clause, and then from the deed outwards by role, never by the order of words, which is the language's own. The mark is what it was called (its alias). All languages are one medium, so a name that travels is met again; no language is named or tested for.
+**Material:** the 22 novels in ten languages open for work (split.json dev: ca, en, eo, es, ja, pt three each; af, fa, fi, zh one), as the whole reader read them for other work; never yet used for this. She meets the first 300 things spoken of in each. Then, one at a time, things 301 to 600: once with all 22 openings met, once with that book's own opening taken out, so that it is a stranger with rivals in its own language. One run.
+23. Right: at least 16 of 22. 24. A wrong one, its own opening met: at most 1. 25. New, its own opening not met: at least 18 of 22.
+Not tested, a gap: the same story in another language. Deeds have no identity across languages on the log (Janus session, 2026-12-24), and most things have not either.
+
+### Result (one run): 23 PASS, 17 of 22 right. 24 PASS, no wrong one. 25 MISS, 15 of 22 strangers new (needed 18)
+The book's own opening made the most difference in 22 of 22 books, in all ten languages, and took bits off in 22 of 22. The five not named were left as new (two Catalan, two Portuguese, the Persian one).
+Of the seven strangers taken for a book, six were taken for another in the same language (the Persian one for a Spanish one). When few past things share the language, whichever does stands out against all the others: she can mistake the language for the book. No change was made after this run.
+The book test reads stored parses, not the log, and so did not show a fault in the way from the log: the claim there has no names, and they had to be taken from `meaning`. Found by telling her four short stories through the real chat path, mended, and tested in organs/meets-said.test.mjs.
+Said through the chat path itself, four stories of three or four sentences (a check that it runs, not a score):
+    talk 1 | met: seat 19.9, driver 20.6, park 20.6, park 3.6, police 22.3, driver 3.7, Parks 22.8, police 2.5 | takes it for something new | in all 12
+    talk 2 | met: corn 19.9, farmer 20.6, rain 20.6, corn 3.6, corn 2.5, market 23.0, farmer 5.2 | takes it for something new | in all 23
+    talk 3 | met: bus 19.9, Parks 20.6, police 1.2, driver 1.2, seat 6.0, park 3.4 | takes it for talk 1 (83.8 bits, others 0.0) | in all 32
+    talk 4 | met: letter 19.9, doctor 20.6, bank 20.6, letter 2.1, bank 5.2, doctor 3.3 | takes it for talk 2 (1.3 bits, others 0.0) | in all 41
+
+Talk 3 is the bus story told again in other sentences, and she takes it for talk 1. Talk 4 is a stranger wrongly taken for talk 2, by 1.3 bits: with few things met, almost nothing is enough. "Parks" and "park" are two marks: the reader gave one name two forms.

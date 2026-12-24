@@ -1,0 +1,29 @@
+// penelope/organs/meets-said.mjs — WHAT IS SAID, AS SOMETHING MET (organs/meets.mjs). Clauses on the log are referents and roles, the same for every language; this gives them as events. Nothing here reads a word, names a
+// language, or looks at a capital letter: a mark is whatever the thing was called there (its alias, joined back by janus into `meaning`; `claim` is the same with no names), and is only ever compared for being the same.
+//   order   sentence, clause, then from the deed outwards by role. The order of words belongs to the language, so it is not used.
+//   what    the things and people spoken of. The part each plays and the deed were tried beside them and made her recognise less (eval/meets-anything/PLAN.md).
+// All that is said is one medium, whatever the language, so a name that travels is met again. TYPED GAPS: the same story in another language is met as new, since a thing has no identity across languages on the log but its
+// name; two people of one name are one mark here; a pronoun is left out until it is held to be someone.
+import { pharos as P } from "./outside.mjs";
+import { worded } from "./worded.mjs";
+import { meets, recognise } from "./meets.mjs";
+export const SAID = Object.freeze({ medium: "said", possible: 1e6 });   // DECLARED: how many names there could be
+const SPOKEN = new Set(["NOUN", "PROPN"]), role = (a) => String(a.panini ?? a.karaka ?? a.rel ?? "");
+/** spokenOf(meaning) -> the keys of what is spoken of in one clause or sentence, from the deed outwards, by role */
+export function spokenOf(meaning) {
+  const node = new Map((meaning?.nodes ?? []).map((n) => [n.key, n])), under = new Map(), out = [], seen = new Set(); for (const a of meaning?.arcs ?? []) (under.get(a.from ?? null) ?? under.set(a.from ?? null, []).get(a.from ?? null)).push(a);
+  const by = (a, b) => (role(a) < role(b) ? -1 : role(a) > role(b) ? 1 : String(a.to).localeCompare(String(b.to), "en", { numeric: true })), go = (k) => { if (seen.has(k)) return; seen.add(k); const n = node.get(k); if (n && SPOKEN.has(n.upos) && n.lemma) out.push(n); for (const a of [...(under.get(k) ?? [])].sort(by)) go(a.to); };
+  for (const a of under.get(null) ?? []) go(a.to); return out;
+}
+/** saidEvents(entries, { source }) -> [{ at, what }]: what one source spoke of, in the order it was said. An embedded clause stands on the log twice, inside its sentence and by itself: each thing is given once */
+export function saidEvents(entries, { source = null } = {}) {
+  const gone = P.takenBack(entries), nth = new Map(), by = new Map(); for (const e of entries) { if (e.kind === "observation") nth.set(e.id, nth.size); if (e.kind === "clause" && !gone.has(e.id) && !gone.has(e.body.observation) && (source === null || e.body.source === source)) by.set(e.addr, e); }
+  const place = (e) => { const [i, j] = e.addr.split(":").slice(-2).map(Number); return [nth.get(e.body.observation) ?? 0, i, j]; }, given = new Set(), out = [];
+  for (const { e, p } of [...by.values()].map((e) => ({ e, p: place(e) })).sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1] || a.p[2] - b.p[2])) for (const n of spokenOf(e.body.meaning)) { const at = `${e.body.observation}:${p[1]}:${n.key}`; if (!given.has(at)) { given.add(at); out.push({ at, what: n.lemma }); } }
+  return out;
+}
+/** meetsSaid(h, { source, as }) -> what this source has said that she has not yet met, met now; and what she takes it for. `as` names the occasion (a talk, a book), so that one source can be met more than once */
+export function meetsSaid(h, { source, as = source } = {}) {
+  const entries = worded(P.entries(h)), had = new Set(entries.filter((e) => e.kind === "met" && e.body.medium === SAID.medium).map((e) => e.body.at)), fresh = saidEvents(entries, { source }).filter((e) => !had.has(e.at));
+  return { wrote: meets(h, { ...SAID, source: as, events: fresh, goOn: true }), takes: recognise(h, { ...SAID, source: as }) };
+}

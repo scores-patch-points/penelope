@@ -1,5 +1,5 @@
-// PLAN.md's tests 16 to 19 (12 to 15 ran before recognising was parted from waking). node recognise.mjs <fresh.json> <k> <n>: the k-th of every n texts to be met
+// PLAN.md's tests 20 to 22 (12 to 19 ran on earlier rules, see PLAN.md). node recognise.mjs <fresh.json> <k> <n>: the k-th of every n texts to be met
 import fs from "node:fs"; import { makeExpecting } from "../../organs/meets.mjs";
-const [file, k, n] = process.argv.slice(2), T = JSON.parse(fs.readFileSync(file)), known = T.slice(0, 20), met = [...Array(10).keys(), 20, 21, 22, 23, 24], open = (t) => ({ medium: "mentions", possible: 10000, id: t.name });
+const [file, k, n] = process.argv.slice(2), T = JSON.parse(fs.readFileSync(file)), known = T.slice(0, 20), met = T.map((_, i) => i), open = (t) => ({ medium: "mentions", possible: 10000, id: t.name });
 const hear = (t, past) => { const E = makeExpecting(); for (const b of past) { const H = E.hearing(open(b)); for (const w of b.x.slice(0, 300)) H.meet(w, { quiet: true }); } const H = E.hearing({ ...open(t), id: "this" }); let bits = 0, since = 0, took = null; t.x.slice(300).forEach((w, i) => { bits += H.meet(w).surprisalBits; const r = H.recognises()?.id ?? null; if (r !== took) { took = r; since = i + 1; } }); return { bits: bits / 300, took, since }; };
 met.filter((_, i) => i % +n === +k).forEach((i) => { const t = T[i], a = hear(t, known), b = hear(t, []); console.log(JSON.stringify({ i, name: t.name, met: i < 20, took: a.took, right: a.took === (i < 20 ? t.name : null), since: a.since, with: a.bits, without: b.bits })); });
