@@ -163,3 +163,16 @@ A sixth meeting (DEV, 5 lives of 4 met, parts of 100 marks; stopped part-way: to
     joined | third: right 11 17 wrong 1 | not met, new 13 15
     apart | third: right 10 17 wrong 0 | not met, new 13 15
 COST, a real limit: she goes through all she has met again for each question. 20 meetings of 100 marks took many minutes on a busy machine. Before this is in the chat it needs either an index or the answers kept on the log.
+
+# Short talks, and what it costs in time (written before its one run)
+**Found (DEV):** the rule of tests 26 to 34 was only ever tried on 200 marks and more. In lives of 12 short talks (8 texts, 4 met twice) it made 16, 17, 15 and 12 things out of more than one text at 10, 20, 40 and 80 marks a talk. In a chat that would run two people's talks together. It weighed only the first half of what was said.
+**The rule now (`takes`):** what the two do for each other must be theirs alone: more than that one does for anything else met and the next best does here put together, and the same the other way about, each pair over as many events as the shorter has, and past the bits it takes to say which two of all she has met are being called one, log2 of the number of pairs. The halves are gone. DEV: 4, 4, 3 and 3 things mixed; met twice and joined 21, 21, 21 and 28 of 44 (before: 25, 27, 28, 31). Third meeting 50 of 60, 1 wrong, 89 of 90 new; four met 76 of 80, 0 wrong, 113 of 120 new; without the price, twenty met 54 of 60 and 87 of 90, and the ten-language novels 16 and 20 of 22.
+**Speed:** how well one thing foretells another rests on those two alone, so each pair is worked out once and kept while the program runs. The same answers (to 1e-12 of a bit) as going through all of it again.
+**Material:** 148 texts of the opened collection not used before (hash of "round 6"): 88 for short talks, 60 for a third meeting. One run.
+35. 20 marks a talk: at most 6 things mixed; joined rightly at least 18 of 44. 36. 80 marks: at most 5; at least 25 of 44. 37. Third meeting, parts of 200: right at least 48 of 60, wrong at most 2. 38. Not met: new at least 81 of 90.
+
+### Result (one run): 37 and 38 PASS; 35 and 36 MISS
+20 marks a talk: 1 thing mixed (at most 6: held), 11 of 44 joined rightly (18 needed: missed). 80 marks: 3 mixed (at most 5: held), 22 of 44 joined (25 needed: missed). So she hardly ever runs two talks together, and often does not know a short talk for a repeat. Nothing was changed after this run.
+Third meeting: 36 of 40 right, 0 wrong; 56 of 60 not met are new; second meetings joined 38 of 40, none mixed. Bars 37 and 38 were written for 60 and 90 cases by mistake; there are 40 and 60. In the same proportion they are 32 and 54, with at most 1 wrong.
+Time on a busy machine, talks of 40 marks: with 20 talks met, a new talk 1.2 s and a further saying in it 0.04 s; with 40 met, 16 s and 0.01 s. Still too slow at the start of a talk for a long life.
+
