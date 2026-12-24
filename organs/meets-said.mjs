@@ -6,7 +6,7 @@
 // name; two people of one name are one mark here; a pronoun is left out until it is held to be someone.
 import { pharos as P } from "./outside.mjs";
 import { worded } from "./worded.mjs";
-import { meets, recognise } from "./meets.mjs";
+import { meets, recognise, known } from "./meets.mjs";
 export const SAID = Object.freeze({ medium: "said", possible: 1e6 });   // DECLARED: how many names there could be
 const SPOKEN = new Set(["NOUN", "PROPN"]), role = (a) => String(a.panini ?? a.karaka ?? a.rel ?? "");
 /** spokenOf(meaning) -> the keys of what is spoken of in one clause or sentence, from the deed outwards, by role */
@@ -19,11 +19,17 @@ export function spokenOf(meaning) {
 export function saidEvents(entries, { source = null } = {}) {
   const gone = P.takenBack(entries), nth = new Map(), by = new Map(); for (const e of entries) { if (e.kind === "observation") nth.set(e.id, nth.size); if (e.kind === "clause" && !gone.has(e.id) && !gone.has(e.body.observation) && (source === null || e.body.source === source)) by.set(e.addr, e); }
   const place = (e) => { const [i, j] = e.addr.split(":").slice(-2).map(Number); return [nth.get(e.body.observation) ?? 0, i, j]; }, given = new Set(), out = [];
-  for (const { e, p } of [...by.values()].map((e) => ({ e, p: place(e) })).sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1] || a.p[2] - b.p[2])) for (const n of spokenOf(e.body.meaning)) { const at = `${e.body.observation}:${p[1]}:${n.key}`; if (!given.has(at)) { given.add(at); out.push({ at, what: n.lemma }); } }
+  for (const { e, p } of [...by.values()].map((e) => ({ e, p: place(e) })).sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1] || a.p[2] - b.p[2])) for (const n of spokenOf(e.body.meaning)) { const at = `${e.body.observation}:${p[1]}:${n.key}`; if (!given.has(at)) { given.add(at); out.push({ at, what: n.lemma, language: e.body.language ?? null }); } }
   return out;
 }
-/** meetsSaid(h, { source, as }) -> what this source has said that she has not yet met, met now; and what she takes it for. `as` names the occasion (a talk, a book), so that one source can be met more than once. `whose`: the person it belongs to; not given, it belongs to that occasion alone and is compared with nobody's; null, given on purpose, is nobody's (a book) */
-export function meetsSaid(h, { source, as = source, whose = as } = {}) {
+/** heardAs(events, met, ties) -> the same events, each heard as a thing already met when the dictionary ties the two: ties(word, language) gives the names and short meanings it has for a word, and two are tied when these meet.
+ *  Of several, the one with most ties, then the one met most often, then by its mark. Tied to nothing, it is its own. How it was said is kept beside it (`called`). GAP: where the dictionary gives its meanings in one language, that one stands in the middle */
+export function heardAs(events, met, ties) {
+  const by = new Map(); for (const [mark, k] of met) for (const n of ties(k.called?.word ?? mark, k.called?.language ?? null)) (by.get(n) ?? by.set(n, []).get(n)).push(mark);
+  return events.map(({ at, what, language }) => { const c = new Map(); if (!met.has(what)) for (const n of ties(what, language)) for (const m of by.get(n) ?? []) c.set(m, (c.get(m) ?? 0) + 1); const best = [...c].sort((a, b) => b[1] - a[1] || met.get(b[0]).times - met.get(a[0]).times || (a[0] < b[0] ? -1 : 1))[0]; return { at, what: best?.[0] ?? what, called: { word: what, language } }; });
+}
+/** meetsSaid(h, { source, as }) -> what this source has said that she has not yet met, met now; and what she takes it for. `as` names the occasion (a talk, a book), so that one source can be met more than once. `whose`: the person it belongs to; not given, it belongs to that occasion alone and is compared with nobody's; null, given on purpose, is nobody's (a book). `ties`: the dictionary, handed in (see heardAs); without it a word is only itself */
+export function meetsSaid(h, { source, as = source, whose = as, ties = null } = {}) {
   const entries = worded(P.entries(h)), had = new Set(entries.filter((e) => e.kind === "met" && e.body.medium === SAID.medium).map((e) => e.body.at)), fresh = saidEvents(entries, { source }).filter((e) => !had.has(e.at));
-  return { wrote: meets(h, { ...SAID, source: as, events: fresh, goOn: true, whose }), takes: recognise(h, { ...SAID, source: as, whose }) };
+  return { wrote: meets(h, { ...SAID, source: as, events: ties ? heardAs(fresh, known(h, { medium: SAID.medium, whose }), ties) : fresh, goOn: true, whose }), takes: recognise(h, { ...SAID, source: as, whose }) };
 }

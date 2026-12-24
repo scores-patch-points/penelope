@@ -22,3 +22,8 @@ test("one person's talk is never known by another's, nor surprises less for it",
   assert.equal(hear("x1", story).takes, null, "with nobody named, it is compared with nobody's"); assert.equal(hear("a3", story, "ann").takes.source, "a1", "her own is known");
   hear("book", other, null); assert.equal(hear("b2", other, "bo").takes.source, "book", "a book is nobody's, and may be known by anyone");
 });
+test("a story told again in another language is known when the dictionary ties the words, and not without it", () => {
+  const tied = { bonde: "farmer", korn: "grain", bauer: "farmer", getreide: "grain", lege: "doctor", brev: "letter", bank: "bank" }, ties = (w) => new Set([w, tied[w]].filter(Boolean)), go = (ties) => { const h = fresh(), hear = (source, list) => { say(h, source, list); return meetsSaid(h, { source, whose: "ann", ties }); };
+    hear("a", [M("sow", "bonde", "korn"), M("sell", "bonde", "korn")]); hear("b", [M("open", "lege", "brev"), M("pay", "lege", "bank")]); return hear("c", [M("saen", "bauer", "getreide"), M("verkaufen", "bauer", "getreide")]); };
+  const w = go(ties); assert.equal(w.takes.source, "a"); assert.deepEqual([...new Set(w.wrote.map((e) => e.body.called.word))].sort(), ["bauer", "getreide"]); assert.equal(go(null).takes, null);
+});

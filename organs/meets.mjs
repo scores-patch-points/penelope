@@ -89,7 +89,7 @@ export function meets(h, { medium, possible, source, events, goOn = false, whose
   for (const [name, cell] of [[KIND, CELL], [OPEN, "INS·Ground"]]) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } });
   const every = past(h), all = theirs(every, whose), last = all.at(-1), more = goOn && last?.medium === medium && last.source === source && (last.whose ?? null) === whose ? last : null, H = more ? again(all, more) : lived(all).hearing({ medium, possible }), from = more?.events.length ?? 0;
   const o = more ?? (() => { const nth = every.length + 1, hearing = all.filter((o) => o.medium === medium && o.source === source).length + 1, e = P.weave(h, { cell: "INS·Ground", kind: OPEN, addr: `${OPEN}:${nth}`, of: all.length ? [all.at(-1).id] : [], body: { nth, medium, possible, source, hearing, ...(whose === null ? {} : { whose }) } }); return { ...e.body, id: e.id }; })();
-  P.weaveMany(h, events.map(({ at, what }, k) => ({ cell: CELL, kind: KIND, addr: `${KIND}:${o.nth}:${from + k}`, of: [o.id], body: { of: o.id, medium, source, hearing: o.hearing, i: from + k, at, what, ...told(H.meet(what, { measure: true })) } })));
+  P.weaveMany(h, events.map(({ at, what, called }, k) => ({ cell: CELL, kind: KIND, addr: `${KIND}:${o.nth}:${from + k}`, of: [o.id], body: { of: o.id, medium, source, hearing: o.hearing, i: from + k, at, what, ...(called ? { called } : {}), ...told(H.meet(what, { measure: true })) } })));
   return past(h).find((x) => x.id === o.id).events.slice(from);
 }
 /** takes(before, now) -> which of the things met before she takes this for, or null: it is new to her. Each is { id, source, medium, possible, marks }.
@@ -126,6 +126,10 @@ export function things(hearings) {
   return all;
 }
 const asMet = (o) => ({ id: o.id, source: o.source, medium: o.medium, possible: o.possible, marks: o.events.map((e) => e.body.what) });
+/** known(h, { medium, whose }) -> the marks met that may wake for this person: mark -> { times, called: how it was first said, where that was kept } */
+export function known(h, { medium, whose = null } = {}) {
+  const m = new Map(); for (const o of theirs(past(h), whose)) if (o.medium === medium) for (const e of o.events) { const k = m.get(e.body.what) ?? m.set(e.body.what, { times: 0, called: e.body.called ?? null }).get(e.body.what); k.times++; } return m;
+}
 /** recognise(h, { medium, source }) -> what she takes the latest hearing of this for (see takes): { hearing: the first one of that thing, source, rests: all of them, bits, others }, or null, it is new to her */
 export function recognise(h, { medium, source, whose = null } = {}) {
   const all = theirs(past(h), whose), o = all.findLast((x) => x.medium === medium && x.source === source && (x.whose ?? null) === whose); if (!o) return null;
