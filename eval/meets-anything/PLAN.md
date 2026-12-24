@@ -205,3 +205,5 @@ A hearing belongs to somebody (`whose`) or to nobody (a book). Somebody's wakes 
 Alice: the right passage helps most in 48 of 48; said to be the same, rightly 33, a wrong passage 0, the other story 0. Gulliver: a passage of Gulliver helps most in 23 of 24, 5 said to be the same (whichever passage of Gulliver), none said to be Alice. Only the other story met: 72 of 72 new. The files had already lost Gutenberg's marks, so places are counted over the whole file.
 So she never says it wrongly here, and stays silent in 15 of 48. Two stories only, both full of names; English in the middle of the dictionary. de-19778, it-28371 and fr-17640 are now used and are DEV from here on; the other sealed books were not opened.
 
+
+The dictionary's tie is now in organs/meets-said.mjs (heardAs; meetsSaid's `ties`), as in tests 43 to 51 but that a word already met as itself stays itself; tested with a small made-up dictionary, not scored again. The door does not hand its dictionary in yet, so in the chat a word is still only itself.
