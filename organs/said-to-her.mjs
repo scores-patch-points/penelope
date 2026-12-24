@@ -6,8 +6,9 @@
 //   bare_word           one word alone, whatever the reader made of it ("goodbye", "hi")
 //   to_you              the one spoken to (Person=2, PronType=Prs) takes part in what the head says, nothing is asked, and nobody else is in it: no third-person pronoun,
 //                       no name ("thank you", "see you tomorrow", "nice to meet you")
-// THE BELIEF is that the saying is said TO her (`meets`) when any sign is there. It decides nothing about what to answer: whoever answers looks for what people have
-// answered to such a saying, and when nothing fitting is found she says she has nothing to say to it. With only `to_you` the saying may still be a claim about her
+// THE BELIEF is that the saying is said TO her (`meets`) when any sign is there. It decides nothing about what to answer. No reply is borrowed for it (owner, 2026-12-24):
+// what the person wants, and what would really fill that place, is to be reasoned out from the ground that she is a chatbot and someone has just said this to her; until
+// that is built she says she has nothing to say to it. With only `to_you` the saying may still be a claim about her
 // ("you are kind" has no object 'you' and is not caught; "I trust you" is): the claim is still on the log, and this belief stands beside it.
 // NOT DONE: a language whose reader marks no Person; weights are not measured.
 export const SAID_TO_KINDS = Object.freeze({ said_to_her: "REC·Figure" });
