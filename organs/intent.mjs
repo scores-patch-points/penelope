@@ -51,6 +51,7 @@ export function believeIntent(signs) {
 
 /** noteIntent(P, h, { observation, belief }) -> the two entries woven on her log: the test (the signs) and where it left her. */
 export function noteIntent(P, h, { observation, belief }) {
+  for (const [kind, cell] of Object.entries(INTENT_KINDS)) if (!P.hasKind(h, kind)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } }); // her own kinds, declared on the log before the first entry of each
   const test = P.weave(h, { cell: INTENT_KINDS.intent_test, kind: "intent_test", addr: `intent_test:${observation}`, of: [observation], body: { observation, signs: belief.signs, counts: belief.counts } });
   const state = P.weave(h, { cell: INTENT_KINDS.intent, kind: "intent", addr: `intent:${observation}`, of: [observation, test.id], body: { observation, intent: belief.intent, state: belief.state, about: belief.about } });
   return [test, state];
