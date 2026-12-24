@@ -28,8 +28,22 @@ export function heardAs(events, met, ties) {
   const by = new Map(); for (const [mark, k] of met) for (const n of ties(k.called?.word ?? mark, k.called?.language ?? null)) (by.get(n) ?? by.set(n, []).get(n)).push(mark);
   return events.map(({ at, what, language }) => { const c = new Map(); if (!met.has(what)) for (const n of ties(what, language)) for (const m of by.get(n) ?? []) c.set(m, (c.get(m) ?? 0) + 1); const best = [...c].sort((a, b) => b[1] - a[1] || met.get(b[0]).times - met.get(a[0]).times || (a[0] < b[0] ? -1 : 1))[0]; return { at, what: best?.[0] ?? what, called: { word: what, language } }; });
 }
+/** recall(h, { source, whose, takes }) -> the words of the thing met before that brought it back: { text, at (when they were said), source, whose, saying }, or null. Said once: that this talk is that thing goes on the log (`recognised`,
+ *  resting on both hearings and on the saying), and what stands there already is not new to say. Of all the sayings of that thing, the one whose things, met again in this talk, had surprised her most when she met them there; of
+ *  equals, the first said. The words are the bytes that were kept, never put together here. What was taken back is not recalled; a saying whose words were not kept is passed over */
+export function recall(h, { source, whose = null, takes }) {
+  const E = P.entries(h), gone = P.takenBack(E), by = new Map(E.map((e) => [e.id, e])), now = E.findLast((e) => e.kind === "hearing" && e.body.medium === SAID.medium && e.body.source === source && (e.body.whose ?? null) === whose); if (!now) return null;
+  if (E.some((e) => e.kind === "recognised" && e.body.hearing === now.id && takes.rests.includes(e.body.as))) return null;
+  const met = E.filter((e) => e.kind === "met"), here = new Set(met.filter((e) => e.body.of === now.id).map((e) => e.body.what)), sayings = new Map();
+  for (const e of met) { if (e.body.of === now.id || !takes.rests.includes(e.body.of) || !here.has(e.body.what)) continue; const o = by.get(e.body.at.split(":")[0]), kept = by.get(o?.body.held); if (!kept?.body.blob || gone.has(o.id) || gone.has(kept.id)) continue; const s = sayings.get(o.id) ?? sayings.set(o.id, { o, kept, hearing: e.body.of, bits: 0 }).get(o.id); s.bits += e.body.surprisalBits; }
+  const best = [...sayings.values()].reduce((a, b) => (a && a.bits >= b.bits ? a : b), null); if (!best) return null; const words = P.getBlob(h, best.kept.body.blob); if (words == null) return null;
+  if (!P.hasKind(h, "recognised")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:recognised", body: { name: "recognised", cell: "SYN·Figure" } });
+  const was = by.get(best.hearing); P.weave(h, { cell: "SYN·Figure", kind: "recognised", addr: `recognised:${now.body.nth}:${was.body.nth}`, of: [now.id, was.id, best.o.id], body: { hearing: now.id, as: was.id, saying: best.o.id, bits: takes.bits } });
+  return { text: Buffer.from(words).toString("utf8"), at: best.kept.at, source: was.body.source, whose: was.body.whose ?? null, saying: best.o.id };
+}
 /** meetsSaid(h, { source, as }) -> what this source has said that she has not yet met, met now; and what she takes it for. `as` names the occasion (a talk, a book), so that one source can be met more than once. `whose`: the person it belongs to; not given, it belongs to that occasion alone and is compared with nobody's; null, given on purpose, is nobody's (a book). `ties`: the dictionary, handed in (see heardAs); without it a word is only itself */
 export function meetsSaid(h, { source, as = source, whose = as, ties = null } = {}) {
   const entries = worded(P.entries(h)), had = new Set(entries.filter((e) => e.kind === "met" && e.body.medium === SAID.medium).map((e) => e.body.at)), fresh = saidEvents(entries, { source }).filter((e) => !had.has(e.at));
-  return { wrote: meets(h, { ...SAID, source: as, events: ties ? heardAs(fresh, known(h, { medium: SAID.medium, whose }), ties) : fresh, goOn: true, whose }), takes: recognise(h, { ...SAID, source: as, whose }) };
+  const wrote = meets(h, { ...SAID, source: as, events: ties ? heardAs(fresh, known(h, { medium: SAID.medium, whose }), ties) : fresh, goOn: true, whose }); const takes = recognise(h, { ...SAID, source: as, whose });
+  return { wrote, takes, recalls: takes && recall(h, { source: as, whose, takes }) };
 }
