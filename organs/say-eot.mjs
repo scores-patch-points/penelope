@@ -84,6 +84,12 @@ export async function saidOf(rule, fact, W) {
     delete r._k; }
   const C = W?.constructions, subj = idOf.get(`f${fs_.id}`), pred = idOf.get(`r${rp.id}`);
   if (!C) { gaps.push({ gap: "no_constructions", language: W?.code ?? null }); return { rows, gaps }; }
+  // THE TELLER'S OWN AGREEMENT IS THE WITNESS. Where the word that carried the finite marks in the told clause ("is" in "Socrates is a man") shows a value the reader
+  // gave the subject differently (an unmet name read by its ending), the told sentence is how the teller wrote it: the subject takes the told value, and it is said.
+  { const told = [fp, ...F.filter((r) => r.head === fp.id && ["aux", "cop"].includes(base(r)))].find((r) => featOf(r, "VerbForm") === "Fin"), S = rows.find((r) => r.id === subj);
+    if (told && S) { const pairs = String(S.feats || "_").split("|").filter((x) => x.includes("=")).map((x) => x.split("=")), fixed = [];
+      for (const kv of pairs) { const v = featOf(told, kv[0]); if (v && v !== kv[1]) { fixed.push({ feature: kv[0], read: kv[1], told: v }); kv[1] = v; } }
+      if (fixed.length) { S.feats = pairs.map((kv) => kv.join("=")).join("|"); gaps.push({ gap: "subject_read_against_told_agreement", word: S.lemma, fixed }); } } }
   const before = new Map(rows.map((r) => [r.id, r.feats])), changed = Z.agreeFrom(rows, subj, C);
   for (const c of changed) if (c.assumed) gaps.push({ gap: "agreement_assumed", word: rows.find((r) => r.id === c.id)?.lemma ?? null, features: c.assumed, why: "the new subject does not carry these; the usual value beside a subject of its class was written (a name ending in ? has no usual value and was left as it stood)" });
   // a predicate noun whose number changed: the determiner such a noun usually has, or none
