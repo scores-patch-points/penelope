@@ -54,3 +54,7 @@ The owner has since said these are not rules but the seed: Tao first, then left 
 The fourth build, with one thing added: what was lived comes first, her own before another's, and nobody else's saying moves it. What is only told still goes by the test of losing any one teller, until whom to believe has been learned from experience.
 Attacks again on this version: 39 hold, 7 break, the same seven. Dilemmas: 43 hold, 3 break (15/2, 18/1, 10/0). Her own tests: 160 pass, none fail. The four tests this law had broken are about a thing (a car, a budget); two with no part in the claim now say in them that it cannot be heard, and what they expect is unchanged.
 Nothing upstream writes `speaks_as`, `cannot_be_heard`, `how` or `dilemma` yet, so in the chat today it changes no answer (six sayings compared). It does mean that a claim about somebody, told by any number of others, waits until they are heard.
+
+## Corrected the same day (2026-12-24, the owner)
+"We don't really want her thinking she has the experiences in the book. The experiences she has are encountering data and creating beliefs about it." (typing mended)
+So "what was lived comes first" is taken out. A saying can no longer be marked as lived, by her or by its teller: what a text tells of is told. Her own experience is each saying she met and what it did to what she believed, which her log already kept; `experience()` in organs/beliefs.mjs reads it back. Learning whom to believe is to be done from that record.
