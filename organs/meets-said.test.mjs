@@ -11,5 +11,7 @@ test("clauses janus split from their names are met by those names, once each, an
   const h = fresh(), lines = [M("sow", "bonde", "korn"), M("sell", "bonde", "korn")]; say(h, "ann", lines); assert.ok(P.entries(h).some((e) => e.kind === "clause" && e.body.split), "the log holds them split, as in the chat");
   assert.equal(saidEvents(worded(P.entries(h)), { source: "ann" }).length, 4); const a = meetsSaid(h, { source: "ann", as: "talk 1" }); assert.deepEqual(a.wrote.map((e) => e.body.what), ["korn", "bonde", "korn", "bonde"].map((_, i) => spokenOf(lines[i >> 1])[i % 2].lemma)); assert.equal(a.takes, null);
   assert.equal(meetsSaid(h, { source: "ann", as: "talk 1" }).wrote.length, 0); say(h, "ann", [M("eat", "bonde", "korn")]); const more = meetsSaid(h, { source: "ann", as: "talk 1" }).wrote; assert.deepEqual(more.map((e) => [e.body.hearing, e.body.i]), [[1, 4], [1, 5]]);
-  say(h, "ann", lines); assert.equal(meetsSaid(h, { source: "ann", as: "talk 2" }).takes.source, "talk 1"); assert.equal(experience(h).filter((e) => e.medium === "said").length, 10);
+  // another talk, about other things: without one she has nothing to set the first against, and does not decide
+  say(h, "bo", [M("open", "lege", "brev"), M("pay", "lege", "bank")]); assert.equal(meetsSaid(h, { source: "bo", as: "talk 2" }).takes, null);
+  say(h, "ann", lines); assert.equal(meetsSaid(h, { source: "ann", as: "talk 3" }).takes.source, "talk 1"); assert.equal(experience(h).filter((e) => e.medium === "said").length, 14);
 });

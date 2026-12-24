@@ -90,19 +90,26 @@ export function meets(h, { medium, possible, source, events, goOn = false } = {}
 /** takes(before, now) -> which of the things met before she takes this for, or null: it is new to her. Each is { id, source, medium, possible, marks }.
  *  The one that makes the most difference here, if it helps here more than halfway from the most it ever helped with anything else she has met to how much it helped with its own next part; all over as many events
  *  (half of what was met of it, or all there is of this if that is less). Nothing says what is ordinary for a language or a kind of thing: a past thing that merely shares it helps others as much.
- *  TYPED GAPS: what was met twice shares its difference between the two hearings, so a third meeting may be harder to know than a second; two past things and one new take three or four hearings gone through again. */
+ *  TYPED GAP: two past things and one new take three or four hearings gone through again. */
 export function takes(before, now) {
   const hear = (past, o, marks, at) => { const E = makeExpecting(); for (const p of past) { const H = E.hearing(p); for (const x of p.marks) H.meet(x, { quiet: true }); } const H = E.hearing({ ...o, id: null }), help = (id) => H.difference().find((d) => d.id === id)?.bits ?? 0; let then = null; marks.forEach((x, i) => { H.meet(x); if (at && i + 1 === at.n) then = help(at.id); }); return { all: H.difference(), then, help }; };
-  const first = hear(before, now, now.marks).all.sort((a, b) => b.bits - a.bits)[0], a = first?.bits > 0 && before.find((p) => p.id === first.id), n = a ? Math.min(Math.floor(a.marks.length / 2), now.marks.length) : 0; if (!n) return null;
+  const first = hear(before, now, now.marks).all.sort((a, b) => b.bits - a.bits)[0], a = first?.bits > 0 && before.find((p) => p.id === first.id), n = a ? Math.min(Math.floor(a.marks.length / 2), now.marks.length) : 0; if (!n || !before.some((p) => p !== a && p.source !== a.source)) return null;   // nothing else met to set it against: she cannot tell what is this one's own
   const half = Math.floor(a.marks.length / 2), here = hear(before, now, now.marks.slice(0, n), { id: a.id, n }).then, own = Math.max(0, hear(before.map((p) => (p === a ? { ...a, marks: a.marks.slice(0, half) } : p)), a, a.marks.slice(half, half + n)).help(a.id));
-  const others = before.filter((p) => p !== a && p.source !== a.source).reduce((m, p) => Math.max(m, hear(before.filter((q) => q !== p), p, p.marks.slice(0, n)).help(a.id)), 0);
+  let others = 0; for (const p of before) { if (here <= (own + others) / 2) return null; if (p !== a && p.source !== a.source) others = Math.max(others, hear(before.filter((q) => q !== p), p, p.marks.slice(0, n)).help(a.id)); }   // stops as soon as the answer cannot change
   return here > (own + others) / 2 ? { id: a.id, source: a.source, bits: first.bits, here, own, others } : null;
 }
+/** things(hearings) -> what she has met, thing by thing: each hearing in turn is joined to the one she takes it for, or else is a new thing. What she takes for one thing is one thing from then on, so being met twice makes it better
+ *  known and never sets it against itself; `rests` keeps which hearings it was made of, and nothing on the log is changed by it. TYPED GAPS: a wrong joining stays joined; gone through again from the first each time it is asked */
+export function things(hearings) {
+  const all = []; for (const o of hearings) { const same = all.find((x) => x.source === o.source && x.medium === o.medium); if (same) { same.marks = [...same.marks, ...o.marks]; same.rests.push(o.id); } else all.push({ ...o, rests: [o.id], alone: true }); }
+  for (let more = true; more;) { more = false; for (const u of [...all].reverse()) if (u.alone && all.includes(u)) { const rest = all.filter((x) => x !== u), t = rest.find((x) => x.id === takes(rest, u)?.id); if (!t) continue; const [a, b] = all.indexOf(t) < all.indexOf(u) ? [t, u] : [u, t]; a.marks = [...a.marks, ...b.marks]; a.rests.push(...b.rests); a.alone = false; all.splice(all.indexOf(b), 1); more = true; } }
+  return all;
+}
 const asMet = (o) => ({ id: o.id, source: o.source, medium: o.medium, possible: o.possible, marks: o.events.map((e) => e.body.what) });
-/** recognise(h, { medium, source }) -> what she takes the latest hearing of this for (see takes): { hearing, source, bits, here, own, others }, or null, it is new to her */
+/** recognise(h, { medium, source }) -> what she takes the latest hearing of this for (see takes): { hearing: the first one of that thing, source, rests: all of them, bits, here, own, others }, or null, it is new to her */
 export function recognise(h, { medium, source } = {}) {
   const all = past(h), o = all.findLast((x) => x.medium === medium && x.source === source); if (!o) return null;
-  const r = takes(all.filter((x) => x.nth < o.nth).map(asMet), asMet(o)); if (!r) return null; const { id, ...rest } = r; return { hearing: id, ...rest };
+  const met = things(all.filter((x) => x.nth < o.nth).map(asMet)), r = takes(met, asMet(o)); if (!r) return null; const { id, ...rest } = r; return { hearing: id, rests: met.find((t) => t.id === id).rests, ...rest };
 }
 /** expects(h, { medium, possible, after }) -> what she expects next after these marks: each with its chance, likeliest first; how far each hearing is believed; and the past hearings awake for it, on which it rests */
 export function expects(h, { medium, possible, after = [] } = {}) {

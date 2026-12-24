@@ -148,3 +148,18 @@ An error in bar 28 as written: it said 160 where there are 120 such cases (80 an
 The scoring script let a book taken out still count among "anything else she has met". Through organs/meets.mjs itself, where it does not, the few-met lives give 71 of 80, none wrong, 116 of 120 (the same texts again: a check of the code, not a second score).
 Through the chat path (a check, not a score): the bus story told again is taken for talk 1; the unrelated talk 4, taken for talk 2 before, is now new. A third telling of the bus story is NOT known: the first two tellings share the difference, and the second is counted among "anything else" the first helped with. What she has taken for one thing has to be one thing from then on: the next step.
 
+# Met a third time (written before its one run)
+**The rule:** what she takes for one thing is one thing from then on (`things`). Nothing sticks: each time she is asked, every hearing starts separate and they are joined in the light of all she has met, those that came after included. With nothing else met to set a thing against, she does not decide.
+**Tried on DEV (the 90 used texts in lives of 4 met and 2 not, three parts of 200 marks each; asked of the third part):** every hearing apart, right 34 of 60, wrong 0, new 88 of 90. Joined one after another as they come: 39, 14, 78 (two different books are joined while there is little to compare, and it sticks). The same, judged also against what came since: no change. Undecided with nothing to compare, asked again later: 43, 8, 85. Nothing sticks: 54, 1, 86, and the second meetings joined rightly 57 of 60 with none mixed. The last is taken.
+**Material:** 120 texts of the opened collection not used before (hash of "round 5" and the name; the sealed and the listed left out): 20 lives of 4 met and 2 not. 80 are met; 120 cases are of something not met. One run.
+31. Third meeting: right at least 68 of 80. 32. Wrong at most 3. 33. Not met: new at least 108 of 120. 34. Second meetings joined rightly at least 70 of 80, with at most 2 things mixed.
+
+### Result (one run): 31 to 34 all PASS
+Third meeting: 73 of 80 right, 1 wrong; 116 of 120 not met are new. Second meetings joined rightly 77 of 80, 1 thing mixed. With every hearing apart, on the same texts: 40 right, 0 wrong, 118 new.
+Through the chat path (a check): the bus story is known at its second and at its third telling, and the two unrelated stories are new.
+Two unit tests asked her to know a thing when nothing else had been met; by this rule she does not decide then, so they were given a second, unrelated thing.
+A sixth meeting (DEV, 5 lives of 4 met, parts of 100 marks; stopped part-way: too slow):
+    second meeting joined rightly 3 of 20 things mixed 1
+    joined | third: right 11 17 wrong 1 | not met, new 13 15
+    apart | third: right 10 17 wrong 0 | not met, new 13 15
+COST, a real limit: she goes through all she has met again for each question. 20 meetings of 100 marks took many minutes on a busy machine. Before this is in the chat it needs either an index or the answers kept on the log.
