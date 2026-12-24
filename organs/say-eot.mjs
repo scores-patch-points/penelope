@@ -28,7 +28,7 @@ export async function loadWriter(code = "eng") {
   const { PS } = await kernel(), dir = PS.priorsHome().dir, f = dir ? path.join(dir, `ud-grammar-${code}.json.gz`) : null;
   if (!f || !fs.existsSync(f)) { const g = { gap: "no_grammar", code, looked: f }; writers.set(code, g); return g; }
   const G = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)));
-  const W = { code, order: G.order ?? {}, forms: new Map(Object.entries(G.forms ?? {})), spaced: G.spaced !== false, giver: G.giver ?? null, sha256: G.sha256 ?? null, treebank: G.treebank ?? null };
+  const W = { code, order: G.order ?? {}, pairs: G.pairs ?? null, context: G.context ?? null, constructions: G.constructions ?? null, grammarGaps: G.gaps ?? [], forms: new Map(Object.entries(G.forms ?? {})), spaced: G.spaced !== false, giver: G.giver ?? null, sha256: G.sha256 ?? null, treebank: G.treebank ?? null };
   writers.set(code, W); return W;
 }
 
@@ -64,19 +64,79 @@ export function compose({ subj = [], pred, obj = [], aux = [], neg = [] }) {
   return out;
 }
 
+const featOf = (row, name) => String(row?.feats ?? "").split("|").map((kv) => kv.split("=")).find((x) => x[0] === name)?.[1] ?? null;
+const rowsOfRecord = (rec) => rec.surface.lines.map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".") && c[0][0] !== "#").map((c) => ({ id: +c[0], form: c[1], lemma: c[2], upos: c[3], xpos: c[4], feats: c[5], head: +c[6], deprel: c[7] }));
+
+/** saidOf(rule, fact, W) -> { rows, gaps }: A RULE'S PREDICATE SAID OF THE ONE A FACT IS ABOUT, as one new clause (every man is mortal + Socrates is a man -> Socrates is mortal).
+ *  The rule's subject is taken out and the fact's subject put in its place. What the language then requires is taken from its grammar's MEASURED constructions (the reader's
+ *  kernel learnConstructions), never typed here: the words that agree with the new subject are given the features they usually carry beside such a subject; a denial that
+ *  stood on the subject taken out (no reptile ...) is said on the clause, the way this language usually denies a clause; and a predicate noun whose number changed gets the
+ *  determiner such a noun usually has. A grammar with no constructions is the typed gap `no_constructions`: the clause is still returned, unagreed, and says so. */
+export async function saidOf(rule, fact, W) {
+  const { Z } = await kernel(), gaps = [], R = rowsOfRecord(rule), F = rowsOfRecord(fact), base = (r) => String(r.deprel).split(":")[0];
+  const rp = R.find((r) => r.head === 0), fp = F.find((r) => r.head === 0), rs = rp && R.find((r) => r.head === rp.id && base(r) === "nsubj"), fs_ = fp && F.find((r) => r.head === fp.id && base(r) === "nsubj");
+  if (!rs || !fs_) return { rows: null, gaps: [{ gap: "no_subject_read", in: !rs ? "rule" : "fact" }] };
+  const gone = subtree(R, rs.id), goneIds = new Set(gone.map((r) => r.id)), put = subtree(F, fs_.id).sort((a, b) => a.id - b.id), keep = R.filter((r) => !goneIds.has(r.id) && r.upos !== "PUNCT");
+  const denied = gone.some((r) => featOf(r, "Polarity") === "Neg" || featOf(r, "PronType") === "Neg"); // a denial carried by the subject taken out: read from the reader's features, not from a word
+  const rows = [], idOf = new Map(); for (const r of put) { idOf.set(`f${r.id}`, rows.length + 1); rows.push({ ...r, _k: `f${r.id}` }); } for (const r of keep) { idOf.set(`r${r.id}`, rows.length + 1); rows.push({ ...r, _k: `r${r.id}` }); }
+  for (const r of rows) { const fromFact = r._k[0] === "f", old = r.id; r.id = idOf.get(r._k);
+    if (fromFact) { if (old === fs_.id) { r.head = idOf.get(`r${rp.id}`); r.deprel = "nsubj"; } else r.head = idOf.get(`f${r.head}`); } else r.head = r.head === 0 ? 0 : idOf.get(`r${r.head}`) ?? idOf.get(`r${rp.id}`);
+    delete r._k; }
+  const C = W?.constructions, subj = idOf.get(`f${fs_.id}`), pred = idOf.get(`r${rp.id}`);
+  if (!C) { gaps.push({ gap: "no_constructions", language: W?.code ?? null }); return { rows, gaps }; }
+  const before = new Map(rows.map((r) => [r.id, r.feats])), changed = Z.agreeFrom(rows, subj, C);
+  for (const c of changed) if (c.assumed) gaps.push({ gap: "agreement_assumed", word: rows.find((r) => r.id === c.id)?.lemma ?? null, features: c.assumed, why: "the new subject does not carry these; the usual value beside a subject of its class was written (a name ending in ? has no usual value and was left as it stood)" });
+  // a predicate noun whose number changed: the determiner such a noun usually has, or none
+  const P = rows.find((r) => r.id === pred);
+  if (P.upos === "NOUN" && featOf(P, "Number") !== featOf({ feats: before.get(pred) }, "Number")) { const b = C.bare?.[featOf(P, "Number") ?? ""], has = rows.find((r) => r.head === pred && base(r) === "det");
+    if (b && b.rate > 0.5 && !has && b.det) rows.push({ id: rows.length + 1, form: b.det.lemma, lemma: b.det.lemma, upos: b.det.upos, xpos: "_", feats: b.det.feats || "_", head: pred, deprel: "det" });
+    else if (b && b.rate <= 0.5 && has) { const at = rows.indexOf(has); rows.splice(at, 1); const gone2 = has.id; for (const r of rows) { if (r.id > gone2) r.id -= 1; if (r.head > gone2) r.head -= 1; } } }
+  if (denied) { const D = C.deny, Pn = rows.find((r) => r.deprel === "root" || r.head === 0), kids = rows.filter((r) => r.head === Pn.id);
+    if (!D) gaps.push({ gap: "no_denial_measured", language: W.code });
+    else { const carried = kids.some((k) => ["aux", "cop"].includes(base(k)));
+      if (Pn.upos === "VERB" && !carried && D.support && featOf(Pn, "VerbForm") === "Fin") { rows.push({ id: rows.length + 1, form: D.support.lemma, lemma: D.support.lemma, upos: "AUX", xpos: "_", feats: Pn.feats, head: Pn.id, deprel: "aux" }); Pn.feats = D.support.verbFeats || "_"; }
+      for (const w of D.words) rows.push({ id: rows.length + 1, form: w.lemma, lemma: w.lemma, upos: w.upos, xpos: "_", feats: w.feats || "_", head: Pn.id, deprel: w.deprel }); } }
+  return { rows, gaps, changed };
+}
+
+/** concludeOf({ premises, about, reach, language, W }) -> { text, record, gaps }: THE CONCLUSION OF A CHAIN OF KINDS, SAID AS ONE SENTENCE in the language it was told in.
+ *  `premises` are the meaning records an inference rests on (janus names them); `about` is the lemma of the one asked about and `reach` the lemma of what was asked of it
+ *  (both read off `asked`, the question's record, when that is handed in instead).
+ *  Starting from the premise said of that one, each rule whose kind is what was last said of it is applied in turn (saidOf), until what was asked is reached. The sentence is
+ *  written from the last clause's meaning through the grammar (write). If the chain does not reach what was asked, nothing is said: the typed gap `chain_not_walked`. */
+export async function concludeOf({ premises, about = null, reach = null, asked = null, language = "eng", W }) {
+  if (asked) { const q = rowsOfRecord(asked), qp = q.find((r) => r.head === 0), qs = qp && q.find((r) => r.head === qp.id && String(r.deprel).split(":")[0] === "nsubj"); reach = reach ?? qp?.lemma ?? null; about = about ?? qs?.lemma ?? null; } // what was asked, and of whom, read off the question's own record
+  const low = (x) => String(x ?? "").toLowerCase(), base = (r) => String(r.deprel).split(":")[0], rootOf = (rows) => rows.find((r) => r.head === 0), subjOf = (rows) => { const p = rootOf(rows); return p ? rows.find((r) => r.head === p.id && base(r) === "nsubj") ?? null : null; };
+  const all = premises.map((rec) => ({ rec, rows: rowsOfRecord(rec) })).filter((x) => rootOf(x.rows) && subjOf(x.rows)), gaps = [];
+  let cur = all.find((x) => low(subjOf(x.rows).lemma) === low(about)); if (!cur) return { text: null, record: null, gaps: [{ gap: "chain_not_walked", why: "no premise is said of the one asked about" }] };
+  const used = new Set([cur]); let rec = cur.rec, said = low(rootOf(cur.rows).lemma), steps = 0;
+  while (said !== low(reach)) { const rule = all.find((x) => !used.has(x) && low(subjOf(x.rows).lemma) === said); if (!rule) return { text: null, record: null, gaps: [...gaps, { gap: "chain_not_walked", why: `no rule about ${said}` }] };
+    used.add(rule); const made = await saidOf(rule.rec, rec, W); gaps.push(...made.gaps); if (!made.rows) return { text: null, record: null, gaps };
+    rec = await recordOf(made.rows, { language }); said = low(rootOf(made.rows).lemma); steps++; }
+  if (!steps) {
+    // WHAT WAS TOLD UNDER A CONDITION, now told outright: the clause with the clauses hung on it (the condition) taken off. Read from the relation the reader gives
+    // (advcl), in any language; with nothing hung on it, what was asked is what was told and there is nothing to conclude.
+    const root = rootOf(cur.rows), hung = cur.rows.filter((r) => r.head === root.id && base(r) === "advcl"); if (!hung.length) return { text: null, record: null, gaps: [{ gap: "nothing_to_conclude", why: "what was asked is what was told" }] };
+    const off = new Set(hung.flatMap((h) => subtree(cur.rows, h.id).map((r) => r.id))), kept = cur.rows.filter((r) => !off.has(r.id) && r.upos !== "PUNCT").sort((a, b) => a.id - b.id), no = new Map(kept.map((r, i) => [r.id, i + 1]));
+    rec = await recordOf(kept.map((r) => ({ ...r, id: no.get(r.id), head: r.head === 0 ? 0 : no.get(r.head) ?? no.get(root.id) })), { language });
+  }
+  const closing = [...String(cur.rec.surface?.text ?? "").trim()].at(-1); rec.surface.text = `${rec.surface.text ?? ""}${closing ?? ""}`; // the new sentence closes as the told premise did (a statement's own stop in that script)
+  const out = await write(rec, W); return { text: out.text, record: rec, gaps: [...gaps, ...out.gaps.filter((g) => g.gap === "form_unattested")] };
+}
+
 /** recordOf(rows, { text, language }) -> an EOTRich@1 meaning record, by khora's own toEot. */
 export async function recordOf(rows, { text = null, language = "eng" } = {}) {
   const { E } = await kernel();
   const tokens = rows.map((r) => ({ id: r.id, form: r.form, lemma: r.lemma, upos: r.upos, xpos: r.xpos ?? "_", feats: r.feats ?? "_", head: r.head, deprel: r.deprel, deps: "_", misc: "_" }));
-  return E.toEot({ tokens, lines: [], comments: [], multi: [], empty: [], sentId: null, text: text ?? tokens.map((t) => t.form).join(" ") }, { language });
+  const lines = tokens.map((t) => [t.id, t.form, t.lemma, t.upos, t.xpos, t.feats, t.head, t.deprel, t.deps, t.misc].join("\t")); // the clause's own rows go with it, so a clause made here can be built on again
+  return E.toEot({ tokens, lines, comments: [], multi: [], empty: [], sentId: null, text: text ?? tokens.map((t) => t.form).join(" ") }, { language });
 }
 
 /** write(record, W) -> { text, gaps }. Through the grammar's measured order and form table; English adds the kernel's measured irregular table and regular tail. */
 export async function write(record, W) {
   if (!W || W.gap) return { text: null, gaps: [W ?? { gap: "no_grammar" }] };
-  const { E, Z } = await kernel(), gaps = [];
-  if (W.code === "eng") return { text: Z.realizeRecord(record, { forms: W.forms, params: W.order }), gaps, by: "khora kernel/eot-realize.js::realizeRecord" };
-  const rows = E.annotationFromMeaning(record), order = E.linearize(rows, W.order), byKey = new Map(rows.map((r) => [r.key, r])), toks = [];
-  for (const k of order) { const r = byKey.get(k); if (!r) continue; const f = W.forms.get(`${r.upos}|${r.lemma}|${Z.normFeats(r.feats)}`); if (f === undefined) gaps.push({ gap: "form_unattested", lemma: r.lemma, upos: r.upos }); toks.push(f ?? r.lemma); }
-  return { text: toks.join(W.spaced ? " " : ""), gaps, by: "khora kernel annotationFromMeaning + linearize, the grammar's form table" };
+  const { E, Z } = await kernel(), gaps = [...(W.grammarGaps ?? [])];
+  if (gaps.some((g) => g.gap === "treebank_has_no_lemmas")) return { text: null, gaps, by: "not written: this language's grammar was learned from sentences with no dictionary forms, so it cannot tell which word a meaning names" };
+  const text = Z.realizeRecord(record, { forms: W.forms, params: W.order, pairs: W.pairs, context: W.context, spaced: W.spaced, gaps });
+  return { text, gaps, by: "the reader's kernel/eot-realize.js::realizeRecord: the grammar's measured order, its form table, and the patterns measured from that table for a form it never attested" };
 }
