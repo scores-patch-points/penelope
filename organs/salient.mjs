@@ -20,12 +20,13 @@ const S = beside?.pick ? beside : null;   // a pharos without the referent index
 const W = picks ? await import(new URL("./pharos.mjs", LIB.startsWith("file:") ? LIB : pathToFileURL(path.resolve(LIB))).href) : P;
 
 export const CURSOR = Object.freeze({ believed_to: "SIG·Figure" });
-const NEW = ["clause", "same_referent", "retraction", "meaning_choice"];
+const NEW = ["clause", "same_referent", "retraction", "meaning_choice", "retract", "same_work"];
 const referents = (c) => (c.body.split ? c.body.meaning.nodes.map((n) => n.referent) : []);
 const ends = (s) => [s.body.a, s.body.b, ...(s.body.premises ?? []).flatMap((p) => p.split("~"))];
 
 /** bearing(h, fresh) -> { entries } that bear on the new entries, or { whole: why } */
 export function bearing(h, fresh) {
+  for (const kind of ["retract", "same_work"]) if (fresh.some((e) => e.kind === kind)) return { whole: kind }; // either can change any belief that already stands
   if (fresh.some((e) => e.kind === "meaning_choice")) return { whole: "meaning_choice" };
   if (fresh.some((e) => e.kind === "clause" && !e.body.split)) return { whole: "unsplit_clause" };
   const refs = new Set(), take = (list) => { for (const r of list) refs.add(r); };
@@ -42,7 +43,7 @@ export function bearing(h, fresh) {
   const taken = clauses.length ? S.pick(h, { obs: clauses.map((c) => c.body.observation), kind: "retraction" }) : [];
   const keys = clauses.length ? [...new Set(worded([...clauses, ...words]).filter((e) => e.kind === "clause").map((e) => e.body.key))] : [];
   const mine = keys.length ? S.pick(h, { key: keys }) : [];
-  const all = new Map([...S.pick(h, { kind: "kind" }), ...clauses, ...words, ...sayings.values(), ...taken, ...mine].map((e) => [e.id, e]));
+  const all = new Map([...S.pick(h, { kind: "kind" }), ...S.pick(h, { kind: "retract" }), ...S.pick(h, { kind: "same_work" }), ...clauses, ...words, ...sayings.values(), ...taken, ...mine].map((e) => [e.id, e]));
   return { entries: S.inOrder([...all.values()]) };
 }
 

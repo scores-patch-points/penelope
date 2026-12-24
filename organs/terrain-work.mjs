@@ -34,10 +34,10 @@ export function recordEvidence(h, items) {
   });
 }
 
-/** the evidence the log holds now: the latest entry at each address */
+/** the evidence that stands now (what was taken back does not): the latest entry at each address */
 export function evidenceIn(h) {
   const latest = new Map();
-  for (const e of P.entries(h)) if (e.kind === "terrain_evidence") latest.set(e.addr, e);
+  for (const e of P.fold(h, { kind: "terrain_evidence" }).entries) latest.set(e.addr, e);
   return [...latest.values()];
 }
 
@@ -73,9 +73,9 @@ export function induce(h, forWhom, options = {}) {
   return written;
 }
 
-/** the candidates the log holds now: the latest entry at each address */
+/** the candidates that stand now: the latest entry at each address. Whether what they rest on still stands is typed-neurons.mjs neuronsIn */
 export function candidatesIn(h) {
   const latest = new Map();
-  for (const e of P.entries(h)) if (e.kind === "terrain_candidate") latest.set(e.addr, e);
+  for (const e of P.fold(h, { kind: "terrain_candidate" }).entries) latest.set(e.addr, e);
   return [...latest.values()];
 }
