@@ -223,10 +223,13 @@ export function consider(h, { read = null } = {}) {
   return wrote;
 }
 
-/** experience(h, { key, upTo }) -> what has happened to her, in order: each saying she met and what it did to what she believed. Of one claim, or of all. Nothing a text tells of is in here as hers. */
+/** experience(h, { key, upTo }) -> what has happened to her, in order: each saying she met and what it did to what she believed, and each event of anything else she met (organs/meets.mjs). Of one claim, or of all. Nothing a text tells of is in here as hers. */
 export function experience(h, { key = null, upTo = null } = {}) {
-  const entries = upTo == null ? P.entries(h) : P.entries(h).slice(0, upTo), was = new Map();
-  return entries.filter((e) => e.kind === "belief_test" && (key == null || e.body.key === key)).map((e) => {
+  const entries = upTo == null ? P.entries(h) : P.entries(h).slice(0, upTo), was = new Map(), heard = new Map(), of = (e) => JSON.stringify([e.body.medium, e.body.source, e.body.hearing]);
+  // the events of one hearing are written at once, so the log keeps no order among them: they are given in their own
+  for (const e of entries) if (e.kind === "met") (heard.get(of(e)) ?? heard.set(of(e), []).get(of(e))).push(e); for (const l of heard.values()) l.sort((a, b) => b.body.i - a.body.i);
+  return entries.map((e) => (e.kind === "met" ? heard.get(of(e)).pop() : e)).filter((e) => (e.kind === "belief_test" && (key == null || e.body.key === key)) || (e.kind === "met" && key == null)).map((e) => {
+    if (e.kind === "met") return { met: e.id, medium: e.body.medium, source: e.body.source, at: e.body.at, surprisalBits: e.body.surprisalBits, movedBits: e.body.movedBits, entry: e.id };   // not a saying (organs/meets.mjs)
     const b = e.body, before = was.get(b.key) ?? "unheard"; was.set(b.key, b.state);
     return { met: b.clause, key: b.key, source: b.source, polarity: b.polarity, again: b.repeat, surprisalBits: b.surprisalBits, movedBits: b.movedBits, before, after: b.state, entry: e.id };
   });
