@@ -99,11 +99,31 @@ export async function saidOf(rule, fact, W) {
   return { rows, gaps, changed };
 }
 
+/** concludeOf({ premises, about, reach, language, W }) -> { text, record, gaps }: THE CONCLUSION OF A CHAIN OF KINDS, SAID AS ONE SENTENCE in the language it was told in.
+ *  `premises` are the meaning records an inference rests on (janus names them); `about` is the lemma of the one asked about and `reach` the lemma of what was asked of it
+ *  (both read off `asked`, the question's record, when that is handed in instead).
+ *  Starting from the premise said of that one, each rule whose kind is what was last said of it is applied in turn (saidOf), until what was asked is reached. The sentence is
+ *  written from the last clause's meaning through the grammar (write). If the chain does not reach what was asked, nothing is said: the typed gap `chain_not_walked`. */
+export async function concludeOf({ premises, about = null, reach = null, asked = null, language = "eng", W }) {
+  if (asked) { const q = rowsOfRecord(asked), qp = q.find((r) => r.head === 0), qs = qp && q.find((r) => r.head === qp.id && String(r.deprel).split(":")[0] === "nsubj"); reach = reach ?? qp?.lemma ?? null; about = about ?? qs?.lemma ?? null; } // what was asked, and of whom, read off the question's own record
+  const low = (x) => String(x ?? "").toLowerCase(), base = (r) => String(r.deprel).split(":")[0], rootOf = (rows) => rows.find((r) => r.head === 0), subjOf = (rows) => { const p = rootOf(rows); return p ? rows.find((r) => r.head === p.id && base(r) === "nsubj") ?? null : null; };
+  const all = premises.map((rec) => ({ rec, rows: rowsOfRecord(rec) })).filter((x) => rootOf(x.rows) && subjOf(x.rows)), gaps = [];
+  let cur = all.find((x) => low(subjOf(x.rows).lemma) === low(about)); if (!cur) return { text: null, record: null, gaps: [{ gap: "chain_not_walked", why: "no premise is said of the one asked about" }] };
+  const used = new Set([cur]); let rec = cur.rec, said = low(rootOf(cur.rows).lemma), steps = 0;
+  while (said !== low(reach)) { const rule = all.find((x) => !used.has(x) && low(subjOf(x.rows).lemma) === said); if (!rule) return { text: null, record: null, gaps: [...gaps, { gap: "chain_not_walked", why: `no rule about ${said}` }] };
+    used.add(rule); const made = await saidOf(rule.rec, rec, W); gaps.push(...made.gaps); if (!made.rows) return { text: null, record: null, gaps };
+    rec = await recordOf(made.rows, { language }); said = low(rootOf(made.rows).lemma); steps++; }
+  if (!steps) return { text: null, record: null, gaps: [{ gap: "nothing_to_conclude", why: "what was asked is what was told" }] };
+  const closing = [...String(cur.rec.surface?.text ?? "").trim()].at(-1); rec.surface.text = `${rec.surface.text ?? ""}${closing ?? ""}`; // the new sentence closes as the told premise did (a statement's own stop in that script)
+  const out = await write(rec, W); return { text: out.text, record: rec, gaps: [...gaps, ...out.gaps.filter((g) => g.gap === "form_unattested")] };
+}
+
 /** recordOf(rows, { text, language }) -> an EOTRich@1 meaning record, by khora's own toEot. */
 export async function recordOf(rows, { text = null, language = "eng" } = {}) {
   const { E } = await kernel();
   const tokens = rows.map((r) => ({ id: r.id, form: r.form, lemma: r.lemma, upos: r.upos, xpos: r.xpos ?? "_", feats: r.feats ?? "_", head: r.head, deprel: r.deprel, deps: "_", misc: "_" }));
-  return E.toEot({ tokens, lines: [], comments: [], multi: [], empty: [], sentId: null, text: text ?? tokens.map((t) => t.form).join(" ") }, { language });
+  const lines = tokens.map((t) => [t.id, t.form, t.lemma, t.upos, t.xpos, t.feats, t.head, t.deprel, t.deps, t.misc].join("\t")); // the clause's own rows go with it, so a clause made here can be built on again
+  return E.toEot({ tokens, lines, comments: [], multi: [], empty: [], sentId: null, text: text ?? tokens.map((t) => t.form).join(" ") }, { language });
 }
 
 /** write(record, W) -> { text, gaps }. Through the grammar's measured order and form table; English adds the kernel's measured irregular table and regular tail. */
