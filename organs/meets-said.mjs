@@ -22,8 +22,8 @@ export function saidEvents(entries, { source = null } = {}) {
   for (const { e, p } of [...by.values()].map((e) => ({ e, p: place(e) })).sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1] || a.p[2] - b.p[2])) for (const n of spokenOf(e.body.meaning)) { const at = `${e.body.observation}:${p[1]}:${n.key}`; if (!given.has(at)) { given.add(at); out.push({ at, what: n.lemma }); } }
   return out;
 }
-/** meetsSaid(h, { source, as }) -> what this source has said that she has not yet met, met now; and what she takes it for. `as` names the occasion (a talk, a book), so that one source can be met more than once */
-export function meetsSaid(h, { source, as = source } = {}) {
+/** meetsSaid(h, { source, as }) -> what this source has said that she has not yet met, met now; and what she takes it for. `as` names the occasion (a talk, a book), so that one source can be met more than once. `whose`: the person it belongs to; not given, it belongs to that occasion alone and is compared with nobody's; null, given on purpose, is nobody's (a book) */
+export function meetsSaid(h, { source, as = source, whose = as } = {}) {
   const entries = worded(P.entries(h)), had = new Set(entries.filter((e) => e.kind === "met" && e.body.medium === SAID.medium).map((e) => e.body.at)), fresh = saidEvents(entries, { source }).filter((e) => !had.has(e.at));
-  return { wrote: meets(h, { ...SAID, source: as, events: fresh, goOn: true }), takes: recognise(h, { ...SAID, source: as }) };
+  return { wrote: meets(h, { ...SAID, source: as, events: fresh, goOn: true, whose }), takes: recognise(h, { ...SAID, source: as, whose }) };
 }

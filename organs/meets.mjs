@@ -75,17 +75,20 @@ function past(h) {
   const runs = new Map(), opened = []; for (const e of P.entries(h)) { if (e.kind === OPEN) opened.push(e); if (e.kind === KIND) (runs.get(e.body.of) ?? runs.set(e.body.of, []).get(e.body.of)).push(e); }
   return opened.sort((a, b) => a.body.nth - b.body.nth).map((o) => ({ ...o.body, id: o.id, events: (runs.get(o.id) ?? []).sort((a, b) => a.body.i - b.body.i) }));
 }
+/** NOTHING ABOUT US WITHOUT US (the owner, 2026-12-24: each person's talk is compared only with their own). whose: the person a hearing belongs to, or null, nobody's (a book). What is somebody's wakes for them alone, in what she expects as
+ *  much as in what she recognises; what is nobody's wakes for anyone; and nobody's never wakes somebody's. TYPED GAP: a person's yes to sharing has no place here yet */
+const theirs = (all, whose) => all.filter((o) => o.whose == null || o.whose === whose);
 const lived = (hearings) => { const E = makeExpecting(); for (const o of hearings) { const H = E.hearing(o); for (const e of o.events) H.meet(e.body.what, { quiet: true }); } return E; };
 const told = ({ each, ...kept }) => kept;   // what goes on the log
 /** one hearing gone through again after all that came before it, as it was the first time */
 const again = (all, o) => { const H = lived(all.filter((x) => x.nth < o.nth)).hearing(o); for (const e of o.events) H.meet(e.body.what); return H; };
 /** meets(h, { medium, possible, source, events: [{ at, what }], goOn }) -> the entries written, one for each event, in order. goOn: if the last thing she met is this same source, this is more of it, not another hearing */
-export function meets(h, { medium, possible, source, events, goOn = false } = {}) {
+export function meets(h, { medium, possible, source, events, goOn = false, whose = null } = {}) {
   if (!medium || !source || !Array.isArray(events)) throw new TypeError("meets: a medium, a source and its events are needed");
   if (!events.length) return [];
   for (const [name, cell] of [[KIND, CELL], [OPEN, "INS·Ground"]]) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } });
-  const all = past(h), last = all.at(-1), more = goOn && last?.medium === medium && last.source === source ? last : null, H = more ? again(all, more) : lived(all).hearing({ medium, possible }), from = more?.events.length ?? 0;
-  const o = more ?? (() => { const nth = all.length + 1, hearing = all.filter((o) => o.medium === medium && o.source === source).length + 1, e = P.weave(h, { cell: "INS·Ground", kind: OPEN, addr: `${OPEN}:${nth}`, of: all.length ? [all.at(-1).id] : [], body: { nth, medium, possible, source, hearing } }); return { ...e.body, id: e.id }; })();
+  const every = past(h), all = theirs(every, whose), last = all.at(-1), more = goOn && last?.medium === medium && last.source === source && (last.whose ?? null) === whose ? last : null, H = more ? again(all, more) : lived(all).hearing({ medium, possible }), from = more?.events.length ?? 0;
+  const o = more ?? (() => { const nth = every.length + 1, hearing = all.filter((o) => o.medium === medium && o.source === source).length + 1, e = P.weave(h, { cell: "INS·Ground", kind: OPEN, addr: `${OPEN}:${nth}`, of: all.length ? [all.at(-1).id] : [], body: { nth, medium, possible, source, hearing, ...(whose === null ? {} : { whose }) } }); return { ...e.body, id: e.id }; })();
   P.weaveMany(h, events.map(({ at, what }, k) => ({ cell: CELL, kind: KIND, addr: `${KIND}:${o.nth}:${from + k}`, of: [o.id], body: { of: o.id, medium, source, hearing: o.hearing, i: from + k, at, what, ...told(H.meet(what, { measure: true })) } })));
   return past(h).find((x) => x.id === o.id).events.slice(from);
 }
@@ -124,13 +127,13 @@ export function things(hearings) {
 }
 const asMet = (o) => ({ id: o.id, source: o.source, medium: o.medium, possible: o.possible, marks: o.events.map((e) => e.body.what) });
 /** recognise(h, { medium, source }) -> what she takes the latest hearing of this for (see takes): { hearing: the first one of that thing, source, rests: all of them, bits, others }, or null, it is new to her */
-export function recognise(h, { medium, source } = {}) {
-  const all = past(h), o = all.findLast((x) => x.medium === medium && x.source === source); if (!o) return null;
+export function recognise(h, { medium, source, whose = null } = {}) {
+  const all = theirs(past(h), whose), o = all.findLast((x) => x.medium === medium && x.source === source && (x.whose ?? null) === whose); if (!o) return null;
   const met = things(all.filter((x) => x.nth < o.nth).map(asMet)), r = takes(met, asMet(o)); if (!r) return null; const { id, ...rest } = r; return { hearing: id, rests: met.find((t) => t.id === id).rests, ...rest };
 }
 /** expects(h, { medium, possible, after }) -> what she expects next after these marks: each with its chance, likeliest first; how far each hearing is believed; and the past hearings awake for it, on which it rests */
-export function expects(h, { medium, possible, after = [] } = {}) {
-  const all = past(h), E = lived(all), H = E.hearing({ medium, possible }); for (const x of after) H.meet(x);
+export function expects(h, { medium, possible, after = [], whose = null } = {}) {
+  const all = theirs(past(h), whose), E = lived(all), H = E.hearing({ medium, possible }); for (const x of after) H.meet(x);
   const known = [...new Set([...all.filter((o) => o.medium === medium).flatMap((o) => o.events.map((e) => e.body.what)), ...after])], c = H.chances(known), list = known.map((what, i) => ({ what, chance: c[i] })).sort((a, b) => b.chance - a.chance || (key(a.what) < key(b.what) ? -1 : 1));
   return { list, new: Math.max(0, 1 - c.reduce((a, b) => a + b, 0)), trust: H.trust(), rests: H.awake() };
 }
