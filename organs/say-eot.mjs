@@ -28,7 +28,7 @@ export async function loadWriter(code = "eng") {
   const { PS } = await kernel(), dir = PS.priorsHome().dir, f = dir ? path.join(dir, `ud-grammar-${code}.json.gz`) : null;
   if (!f || !fs.existsSync(f)) { const g = { gap: "no_grammar", code, looked: f }; writers.set(code, g); return g; }
   const G = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)));
-  const W = { code, order: G.order ?? {}, pairs: G.pairs ?? null, context: G.context ?? null, constructions: G.constructions ?? null, forms: new Map(Object.entries(G.forms ?? {})), spaced: G.spaced !== false, giver: G.giver ?? null, sha256: G.sha256 ?? null, treebank: G.treebank ?? null };
+  const W = { code, order: G.order ?? {}, pairs: G.pairs ?? null, context: G.context ?? null, constructions: G.constructions ?? null, grammarGaps: G.gaps ?? [], forms: new Map(Object.entries(G.forms ?? {})), spaced: G.spaced !== false, giver: G.giver ?? null, sha256: G.sha256 ?? null, treebank: G.treebank ?? null };
   writers.set(code, W); return W;
 }
 
@@ -109,7 +109,8 @@ export async function recordOf(rows, { text = null, language = "eng" } = {}) {
 /** write(record, W) -> { text, gaps }. Through the grammar's measured order and form table; English adds the kernel's measured irregular table and regular tail. */
 export async function write(record, W) {
   if (!W || W.gap) return { text: null, gaps: [W ?? { gap: "no_grammar" }] };
-  const { E, Z } = await kernel(), gaps = [];
+  const { E, Z } = await kernel(), gaps = [...(W.grammarGaps ?? [])];
+  if (gaps.some((g) => g.gap === "treebank_has_no_lemmas")) return { text: null, gaps, by: "not written: this language's grammar was learned from sentences with no dictionary forms, so it cannot tell which word a meaning names" };
   const text = Z.realizeRecord(record, { forms: W.forms, params: W.order, pairs: W.pairs, context: W.context, spaced: W.spaced, gaps });
   return { text, gaps, by: "the reader's kernel/eot-realize.js::realizeRecord: the grammar's measured order, its form table, and the patterns measured from that table for a form it never attested" };
 }
