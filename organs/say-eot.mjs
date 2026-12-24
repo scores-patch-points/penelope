@@ -85,6 +85,7 @@ export async function saidOf(rule, fact, W) {
   const C = W?.constructions, subj = idOf.get(`f${fs_.id}`), pred = idOf.get(`r${rp.id}`);
   if (!C) { gaps.push({ gap: "no_constructions", language: W?.code ?? null }); return { rows, gaps }; }
   const before = new Map(rows.map((r) => [r.id, r.feats])), changed = Z.agreeFrom(rows, subj, C);
+  for (const c of changed) if (c.assumed) gaps.push({ gap: "agreement_assumed", word: rows.find((r) => r.id === c.id)?.lemma ?? null, features: c.assumed, why: "the new subject does not carry these; the usual value beside a subject of its class was written (a name ending in ? has no usual value and was left as it stood)" });
   // a predicate noun whose number changed: the determiner such a noun usually has, or none
   const P = rows.find((r) => r.id === pred);
   if (P.upos === "NOUN" && featOf(P, "Number") !== featOf({ feats: before.get(pred) }, "Number")) { const b = C.bare?.[featOf(P, "Number") ?? ""], has = rows.find((r) => r.head === pred && base(r) === "det");
