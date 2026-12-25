@@ -1,0 +1,79 @@
+// penelope/organs/entity.test.mjs — every mention on a nameless referent: formed from places, lent with its basis, a pointing word held or left open with its rivals,
+// moved by a named source without erasing, two referents never silently one, and all of it rebuilt from the log alone. A PLANTED layer: places only, no word anywhere.
+// Needs PHAROS_LIB (the log library); skipped with the need named without it.
+import { test, handed } from "./given.mjs";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { holdEntities, tellEntity, entitiesIn, entitiesOf, layerIn, sharesFor, joinsFor, unitsOf, idOf, TYPE, KINDS } from "./entity.mjs";
+import { wire, TypeMismatch } from "./typed-neurons.mjs";
+
+const P = await handed("PHAROS_LIB");
+const DOC = "d0c", at = (s, t, kind = "written") => `sha256:${DOC}#s${s}t${t}:${kind}`;
+const A1 = at(0, 1), B1 = at(0, 3), W1 = at(1, 1), A2 = at(1, 4), W2 = at(2, 1), W3 = at(2, 5, "unwritten");
+/** what khora and janus would have written for six mentions: a noun, another, a pointing word, the first noun's word again, two more pointing words (one carried by its verb) */
+const planted = () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "entity-")), k = P.open("reading", { dir, writer: "khora" }), id = new Map();
+  P.weave(k, { cell: "DEF·Figure", kind: "kind", addr: "kind:khora.mention", body: { name: "khora.mention", cell: "INS·Figure" } });
+  for (const p of [A1, B1, W1, A2, W2, W3]) id.set(p, P.weave(k, { cell: "INS·Figure", kind: "khora.mention", addr: p, body: { standing: "possible", kind: p.endsWith("unwritten") ? "unwritten" : "written", relation: "nsubj", person: null, number: "Sing", gender: null } }).id);
+  const j = P.open("reading", { dir, writer: "janus" });
+  for (const [name, cell] of [["janus.mention_link", "CON·Figure"], ["janus.possibilities", "CON·Ground"]]) P.weave(j, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } });
+  P.weave(j, { cell: "CON·Figure", kind: "janus.mention_link", addr: `link:${id.get(A2)}~${id.get(A1)}`, of: [id.get(A2), id.get(A1)], body: { doc: DOC, standing: "proposed", from: id.get(A2), to: id.get(A1), type: "same-lemma" } });
+  for (const [w, cands] of [[W1, [B1, A1]], [W2, [A2, W1, B1, A1]], [W3, [W2, A2, W1, B1, A1]]]) P.weave(j, { cell: "CON·Ground", kind: "janus.possibilities", addr: `possible:${id.get(w)}`, of: [id.get(w)], body: { doc: DOC, hash: "h", who: "third", candidates: cands.map((c) => ({ to: id.get(c) })) } });
+  return { P, dir, doc: DOC };
+};
+const WEIGHTS = () => new Map([[W1, { offered: [{ to: A1, belief: 0.7 }, { to: B1, belief: 0.1 }], nothing: 0.2 }], [W2, { offered: [{ to: W1, belief: 0.5 }, { to: B1, belief: 0.1 }], nothing: 0.4 }]]);
+const view = (w) => { const h = w.P.open("reading", { dir: w.dir, writer: "penelope" }); return { h, ...entitiesIn(w.P, h, w.doc) }; };
+const steps = (w) => w.P.entries(w.P.open("reading", { dir: w.dir, writer: "penelope" })).filter((e) => KINDS[e.kind]).map((e) => w.P.canonical({ cell: e.cell, kind: e.kind, addr: e.addr, body: e.body })).sort();
+
+test("referents are formed from places; every mention is lent to one; a pointing word is held, or open on a referent of its own", () => {
+  const w = planted(), said = holdEntities(w, { weights: WEIGHTS(), table: "t", reader: "planted", seed: "s" });
+  assert.deepEqual([said.referents, said.mentions, said.pointing, said.held, said.open], [4, 6, 3, 1, 2]);
+  const v = view(w), A = idOf(A1);
+  assert.deepEqual(v.referents.map((r) => [r.id, r.open, r.mentions]), [[A, false, [A1, W1, A2]], [idOf(B1), false, [B1]], [idOf(W2), true, [W2]], [idOf(W3), true, [W3]]]);
+  assert.deepEqual([A1, A2, W1, W2, W3].map((p) => v.loans.get(p).basis), ["anchor", "same-word", "held", "open", "open"]);
+  assert.equal(v.loans.get(A2).janus, "proposed", "a word line is janus's proposal, never a given");
+  // the first word is held where its first referent outweighs nothing; the second's belief on the first passes on by the first's shares, and nothing outweighs it
+  const b1 = v.beliefs.get(W1), b2 = v.beliefs.get(W2);
+  assert.deepEqual([b1.standing, b1.to, b1.possible[0].referent], ["held", A, A]);
+  assert.deepEqual([b2.standing, b2.to], ["open", idOf(W2)]); assert.ok(Math.abs(b2.possible.find((x) => x.referent === A).share - 0.35) < 1e-12 && Math.abs(b2.nothing - 0.5) < 1e-12);
+  for (const b of [b1, b2]) assert.ok(Math.abs(b.possible.reduce((s, x) => s + x.share, 0) + b.nothing + b.unplaced - 1) < 1e-9, "shares, nothing and unplaced are everything");
+  assert.equal(v.beliefs.get(W3).nothing, null, "a subject its verb carries was not weighed: open, and said so");
+  const keys = (x, out = new Set()) => { if (x && typeof x === "object") for (const [k, y] of Object.entries(x)) { if (!Array.isArray(x)) out.add(k); keys(y, out); } return out; };
+  const carried = keys(w.P.entries(v.h).filter((e) => KINDS[e.kind]).map((e) => e.body)); for (const k of ["form", "lemma", "word", "name", "text"]) assert.ok(!carried.has(k), `no entry carries a ${k}`);
+});
+
+test("the log alone: a second fold adds nothing, the pure fold says the same, and two fresh logs hold the same bytes", () => {
+  const w = planted(); holdEntities(w, { weights: WEIGHTS(), table: "t", reader: "planted", seed: "s" });
+  const again = holdEntities(w); assert.deepEqual(again.added, { beliefs: 0, entities: 0, loans: 0 });
+  const v = view(w), L = layerIn(w.P, v.h, w.doc), F = entitiesOf(L, new Map([...L.beliefs].filter(([, e]) => e.body.offeredNothing !== null).map(([p, e]) => [p, { offered: e.body.offered, nothing: e.body.offeredNothing }])));
+  assert.deepEqual(F.referents.map((r) => [r.id, r.members]).sort(), v.referents.map((r) => [r.id, r.mentions]).sort());
+  const w2 = planted(); holdEntities(w2, { weights: WEIGHTS(), table: "t", reader: "planted", seed: "s" }); assert.deepEqual(steps(w2), steps(w));
+});
+
+test("typed: a referent is a Mention → Entity cell that feeds an Entity → Kind neuron and refuses to be fed by one", () => {
+  const w = planted(); holdEntities(w, { weights: WEIGHTS() }); const v = view(w), u = unitsOf(w.P, v.h, w.doc)[0], kind = { id: "kind:planted", type: { in: "Entity", out: "Kind" } };
+  assert.deepEqual([u.terrain, u.type, v.referents[0].body.operator], ["Entity", TYPE, "INS"]); assert.deepEqual(wire(u, kind), { from: u.id, to: kind.id }); assert.throws(() => wire(kind, u), TypeMismatch);
+  assert.deepEqual([...sharesFor(w.P, v.h, w.doc).keys()].sort(), [W1, W2, W3].sort());
+  const all = joinsFor(w.P, v.h, w.doc), firm = joinsFor(w.P, v.h, w.doc, { sameWord: false }); assert.deepEqual([all.size, firm.size], [2, 1], "a step that must not lean on a word can leave the word lines out");
+});
+
+test("a telling names who told it, moves that one word, stands against a fresh read, and erases nothing; two referents made one leave both entries", () => {
+  const w = planted(); holdEntities(w, { weights: WEIGHTS() }); const A = idOf(A1), own = idOf(W2);
+  assert.throws(() => tellEntity(w, { mention: W2, referent: A }), /who told/); assert.throws(() => tellEntity(w, { mention: W2, referent: "ent:none-such", by: "a reader" }), /no such referent/);
+  tellEntity(w, { mention: W2, referent: A, by: "a reader" });
+  let v = view(w); assert.deepEqual([v.beliefs.get(W2).standing, v.beliefs.get(W2).to, v.beliefs.get(W2).by, v.loans.get(W2).basis, v.loans.get(W2).referent], ["told", A, "a reader", "told", A]);
+  assert.ok(v.beliefs.get(W2).possible.length >= 2, "its rivals stay on it");
+  const ents = w.P.entries(v.h).filter((e) => e.kind === "penelope.entity"), ended = ents.filter((e) => e.body.id === own).at(-1), stays = ents.filter((e) => e.body.id === A).at(-1), formedBefore = ents.find((e) => e.body.id === own);
+  assert.deepEqual([ended.body.standing, ended.body.into], ["ended", A]); assert.deepEqual(stays.body.absorbed, [own]); assert.ok(stays.of.includes(formedBefore.id), "the one that stays rests on the one that ended");
+  assert.equal(w.P.entries(v.h).filter((e) => e.addr === `belief:${W2}`).length, 2, "the call before it is still on the log");
+  const fresh = holdEntities(w, { weights: new Map([[W2, { offered: [{ to: B1, belief: 0.9 }], nothing: 0.1 }]]) }); assert.equal(fresh.told, 1); assert.equal(view(w).beliefs.get(W2).to, A, "a fresh read does not move what was told");
+});
+
+test("a word line can be split by a telling: the noun stands on a referent of its own, which says where it came from", () => {
+  const w = planted(); holdEntities(w, { weights: WEIGHTS() }); const A = idOf(A1), own = idOf(A2);
+  tellEntity(w, { mention: A2, referent: null, by: "a reader" });
+  const v = view(w), split = v.referents.find((r) => r.id === own), was = v.referents.find((r) => r.id === A);
+  assert.deepEqual([split.mentions, split.body.from, was.body.released, was.mentions], [[A2], A, [own], [A1, W1]]); assert.equal(v.loans.get(A2).basis, "told");
+});
