@@ -13,7 +13,36 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { createHash } from "node:crypto";
 import { need } from "./outside.mjs";
+
+// BY THE LOG (owner, 2026-12-25: "repos should never call each other and all just write to an instances shared pharos"). The three things the way back needs of the reader
+// (rows put into a meaning record; a meaning record written through the grammar; rows made to agree with a new subject) are the reader's code. Where her step on a saying
+// says where to ask (askBy), she loads none of it: she writes what she needs as an entry of her own and stops (Pending); the reader's step answers with an entry that rests
+// on hers; her step is run again and goes on from the log. The same ask is written once for a saying. Where nobody said where to ask, the reader's kernel is taken from the
+// kit she is handed, as before.
+//   penelope.to_record { saying, doc, language }      → panini.record { ask, record }
+//   penelope.to_say    { saying, record, language }   → panini.words  { ask, text, gaps }
+//   penelope.to_agree  { saying, rows, subject, language } → panini.agreed { ask, rows, changed }
+// An answer that is a refusal (`refused`) is thrown as the error it names, so the caller's own typed gap is written, as when the kernel itself threw.
+export const ASK_KINDS = Object.freeze({ "penelope.to_record": "DEF·Ground", "penelope.to_say": "DEF·Ground", "penelope.to_agree": "DEF·Ground" });
+const ANSWERS = new Set(["panini.record", "panini.words", "panini.agreed"]);
+export class Pending extends Error { constructor() { super("waiting for the reader's answer on the log"); this.name = "Pending"; this.pending = true; } }
+let ASK = null;
+/** askBy({ P, h, saying }) says where to ask (her step on a saying); askBy(null) goes back to the kit. → how many asks are waiting, as a function */
+export function askBy(where) {
+  if (!where) { ASK = null; return () => 0; }
+  const { P, h, saying } = where, asks = new Map(), answers = new Map();
+  for (const e of P.entries(h)) { if (ASK_KINDS[e.kind] && e.body.saying === saying) asks.set(e.addr, e.id); else if (ANSWERS.has(e.kind)) answers.set(e.body.ask, e.body); }
+  ASK = { P, h, saying, asks, answers, waiting: 0 }; const mine = ASK; return () => mine.waiting;
+}
+function ask(kind, body) {
+  const { P, h, saying, asks, answers } = ASK, addr = `ask:${saying}:${createHash("sha256").update(P.canonical([kind, body])).digest("hex").slice(0, 32)}`;
+  let id = asks.get(addr);
+  if (id) { const a = answers.get(id); if (a) { if (a.refused) throw new Error(String(a.refused)); return structuredClone(a); } }
+  else { for (const [k, cell] of Object.entries(ASK_KINDS)) if (!P.hasKind(h, k)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell } }); id = P.weave(h, { cell: ASK_KINDS[kind], kind, addr, of: [saying], body: { saying, ...body } }).id; asks.set(addr, id); }
+  ASK.waiting++; throw new Pending();
+}
 
 let K = null;
 async function kernel() {
@@ -25,7 +54,7 @@ const writers = new Map();
 /** loadWriter(code) -> { code, order, forms, spaced, giver, sha256 } | { gap: "no_grammar", code, looked } */
 export async function loadWriter(code = "eng") {
   if (writers.has(code)) return writers.get(code);
-  const { PS } = await kernel(), dir = PS.priorsHome().dir, f = dir ? path.join(dir, `ud-grammar-${code}.json.gz`) : null;
+  const dir = ASK ? process.env.KHORA_PRIORS_DIR ?? null : (await kernel()).PS.priorsHome().dir, f = dir ? path.join(dir, `ud-grammar-${code}.json.gz`) : null; // by the log she loads no door to the priors: the folder is the one she is handed
   if (!f || !fs.existsSync(f)) { const g = { gap: "no_grammar", code, looked: f }; writers.set(code, g); return g; }
   const G = JSON.parse(zlib.gunzipSync(fs.readFileSync(f)));
   const W = { code, order: G.order ?? {}, pairs: G.pairs ?? null, context: G.context ?? null, constructions: G.constructions ?? null, grammarGaps: G.gaps ?? [], forms: new Map(Object.entries(G.forms ?? {})), spaced: G.spaced !== false, giver: G.giver ?? null, sha256: G.sha256 ?? null, treebank: G.treebank ?? null };
@@ -73,7 +102,7 @@ const rowsOfRecord = (rec) => rec.surface.lines.map((l) => l.split("\t")).filter
  *  stood on the subject taken out (no reptile ...) is said on the clause, the way this language usually denies a clause; and a predicate noun whose number changed gets the
  *  determiner such a noun usually has. A grammar with no constructions is the typed gap `no_constructions`: the clause is still returned, unagreed, and says so. */
 export async function saidOf(rule, fact, W) {
-  const { Z } = await kernel(), gaps = [], R = rowsOfRecord(rule), F = rowsOfRecord(fact), base = (r) => String(r.deprel).split(":")[0];
+  const gaps = [], R = rowsOfRecord(rule), F = rowsOfRecord(fact), base = (r) => String(r.deprel).split(":")[0];
   const rp = R.find((r) => r.head === 0), fp = F.find((r) => r.head === 0), rs = rp && R.find((r) => r.head === rp.id && base(r) === "nsubj"), fs_ = fp && F.find((r) => r.head === fp.id && base(r) === "nsubj");
   if (!rs || !fs_) return { rows: null, gaps: [{ gap: "no_subject_read", in: !rs ? "rule" : "fact" }] };
   const gone = subtree(R, rs.id), goneIds = new Set(gone.map((r) => r.id)), put = subtree(F, fs_.id).sort((a, b) => a.id - b.id), keep = R.filter((r) => !goneIds.has(r.id) && r.upos !== "PUNCT");
@@ -90,7 +119,9 @@ export async function saidOf(rule, fact, W) {
     if (told && S) { const pairs = String(S.feats || "_").split("|").filter((x) => x.includes("=")).map((x) => x.split("=")), fixed = [];
       for (const kv of pairs) { const v = featOf(told, kv[0]); if (v && v !== kv[1]) { fixed.push({ feature: kv[0], read: kv[1], told: v }); kv[1] = v; } }
       if (fixed.length) { S.feats = pairs.map((kv) => kv.join("=")).join("|"); gaps.push({ gap: "subject_read_against_told_agreement", word: S.lemma, fixed }); } } }
-  const before = new Map(rows.map((r) => [r.id, r.feats])), changed = Z.agreeFrom(rows, subj, C);
+  const before = new Map(rows.map((r) => [r.id, r.feats])); let changed;
+  if (ASK) { const a = ask("penelope.to_agree", { rows, subject: subj, language: W.code }); rows.splice(0, rows.length, ...a.rows); changed = a.changed; } // the reader agrees them by its own measured constructions, and says which it changed
+  else changed = (await kernel()).Z.agreeFrom(rows, subj, C);
   for (const c of changed) if (c.assumed) gaps.push({ gap: "agreement_assumed", word: rows.find((r) => r.id === c.id)?.lemma ?? null, features: c.assumed, why: "the new subject does not carry these; the usual value beside a subject of its class was written (a name ending in ? has no usual value and was left as it stood)" });
   // a predicate noun whose number changed: the determiner such a noun usually has, or none
   const P = rows.find((r) => r.id === pred);
@@ -132,17 +163,22 @@ export async function concludeOf({ premises, about = null, reach = null, asked =
 
 /** recordOf(rows, { text, language }) -> an EOTRich@1 meaning record, by khora's own toEot. */
 export async function recordOf(rows, { text = null, language = "eng" } = {}) {
-  const { E } = await kernel();
   const tokens = rows.map((r) => ({ id: r.id, form: r.form, lemma: r.lemma, upos: r.upos, xpos: r.xpos ?? "_", feats: r.feats ?? "_", head: r.head, deprel: r.deprel, deps: "_", misc: "_" }));
   const lines = tokens.map((t) => [t.id, t.form, t.lemma, t.upos, t.xpos, t.feats, t.head, t.deprel, t.deps, t.misc].join("\t")); // the clause's own rows go with it, so a clause made here can be built on again
-  return E.toEot({ tokens, lines, comments: [], multi: [], empty: [], sentId: null, text: text ?? tokens.map((t) => t.form).join(" ") }, { language });
+  const doc = { tokens, lines, comments: [], multi: [], empty: [], sentId: null, text: text ?? tokens.map((t) => t.form).join(" ") };
+  if (ASK) return ask("penelope.to_record", { doc, language }).record;
+  return (await kernel()).E.toEot(doc, { language });
 }
 
 /** write(record, W) -> { text, gaps }. Through the grammar's measured order and form table; English adds the kernel's measured irregular table and regular tail. */
 export async function write(record, W) {
   if (!W || W.gap) return { text: null, gaps: [W ?? { gap: "no_grammar" }] };
-  const { E, Z } = await kernel(), gaps = [...(W.grammarGaps ?? [])];
-  if (gaps.some((g) => g.gap === "treebank_has_no_lemmas")) return { text: null, gaps, by: "not written: this language's grammar was learned from sentences with no dictionary forms, so it cannot tell which word a meaning names" };
+  const NO_LEMMAS = "not written: this language's grammar was learned from sentences with no dictionary forms, so it cannot tell which word a meaning names";
+  if (ASK) { const a = ask("penelope.to_say", { record, language: W.code }); // the reader writes it through its own grammar file; its gaps begin with the grammar's own, in order
+    if (a.text == null && a.gaps.some((g) => g.gap === "treebank_has_no_lemmas")) return { text: null, gaps: a.gaps, by: NO_LEMMAS };
+    return { text: a.text, gaps: a.gaps, by: "the reader's kernel/eot-realize.js::realizeRecord: the grammar's measured order, its form table, and the patterns measured from that table for a form it never attested" }; }
+  const { Z } = await kernel(), gaps = [...(W.grammarGaps ?? [])];
+  if (gaps.some((g) => g.gap === "treebank_has_no_lemmas")) return { text: null, gaps, by: NO_LEMMAS };
   const text = Z.realizeRecord(record, { forms: W.forms, params: W.order, pairs: W.pairs, context: W.context, spaced: W.spaced, gaps });
   return { text, gaps, by: "the reader's kernel/eot-realize.js::realizeRecord: the grammar's measured order, its form table, and the patterns measured from that table for a form it never attested" };
 }

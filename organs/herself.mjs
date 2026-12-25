@@ -73,6 +73,8 @@ export function propositionsOfHerself(g = {}) {
 /** sayHerself(gives, { language }) -> { said: [{ field, text }], gaps: [{ field, gap }] }: each proposition written from its meaning; nothing is said that the writer did not write */
 export async function sayHerself(gives, { language = "eng" } = {}) {
   const SAY = await import("./say-eot.mjs"), W = await SAY.loadWriter(language), said = [], gaps = []; if (!W || W.gap) return { said, gaps: [{ field: null, gap: W?.gap ?? "no_grammar" }] };
-  for (const p of propositionsOfHerself(gives)) { try { const w = await SAY.write(await SAY.recordOf(p.rows, { language }), W); if (w.text) said.push({ field: p.field, text: w.text }); else gaps.push({ field: p.field, gap: w.gaps?.[0]?.gap ?? "not_written" }); } catch (e) { gaps.push({ field: p.field, gap: String(e?.message ?? e).slice(0, 80) }); } }
+  let waiting = null; // by the log (say-eot.mjs askBy): a proposition whose record or words the reader has not answered yet waits; every one is asked before she stops, so the reader answers them together
+  for (const p of propositionsOfHerself(gives)) { try { const w = await SAY.write(await SAY.recordOf(p.rows, { language }), W); if (w.text) said.push({ field: p.field, text: w.text }); else gaps.push({ field: p.field, gap: w.gaps?.[0]?.gap ?? "not_written" }); } catch (e) { if (e?.pending) { waiting = e; continue; } gaps.push({ field: p.field, gap: String(e?.message ?? e).slice(0, 80) }); } }
+  if (waiting) throw waiting;
   return { said, gaps };
 }
