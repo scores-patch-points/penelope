@@ -1,0 +1,61 @@
+// Her step on the log for a saying, with what the other parts write planted by hand. Each check runs her code in a process handed the log library and nothing else
+// (no kit with a reader, no JANUS_ALIASES), which is how the instance starts her.
+//   before   what each sentence is for, and what a word never met is taken for, from the reader's reads on the log: one penelope.before for each sentence; run again it adds nothing
+//   worded   a clause janus wrote as referents and roles is read with the key and meaning of janus's own janus.worded entry; with none beside it, it is refused
+//   asks     her way back asks the reader on the log and stops (one ask for the same need); with the reader's answer there it goes on; a refusal is thrown as what it says
+// The records are made by hand, so nothing here says how well anything is read. Needs PHAROS_LIB (the log library); skipped without it.
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const P = process.env.PHAROS_LIB ? await import(process.env.PHAROS_LIB) : null, needs = { skip: P ? false : "PHAROS_LIB was not given" };
+const HERE = path.dirname(fileURLToPath(import.meta.url)), env = { PATH: process.env.PATH, PHAROS_LIB: process.env.PHAROS_LIB }, tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "penelope-saying-"));
+/** run a few lines of her code in a process of its own, handed only the log library; → what it printed, as JSON */
+const alone = (code) => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", code], { cwd: HERE, encoding: "utf8", env, stdio: ["ignore", "pipe", "inherit"] }).trim().split("\n").at(-1));
+const kind = (h, name, cell) => { if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); };
+const rec = (text, last, extra = {}) => ({ language: "eng", surface: { text: `${text}${last}`, keyOfId: { 1: "n1", 2: "n2" }, lines: ["1\tdogs", "2\tsleep"] }, meaning: { nodes: [{ key: "n2", lemma: "sleep", upos: "VERB", markers: [], feats: [{ name: "VerbForm", value: "Fin" }] }, { key: "n1", lemma: "dog", upos: "NOUN", markers: [], feats: [] }], markers: [], arcs: [{ from: null, to: "n2", rel: "root" }, { from: "n2", to: "n1", rel: "nsubj", karaka: "kartṛ" }] }, ...extra });
+
+test("before: one entry for each sentence, with what it is for and what a word never met is taken for; a second fold adds nothing", needs, () => {
+  const dir = tmp(), I = P.open("khora", { dir, writer: "elinor" }), R = P.open("khora", { dir, writer: "panini" }); kind(I, "instance.saying", "INS·Figure"); kind(R, "panini.sentence_read", "INS·Figure"); kind(R, "panini.saying_read", "INS·Figure");
+  const second = { guess: true, changes: [{ from: "dogz", to: "dogs", at: 0, near: true, tried: [{ form: "dogs", listed: true }] }], text: "dogs sleep.", meaning: rec("dogs sleep", ".").meaning };
+  const records = [rec("dogz sleep", ".", { second }), rec("dogs sleep", "?")], saying = P.weave(I, { cell: "INS·Figure", kind: "instance.saying", addr: "saying:0", body: { source: "asker:test", who: "test", text: "dogz sleep. dogs sleep?", language: "eng" } }).id;
+  const reads = records.map((r, n) => P.weave(R, { cell: "INS·Figure", kind: "panini.sentence_read", addr: `sentence_read:${saying}:${n}`, of: [saying], body: { source: "asker:test", language: "eng", text: r.surface.text, records: P.putBlob(R, Buffer.from(JSON.stringify([r]))), sentences: 1, gaps: [], detail: [], codec: "by hand", saying, n } }).id);
+  P.weave(R, { cell: "INS·Figure", kind: "panini.saying_read", addr: `saying_read:${saying}`, of: [saying, ...reads], body: { saying, source: "asker:test", language: "eng", records: P.putBlob(R, Buffer.from(JSON.stringify(records))), sentences: 2, gaps: [] } });
+  const step = path.join(HERE, "saying-step.mjs"), run = () => JSON.parse(execFileSync(process.execPath, [step, dir, "before", saying], { encoding: "utf8", env, stdio: ["ignore", "pipe", "inherit"] }).trim().split("\n").at(-1));
+  assert.deepEqual(run(), { done: true }); const all = () => P.entries(P.open("khora", { dir, writer: "look" })), B = all().filter((e) => e.kind === "penelope.before");
+  assert.deepEqual(B.map((b) => [b.body.n, b.body.act, b.body.intent.intent, b.body.read, b.of]), [[0, "statement", "tells", reads[0], [reads[0]]], [1, "question", "asks", reads[1], [reads[1]]]]);
+  assert.deepEqual(B[0].body.taken[0].took.map((t) => [t.from, t.to, t.state]), [["dogz", "dogs", "held"]], "listed and near: two signs, held"); assert.deepEqual(B[1].body.taken, [null]);
+  const n = all().length; assert.deepEqual(run(), { done: true }); assert.equal(all().length, n, "nothing is written twice");
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("worded: a split clause is read from janus's own entry beside it, and refused without one", needs, () => {
+  const out = alone(`import { worded } from "./worded.mjs";
+    const clause = { id: "c1", kind: "clause", addr: "clause:o:0:0", body: { split: 1, key: "filed-under", meaning: { nodes: [{ key: "n1", referent: "r1" }] }, observation: "o" } }, whole = { id: "c0", kind: "clause", addr: "clause:x", body: { key: "k", meaning: {} } };
+    const w = worded([clause, whole, { id: "w1", kind: "janus.worded", body: { clause: "c1", key: "ref:abc", meaning: { nodes: [{ key: "n1", lemma: "dog" }] } } }]); let refused = null; try { worded([clause]); } catch (e) { refused = e.message; }
+    console.log(JSON.stringify({ body: w[0].body, same: w[1] === whole, refused }));`);
+  assert.deepEqual(out.body, { observation: "o", key: "ref:abc", filed: "filed-under", claim: { nodes: [{ key: "n1", referent: "r1" }] }, meaning: { nodes: [{ key: "n1", lemma: "dog" }] } });
+  assert.equal(out.same, true, "a clause written whole passes through"); assert.match(out.refused, /no_worded_for_clause/);
+});
+
+test("asks: she writes what she needs of the reader once and stops; with the answer on the log she goes on; a refusal is thrown as what it says", needs, () => {
+  const dir = tmp(), I = P.open("khora", { dir, writer: "elinor" }); kind(I, "instance.saying", "INS·Figure"); const saying = P.weave(I, { cell: "INS·Figure", kind: "instance.saying", addr: "saying:0", body: { source: "asker:test", text: "x", language: "eng" } }).id;
+  const rows = [{ id: 1, form: "dogs", lemma: "dog", upos: "NOUN", feats: "Number=Plur", head: 2, deprel: "nsubj" }, { id: 2, form: "sleep", lemma: "sleep", upos: "VERB", feats: "VerbForm=Fin", head: 0, deprel: "root" }];
+  const ask = (what) => alone(`import { pharos as P } from "./outside.mjs"; import * as SAY from "./say-eot.mjs";
+    const h = P.open("khora", { dir: ${JSON.stringify(dir)}, writer: "penelope" }), waiting = SAY.askBy({ P, h, saying: ${JSON.stringify(saying)} }), rows = ${JSON.stringify(rows)}; let out;
+    try { ${what} } catch (e) { out = { pending: !!e.pending, error: e.pending ? null : e.message }; } console.log(JSON.stringify({ ...out, waiting: waiting() }));`);
+  const first = ask(`try { await SAY.recordOf(rows, { language: "eng" }); } catch (e) { if (!e.pending) throw e; } out = { record: await SAY.recordOf(rows, { language: "eng" }) };`); assert.deepEqual([first.pending, first.waiting], [true, 2]);
+  const all = () => P.entries(P.open("khora", { dir, writer: "look" })), asks = all().filter((e) => e.kind === "penelope.to_record"); assert.equal(asks.length, 1, "the same need is asked once"); assert.deepEqual([asks[0].body.saying, asks[0].body.language, asks[0].body.doc.tokens.length, asks[0].of], [saying, "eng", 2, [saying]]);
+  const R = P.open("khora", { dir, writer: "panini" }); kind(R, "panini.record", "INS·Figure"); const record = { surface: { text: "dogs sleep", lines: [] }, meaning: { nodes: [] } }; P.weave(R, { cell: "INS·Figure", kind: "panini.record", addr: `answer:${asks[0].id}`, of: [asks[0].id], body: { ask: asks[0].id, record } });
+  const second = ask(`out = { record: await SAY.recordOf(rows, { language: "eng" }) };`); assert.deepEqual([second.record, second.waiting], [record, 0]); assert.equal(all().filter((e) => e.kind === "penelope.to_record").length, 1);
+  const third = ask(`out = await SAY.write(${JSON.stringify(record)}, { code: "eng" });`); assert.equal(third.pending, true); const say = all().find((e) => e.kind === "penelope.to_say"); assert.deepEqual([say.body.language, say.body.record], ["eng", record]);
+  kind(R, "panini.words", "INS·Figure"); P.weave(R, { cell: "INS·Figure", kind: "panini.words", addr: `answer:${say.id}`, of: [say.id], body: { ask: say.id, text: "Dogs sleep", gaps: [{ gap: "form_unattested", lemma: "dog" }] } });
+  const fourth = ask(`out = await SAY.write(${JSON.stringify(record)}, { code: "eng" });`); assert.deepEqual([fourth.text, fourth.gaps], ["Dogs sleep", [{ gap: "form_unattested", lemma: "dog" }]]);
+  const other = rows.map((r) => ({ ...r, lemma: r.lemma + "x" })), fifth = ask(`rows.forEach((r) => (r.lemma += "x")); out = { record: await SAY.recordOf(rows, { language: "eng" }) };`); assert.equal(fifth.pending, true);
+  const a2 = all().filter((e) => e.kind === "penelope.to_record").find((e) => e.body.doc.tokens[0].lemma === other[0].lemma); P.weave(R, { cell: "INS·Figure", kind: "panini.record", addr: `answer:${a2.id}`, of: [a2.id], body: { ask: a2.id, refused: "the reader could not make a record of these rows" } });
+  const sixth = ask(`rows.forEach((r) => (r.lemma += "x")); out = { record: await SAY.recordOf(rows, { language: "eng" }) };`); assert.equal(sixth.error, "the reader could not make a record of these rows");
+  fs.rmSync(dir, { recursive: true, force: true });
+});

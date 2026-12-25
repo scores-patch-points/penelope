@@ -1,0 +1,70 @@
+// penelope/organs/said.mjs — WHAT SHE HAS TO SAY TO A SAYING, READ OFF THE LOG AND WRITTEN ON IT. For each clause of the saying: janus's verdict with what it rests on, how
+// she holds those, what she took the saying for, and where an answer can be said as a sentence, that sentence, written by her own way back (say-eot.mjs). This is what the
+// instance's door did in its own process until 2026-12-25 (the hub's ask.mjs, lines 125 to 154, moved here and not rewritten): the door shaped the reply with janus's code
+// and called her functions with records off the log, and her sentences went straight into the reply without ever being on the log. Now the reply is ONE ENTRY of hers
+// (`penelope.said`), and the door only reads it and puts its typed frames round it.
+// She loads no other part. A clause is read with its words from janus's `janus.worded` entry (worded.mjs); which clauses stand is read by the log's own rule (the newest at
+// an address, none taken back). What this turn's sayings were taken for comes from her own `penelope.before` entries; an earlier turn's from her `intent` entries.
+// By the log she may have to stop and wait for the reader (say-eot.mjs Pending): every sentence she needs is asked for before she stops, and nothing is written until all are answered.
+import { worded } from "./worded.mjs";
+import { sayHerself } from "./herself.mjs";
+import * as SAY from "./say-eot.mjs";
+
+const ACT = { asks: "question", tells: "statement", requests: "request" };
+const feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
+
+/** replyTo({ P, entries, saying, language }) → { said, read, gaps }: what `hear` gives back for that saying. `entries`: the log as it stands. Throws Pending (say-eot.mjs) while an ask waits. */
+export async function replyTo({ P, entries, saying, language = "eng" }) {
+  const at = entries.findIndex((e) => e.id === saying && e.kind === "instance.saying"); if (at < 0) throw new Error("no such saying on the log (instance.saying)");
+  const s = entries[at], source = s.body.source, then = entries.slice(0, at); // the log as it stood before this saying
+  const whole = entries.find((e) => e.kind === "panini.saying_read" && e.body.saying === saying); if (!whole) throw new Error("the reader's read of this saying is not on the log");
+  const befores = entries.filter((e) => e.kind === "penelope.before" && e.body.saying === saying).sort((a, b) => a.body.n - b.body.n);
+  const heldOf = new Map(); for (const e of entries) if (e.kind === "held_text") for (const id of e.of ?? []) heldOf.set(id, e.id);
+  const obsOf = new Map(entries.filter((e) => e.kind === "observation").map((e) => [e.body.held, e.id]));
+  const mine = new Set(), believed = new Map();
+  for (const b of befores) { const o = obsOf.get(heldOf.get(b.body.read)); if (!o) throw new Error(`sentence ${b.body.n} of the saying was not perceived: no observation rests on its read`); mine.add(o); believed.set(o, { ...b.body.intent, text: b.body.text }); }
+  let waiting = null; const tryFor = async (f) => { try { return await f(); } catch (e) { if (!e?.pending) throw e; waiting = e; return null; } }; // every ask is made before she stops
+  let writer = null;
+  // THE CONCLUSION SAID AS A SENTENCE, in the language it was asked in: written from the meaning of what it rests on. Without that, the answer is only yes or no and what it rests on.
+  const conclude = async (premises, asked, about = null, deny = false) => { try { writer = writer ?? await SAY.loadWriter(language); const r = await SAY.concludeOf({ premises: premises.filter(Boolean), asked, about, language, W: writer });
+    // said only when the sentence written denies exactly when the answer does (read from the features of what was written, never from a word)
+    const denies = (r.record?.surface?.lines ?? []).filter((l) => /(^|\|)(Polarity|PronType)=Neg(\||$)/.test(String(l).split("\t")[5] ?? "")).length % 2 === 1; if (r.text && denies !== deny) return null; // regex-ok: a feature column of the reader's own rows, not language
+    return r.text ? { text: r.text, gaps: [...new Set(r.gaps.map((g) => g.gap))] } : null; } catch (e) { if (e?.pending) throw e; return null; } };
+  const standing = (all) => { const by = new Map(), gone = P.takenBack(all); for (const e of all) if (e.kind === "clause" && !gone.has(e.id) && !gone.has(e.body.observation)) by.set(e.addr, e); return [...by.values()]; };
+  // the reply, read off the log. off(entries) says what a clause's reply is from those entries alone: the log as it stands now, for this turn; the log as it stood before this turn (`then`), for what she last answered
+  const off = (list) => { const all = worded(list), byId = new Map(all.map((e) => [e.id, e])), textOf = (c) => byId.get(c?.body.observation)?.body.records?.[c.body.record]?.surface.text ?? null;
+    const recOf = (c) => byId.get(c?.body.observation)?.body.records?.[c.body.record] ?? null;
+    // what she believed a saying was for: this turn's belief as she formed it (penelope.before), an earlier turn's as she wrote it on the log (kinds intent and intent_test)
+    const beliefOf = (o) => { if (believed.has(o)) return believed.get(o); const i = all.findLast((e) => e.kind === "intent" && e.body.observation === o)?.body; return i ? { intent: i.intent, state: i.state, about: i.about ?? null, signs: all.findLast((e) => e.kind === "intent_test" && e.body.observation === o)?.body.signs ?? [] } : null; };
+    const intentOf = (o) => { const b = beliefOf(o); return b ? { intent: b.intent, state: b.state, signs: b.signs.map((x) => x.sign), about: b.about ? byId.get(b.about)?.body.records?.[0]?.surface.text ?? null : null } : null; }, toHerOf = (o) => all.findLast((e) => e.kind === "said_to_her" && e.body.observation === o)?.body.signs ?? null;
+    const sayOf = async (c) => {
+      const said = { text: textOf(c), act: c.body.act ?? "statement", intent: intentOf(c.body.observation), toHer: toHerOf(c.body.observation) }, tk = recOf(c)?.taken; if (tk) said.took = tk.took.map(({ from, to, state }) => ({ from, to, state }));
+      const ofHer = all.findLast((e) => e.kind === "of_herself" && e.body.observation === c.body.observation)?.body ?? null; // she takes it as asked of her, whatever its purpose was taken to be ("tell me about yourself" has an order's mood and a statement's stop)
+      const herWords = ofHer && ofHer.asks === "being" && !ofHer.gives?.gap ? await sayHerself(ofHer.gives, { language }).catch((e) => { if (e?.pending) throw e; return null; }) : null; // her record, said from its meaning (herself.mjs sayHerself)
+      if (said.act === "statement" && ofHer && !c.body.asserted) { return { ...said, herself: ofHer, herWords }; }
+      if (said.act === "statement") { const b = all.filter((e) => e.kind === "belief_state" && e.body.key === c.body.key).at(-1);
+        // what janus found when this telling came (told_together: the tellings that cannot all be true, new with this one), and what she took it to take back (took_back)
+        const cannot = all.filter((e) => e.kind === "told_together" && e.body.source === source).flatMap((e) => e.body.found ?? []).filter((f) => f.completed === c.id).map((f) => f.clash.map((id) => textOf(byId.get(id))));
+        const tookBack = (all.findLast((e) => e.kind === "took_back" && e.body.observation === c.body.observation)?.body.takes ?? []).map((t) => byId.get(t.observation)?.body.records?.[0]?.surface.text ?? null).filter(Boolean);
+        return { ...said, asserted: c.body.asserted, holds: b?.body.to ?? null, gaps: c.body.gaps?.map((g) => g.gap) ?? [], cannot, tookBack }; }
+      const inf = all.findLast((e) => e.kind === "inference" && e.body.asked === c.id), no = all.findLast((e) => e.kind === "unanswered" && e.body.asked === c.id); said.whom = (inf ?? no)?.body.whom ?? null;
+      if (inf?.body.method === "quantity") { return { ...said, count: { value: inf.body.value, thing: inf.body.thing, expression: inf.body.expression, by: inf.body.by, each: inf.body.each, reading: inf.body.reading, rests: inf.body.rests.map((id) => textOf(byId.get(id))) } }; }
+      if (inf?.body.method === "search") { const filled = []; let wait = null; for (const f of inf.body.fillers) { let sentence = null; try { sentence = await conclude(f.rests.map((id) => recOf(byId.get(id))), recOf(c), f.who); } catch (e) { if (!e?.pending) throw e; wait = e; } filled.push({ who: f.who, words: f.words ?? null, rests: f.rests.map((id) => textOf(byId.get(id))), said: sentence }); } if (wait) throw wait; return { ...said, filled, tried: inf.body.tried, place: inf.body.place ?? null }; }
+      if (inf) { const st = all.filter((e) => e.kind === "standing" && e.addr === inf.addr).at(-1); if (inf.body.method !== "computation" && ["affirm", "deny"].includes(inf.body.polarity)) said.concluded = await conclude((inf.body.rests ?? []).map((id) => recOf(byId.get(id))), recOf(c), null, inf.body.polarity === "deny");
+        return { ...said, answer: inf.body.method === "computation" ? { value: inf.body.value, expression: inf.body.expression, by: inf.body.by, givers: inf.body.givers, worked: inf.body.worked ?? [], tried: inf.body.tried ?? [] } : { follows: inf.body.polarity === "affirm", rests: (inf.body.rests ?? []).map((id) => textOf(byId.get(id))), proof: inf.body.proof, by: inf.body.by, method: inf.body.method, path: inf.body.path ?? null, sign: inf.body.sign ?? null, overridden: (inf.body.overridden ?? []).map((id) => textOf(byId.get(id))), asRule: !!inf.body.asRule, setAside: (inf.body.setAside ?? []).map((id) => textOf(byId.get(id))), computed: inf.body.computed ?? [] }, row: inf.body.row, standing: st?.body.standing ?? null, toldAgainst: st?.body.toldAgainst ?? [] }; }
+      return { ...said, herself: ofHer, herWords, alone: (c.body.meaning?.nodes ?? []).length === 1, about: no?.body.about ?? null, asksWho: [...(c.body.meaning?.nodes ?? [])].some((x) => ["Int", "Rel"].includes(feat(x, "PronType"))), unanswered: no ? { verdict: no.body.verdict, method: no.body.method ?? null, gaps: no.body.gaps ?? [], heard: no.body.heard ?? 0, unread: (no.body.unread ?? []).map((u) => ({ text: textOf(byId.get(u.clause)), gap: u.gap, word: u.word })), clash: (no.body.clash ?? []).map((id) => textOf(byId.get(id))), bears: no.body.bears ?? null } : { verdict: "janus wrote nothing" } };
+    }; return { all, byId, intentOf, toHerOf, sayOf }; };
+  const now = off(entries), { all, intentOf, toHerOf } = now, answered = new Set(), out = [];
+  for (const c of standing(all).filter((e) => mine.has(e.body.observation) && e.body.relation === "root")) { answered.add(c.body.observation); out.push(await tryFor(() => now.sayOf(c))); }
+  for (const o of mine) if (!answered.has(o) && believed.has(o)) out.push({ text: believed.get(o).text, act: ACT[believed.get(o).intent] ?? null, intent: intentOf(o), toHer: toHerOf(o), nothingRead: true }); // a saying with no clause of its own ("Huh?")
+  if (waiting) throw waiting;
+  // A QUESTION WITH NOTHING OF ITS OWN ("Why", "Huh?"): she believes it asks, and there is no clause in it to answer, or only the asking word. It is about what she last answered
+  // this asker; what she has to give is that answer again with everything it rests on, read from the log as it stood before this saying (her last question of this asker that
+  // janus answered). Decided by the belief and by what was read, never by the word.
+  const wants = out.filter((x) => (x.nothingRead || (x.unanswered && x.alone)) && x.intent?.intent === "asks" && x.intent.state !== "unread");
+  if (wants.length) { const T = off(then), place = new Map(T.all.map((e, i) => [e.id, i])), last = standing(T.all).map((c, i) => [c, i]).filter(([c]) => c.body.relation === "root" && (c.body.act ?? "statement") !== "statement" && T.byId.get(c.body.observation)?.body.source === source && T.all.some((e) => e.kind === "inference" && e.body.asked === c.id))
+      .sort((x, y) => place.get(x[0].body.observation) - place.get(y[0].body.observation) || x[1] - y[1]).at(-1)?.[0], prior = last ? await T.sayOf(last) : null; if (prior) for (const x of wants) x.again = prior; }
+  // what the saying's own read could not do; and what the instruments could not (janus says so on the log), with what the reader could not read of whom a pronoun is on
+  const whom = entries.find((e) => e.kind === "panini.whom" && e.body.saying === saying), tools = entries.findLast((e) => e.kind === "janus.instruments" && e.body.language === language);
+  return { said: out, read: whole.body.gaps ?? [], gaps: [...(tools?.body.gaps ?? []), ...(whom?.body.gap ? [whom.body.gap] : [])] };
+}
