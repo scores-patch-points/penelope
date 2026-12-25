@@ -13,10 +13,12 @@
 //               told        a named source said; a fresh read does not move it
 //   penelope.entity_belief  (REC·Figure)  one per pointing word: { doc, mention, offered: [{ to: place | null, belief }], offeredNothing, possible: [{ referent, share }],
 //                           nothing, unplaced, standing: "held" | "open" | "told", to, told?, rule, by, weights: { table, reader } }
-// WHO DOES WHAT. Khôra admits the mentions. Janus proposes what follows from structure (the same word again; one being a person) and says where it stops: for a
-// pointing word it lists everything it may be and chooses none (janus.possibilities, who "third"). How much each bears is handed in from outside (a reading habit:
-// the reader's weights for each offered place and for "nothing"); she keeps what she was handed on her own entry, with the table's hash, so everything here
-// rebuilds FROM THE LOG ALONE. The call is hers, and it is the rule beings-held.mjs already keeps: a join is held only when ONE referent outweighs none.
+// WHO DOES WHAT, AND ALL OF IT REACHES HER BY THE LOG. Khôra admits the mentions. Janus proposes what follows from structure (the same word again; one being a person)
+// and says where it stops: for a pointing word it lists everything it may be and chooses none (janus.possibilities, who "third"). How much each bears is the READER'S
+// to say, and the reader says it in an entry of its own (panini.word_links: for each pointing word, by sentence and row, the weight on each earlier row and on
+// "nothing", with the hash of the table it read by). She is handed no weights and loads no part: she finds the reader's entry by what rests on what (offeredIn), keeps
+// what it offered on her own entry with the table's hash, and so everything here rebuilds FROM THE LOG ALONE. The call is hers, and it is the rule beings-held.mjs
+// already keeps: a join is held only when ONE referent outweighs none.
 // Belief that falls on an earlier pointing word passes on by that word's own shares; what an OPEN word never brings down to anyone is that word's own referent.
 // NOTHING IS ERASED. A newer entry at an address rests on the one it takes the place of. When two referents become one, the later is written "ended" with
 // `into`, and the one that stays is written again with `absorbed`; when one comes apart the new one says `from` and the old one `released`.
@@ -30,6 +32,8 @@ export const KINDS = Object.freeze({ "penelope.entity": "REC·Figure", "penelope
 export const TYPE = Object.freeze({ in: "Mention", out: "Entity" });
 export const RULE = "held when the first referent outweighs nothing and unplaced together (beings-held: none unless one being outweighs it)";
 const LINE = Object.freeze({ "same-lemma": "same-word", person: "person" });
+/** the reader's entry she reads the weights from: written by the reader, never by her */
+export const OFFERED = "panini.word_links";
 
 /** the id of the referent formed at a place: the place and nothing else */
 export const idOf = (anchor) => `ent:${createHash("sha256").update(`entity\0${anchor}`).digest("hex").slice(0, 32)}`;
@@ -97,20 +101,37 @@ export function entitiesOf({ mentions, links, offers, beliefs = new Map(), loans
 
 const same = (P, a, b) => P.canonical(a) === P.canonical(b), union = (a, b) => [...new Set([...(a ?? []), ...(b ?? [])])].sort();
 
-/** holdEntities({ P, dir, doc }, { weights, table, reader, seed }) → { referents, held, open, told, added, unchanged }
- *    weights  Map place → { offered: [{ to, belief }], nothing } from a fresh read; left out, what she wrote before is folded again (the log alone)
- *    table, reader  what the weights were read with (a hash and a name), kept on every belief      seed  recorded on each referent; nothing here is drawn by lot
+/** offeredIn(P, h, doc, L) → { entry, table, reader, weights: Map place → { offered: [{ to: place | null, belief }], nothing } } | null — WHAT THE READER WROTE for this
+ *  document's pointing words, found by what rests on what: the document's observation names the text held, the text held rests on the read it came from, and the
+ *  reader's weights rest on that same read. The reader says a word by sentence and row; the place is khôra's address for that row. A row khôra did not admit, or one
+ *  janus did not offer, is `to: null` (belief that cannot be placed). A word janus did not offer for is not hers to call. null: no reader's entry reached this log. */
+export function offeredIn(P, h, doc, L = layerIn(P, h, doc)) {
+  const all = P.entries(h), gone = P.takenBack(all), byId = new Map(all.map((e) => [e.id, e])); let obs = null, e = null;
+  for (const x of all) if (x.kind === "observation" && x.body.doc === doc && !gone.has(x.id) && !(obs?.at > x.at)) obs = x;
+  const reads = new Set((byId.get(obs?.body.held)?.of ?? []).filter((id) => byId.get(id)?.kind === "panini.read" && !gone.has(id)));
+  for (const x of all) if (x.kind === OFFERED && !gone.has(x.id) && x.of.some((id) => reads.has(id)) && !(e?.at > x.at)) e = x;
+  const bytes = e ? P.getBlob(h, e.body.links) : null; if (!bytes) return null;
+  const standing = new Set(L.mentions.map((m) => m.place)), place = (s, row) => { const p = `sha256:${doc}#s${s}t${row}:written`; return standing.has(p) ? p : null; }, weights = new Map();
+  for (const l of JSON.parse(bytes.toString("utf8"))) { const p = place(l.s, l.row); if (!p || !L.offers.has(p)) continue; const on = new Set(L.offers.get(p).candidates);
+    weights.set(p, { offered: l.possible.map((c) => { const to = place(c.s, c.row); return { to: to && on.has(to) ? to : null, belief: c.belief }; }), nothing: l.nothing }); }
+  return { entry: e.id, table: e.body.table ?? null, reader: e.body.reader ?? null, weights };
+}
+
+/** holdEntities({ P, dir, doc }, { seed }) → { referents, held, open, told, added, unchanged, offered } — THE FOLD, FROM THE LOG AND NOTHING ELSE.
+ *    The weights are the reader's entry for this document (offeredIn); where no reader's entry reached the log, what she wrote before is folded again.
+ *    seed  recorded on each referent; nothing here is drawn by lot
  *  What a source has told stands against a fresh read. Only what changed is written. */
-export function holdEntities({ P, dir, doc }, { weights = null, table = null, reader = null, seed = null } = {}) {
-  const h = open(P, dir), L = layerIn(P, h, doc), W = new Map(), src = new Map();
+export function holdEntities({ P, dir, doc }, { seed = null, ...handed } = {}) {
+  if (Object.keys(handed).length) throw new TypeError(`holdEntities is handed nothing but a seed (got ${Object.keys(handed).join(", ")}): the reader's weights reach her as the reader's own entry on the log (${OFFERED}), never as an argument`);
+  const h = open(P, dir), L = layerIn(P, h, doc), W = new Map(), src = new Map(), read = offeredIn(P, h, doc, L), weights = read?.weights ?? null, table = read?.table ?? null, reader = read?.reader ?? null, fresh = new Set();
   for (const [p, e] of L.beliefs) if (e.body.standing !== "withdrawn") { if (e.body.offeredNothing !== null) W.set(p, { offered: e.body.offered, nothing: e.body.offeredNothing }); src.set(p, e.body.weights); }
-  if (weights) for (const [p, w] of weights) if (L.offers.has(p) && L.beliefs.get(p)?.body.standing !== "told") { W.set(p, { offered: w.offered.filter((c) => c.belief > 0).map((c) => ({ to: c.to ?? null, belief: c.belief })), nothing: w.nothing }); src.set(p, { table, reader }); }
+  if (weights) for (const [p, w] of weights) if (L.offers.has(p) && L.beliefs.get(p)?.body.standing !== "told") { W.set(p, { offered: w.offered.filter((c) => c.belief > 0).map((c) => ({ to: c.to ?? null, belief: c.belief })), nothing: w.nothing }); src.set(p, { table, reader }); fresh.add(p); }
   if (weights) for (const p of [...W.keys()]) if (!weights.has(p) && L.beliefs.get(p)?.body.standing !== "told") { W.delete(p); src.delete(p); }
   const F = entitiesOf(L, W), entry = new Map(L.mentions.map((m) => [m.place, m.entry])), added = { beliefs: 0, entities: 0, loans: 0 }; let unchanged = 0;
   const priorSeed = [...L.entities.values()].find((e) => e.body.seed != null)?.body.seed ?? null; seed ??= priorSeed;
   // beliefs
   const B = []; for (const [p, b] of F.beliefs) { const prior = L.beliefs.get(p), body = { doc, mention: p, ...b, rule: RULE, weights: src.get(p) ?? { table: null, reader: null } };
-    if (prior && same(P, prior.body, body)) { unchanged++; continue; } B.push({ cell: KINDS["penelope.entity_belief"], kind: "penelope.entity_belief", addr: `belief:${p}`, of: [entry.get(p), L.offers.get(p).entry, ...(prior ? [prior.id] : [])], body }); }
+    if (prior && same(P, prior.body, body)) { unchanged++; continue; } B.push({ cell: KINDS["penelope.entity_belief"], kind: "penelope.entity_belief", addr: `belief:${p}`, of: [entry.get(p), L.offers.get(p).entry, ...(fresh.has(p) ? [read.entry] : []), ...(prior ? [prior.id] : [])], body }); }
   for (const [p, e] of L.beliefs) if (!F.beliefs.has(p) && e.body.standing !== "withdrawn") B.push({ cell: KINDS["penelope.entity_belief"], kind: "penelope.entity_belief", addr: e.addr, of: [e.id], body: { ...e.body, standing: "withdrawn" } });
   // referents: formed, ended into another, absorbed, come apart
   const now = new Map(F.referents.map((r) => [r.id, r])), refNow = new Map(); for (const r of F.referents) for (const p of r.members) refNow.set(p, r.id);
@@ -129,7 +150,7 @@ export function holdEntities({ P, dir, doc }, { weights = null, table = null, re
   if (B.length) P.weaveMany(h, B); if (E.length) P.weaveMany(h, E); if (N.length) P.weaveMany(h, N);
   added.beliefs = B.length; added.entities = E.length; added.loans = N.length;
   const n = (s) => [...F.beliefs.values()].filter((b) => b.standing === s).length;
-  return { doc, referents: F.referents.length, mentions: L.mentions.length, pointing: F.beliefs.size, held: n("held"), open: n("open"), told: n("told"), added, unchanged };
+  return { doc, referents: F.referents.length, mentions: L.mentions.length, pointing: F.beliefs.size, held: n("held"), open: n("open"), told: n("told"), added, unchanged, offered: read?.entry ?? null };
 }
 
 /** tellEntity({ P, dir, doc }, { mention, referent, by }) → holdEntities' answer after it. A NAMED SOURCE SAYS which referent a mention is on (`referent` an id that stands),
