@@ -7,6 +7,7 @@
 //   opposite_of_own_telling  a claim of this saying is the plain opposite (the same claim key, the other polarity) of a telling the same teller made before and that still
 //                            stands. The claim is the saying's own main clause, or what the speaker says of their own saying or meaning: a clause the main one takes as its
 //                            content (`ccomp`) when the main clause is said of the speaker (Person=1) and is not denied ("I meant ...", "I should have said ...")
+//                            Only a saying janus cut as a statement puts a claim forward: a question's clause carries the same key and takes nothing back ("No, does the rod conduct?")
 // THE BELIEF. Both signs: she holds that the earlier telling is taken back (`held`), and takes it back on the log: a `retract` of that saying, naming the saying that did it.
 //   Nothing is erased; a retraction can itself be taken back. One sign: nothing is taken back. The opposite alone (`waiting`) leaves both tellings standing: she has then been
 //   told both ways, which is janus's to report and hers to weigh (beliefs.mjs). An opening denial alone says nothing here.
@@ -32,7 +33,8 @@ export function signsTookBack(P, entries, observation) {
   const ofSpeaker = (rec) => { const m = meaningOf(rec), head = headOf(m); if (!m || head == null) return false; const node = new Map(m.nodes.map((n) => [n.key, n]));
     return m.arcs.some((a) => a.from === head && (a.karaka === "kartṛ" || base(a.rel) === "nsubj") && feat(node.get(a.to), "Person") === "1" && feat(node.get(a.to), "PronType") === "Prs"); };
   const mine = clauses.filter((c) => c.body.observation === observation), main = (i) => mine.find((c) => c.body.record === i && c.body.relation === "root");
-  const put = mine.filter((c) => c.body.relation === "root" || (c.body.relation === "ccomp" && main(c.body.record)?.body.polarity === "affirm" && ofSpeaker(obs.body.records?.[c.body.record])));
+  const told = (c) => (c.body.act ?? "statement") === "statement"; // janus cuts a question's clause under the same key as the telling it asks about: asked is not put forward
+  const put = mine.filter((c) => told(c) && (c.body.relation === "root" || (c.body.relation === "ccomp" && main(c.body.record)?.body.polarity === "affirm" && ofSpeaker(obs.body.records?.[c.body.record]))));
   const earlier = clauses.filter((c) => c.body.source === obs.body.source && c.body.observation !== observation && c.body.asserted && c.body.relation === "root" && (c.body.act ?? "statement") === "statement");
   const takes = []; for (const c of earlier) { const by = put.find((m) => m.body.key === c.body.key && OPPOSITE[m.body.polarity] === c.body.polarity); if (by) takes.push({ clause: c.id, observation: c.body.observation, by: by.id, alone: (byId.get(c.body.observation)?.body.records ?? []).length === 1 }); }
   if (takes.length) signs.push("opposite_of_own_telling");
