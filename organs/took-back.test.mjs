@@ -5,7 +5,7 @@ const f = (o = {}) => Object.entries(o).map(([name, value]) => ({ name, value })
 const rec = ({ no = false, meant = false, who = "1" } = {}) => ({ meaning: { nodes: [n("c", "conduct", "VERB", { VerbForm: "Fin" }), n("r", "rod", "NOUN"), ...(meant ? [n("m", "mean", "VERB", { VerbForm: "Fin" }), n("i", "I", "PRON", { Person: who, PronType: "Prs" })] : []), ...(no ? [n("x", "no", "INTJ", { Polarity: "Neg" })] : [])], markers: [],
   arcs: [{ from: null, to: meant ? "m" : "c", rel: "root" }, { from: "c", to: "r", rel: "nsubj", karaka: "kartṛ" }, ...(meant ? [{ from: "m", to: "i", rel: "nsubj", karaka: "kartṛ" }, { from: "m", to: "c", rel: "ccomp" }] : []), ...(no ? [{ from: meant ? "m" : "c", to: "x", rel: "discourse" }] : [])] } });
 const obs = (id, source, records) => ({ id, kind: "observation", body: { source, act: "statement", records } });
-const clause = (o, j, key, polarity, { relation = "root", asserted = relation === "root", source = "asker:a", record = 0 } = {}) => ({ id: `${o}c${j}`, kind: "clause", addr: `clause:${o}:${record}:${j}`, body: { observation: o, source, record, act: "statement", relation, asserted, key, polarity } });
+const clause = (o, j, key, polarity, { relation = "root", act = "statement", asserted = relation === "root" && act === "statement", source = "asker:a", record = 0 } = {}) => ({ id: `${o}c${j}`, kind: "clause", addr: `clause:${o}:${record}:${j}`, body: { observation: o, source, record, act, relation, asserted, key, polarity } });
 const P = { takenBack: (list) => { const gone = new Set(); for (let i = list.length - 1; i >= 0; i--) if (list[i].kind === "retract" && !gone.has(list[i].id)) for (const t of list[i].of ?? []) gone.add(t); return gone; } };
 const told = [obs("o1", "asker:a", [rec()]), clause("o1", 0, "K", "deny")];
 
@@ -35,4 +35,11 @@ test("held: written on her log with the taking back; waiting: written, and nothi
   const c = log([obs("o1", "asker:a", [rec(), rec()]), clause("o1", 0, "K", "deny"), obs("o2", "asker:a", [rec({ no: true })]), clause("o2", 0, "K", "affirm")]), g = noteTookBack(c.P, {}, { observation: "o2" });
   assert.deepEqual(g.took, [], "a telling that came with others in one saying is not taken back whole"); assert.equal(c.wove[1].body.gaps[0].gap, "said_with_others");
   assert.equal(noteTookBack(log(told).P, {}, { observation: "o1" }), null);
+});
+test("FALSIFIER: a question takes nothing back, though its clause has the key of the telling and a denial opens it", () => {
+  const asked = (cs) => [...told, { ...obs("o2", "asker:a", [rec({ no: true })]), body: { source: "asker:a", act: "question", records: [rec({ no: true })] } }, ...cs];
+  assert.equal(signsTookBack(P, asked([clause("o2", 0, "K", "affirm", { act: "question" })]), "o2").state, null, "\"No, does the rod conduct?\"");
+  assert.equal(signsTookBack(P, asked([clause("o2", 0, "M", "affirm", { act: "question" }), clause("o2", 1, "K", "affirm", { relation: "ccomp", act: "question" })]), "o2").state, null, "what a question says was meant");
+  const wove = []; assert.equal(noteTookBack({ ...P, hasKind: () => true, entries: () => asked([clause("o2", 0, "K", "affirm", { act: "question" })]), weave: (h, e) => (wove.push(e), e) }, {}, { observation: "o2" }), null); assert.deepEqual(wove, [], "nothing is written, nothing retracted");
+  assert.equal(signsTookBack(P, [...told, obs("o2", "asker:a", [rec({ no: true })]), { ...clause("o2", 0, "K", "affirm"), body: { ...clause("o2", 0, "K", "affirm").body, act: undefined } }], "o2").state, "held", "a clause with no act named is a statement, as janus has it");
 });
