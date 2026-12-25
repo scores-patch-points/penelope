@@ -8,7 +8,16 @@ The autonomous app pipeline: a user describes an app in plain words, and
 the system remembers (library), derives (box), gets (hunt), and asks the
 local mouth only for what none of those can say — usually nothing.
 
+On main today: `organs/` and `spine/`. An Elinor instance enters by her `organs/`, on its one log. Most of this page is older than that.
+
+## No wrong door
+This repo is one part of Elinor. No repo holds her, and no part runs alone as her.
+- **To get, start or talk with her:** the hub, `scores-patch-points/elinor` (private). Follow its README. Do not put the parts together by hand.
+- **To read a text:** the one reader, `readDocument` in `reader/reading.js` of [Panini](https://github.com/scores-patch-points/Panini). No dictionary, no read.
+- **To add work:** [the map](https://github.com/scores-patch-points/scores-patch-points) says which repo. Parts never call each other: they write to the instance's one log, Pharos.
+
 ## Public generation API
+**Old: not on main.** `organs/generation/api.mjs`, the gym server and the mouth server (`:11439`) are not on main. Not the way to Elinor. Hub: scores-patch-points/elinor (private). Reader: readDocument, reader/reading.js, scores-patch-points/Panini. Map: scores-patch-points/scores-patch-points.
 
 All artifact generation should enter through Penelope's artifact-neutral API.
 The HTTP contract is `POST /api/weave` with an `intent` (or an `artifact`), on
@@ -48,6 +57,7 @@ artifact-generation API. A `POST /api/weave` body with neither `intent` nor
 loom), kept for its banked classes while its migration is staged.
 
 ## The tapestry — how generation works now
+**Old: not on main.** `gym/`, `TAPESTRY.md` and `GLAUCA-EOT.md` are not on main.
 
 Kept true by `node gym/check-tapestry.mjs` (source: [TAPESTRY.md](TAPESTRY.md);
 history and the evidence for every thread: [GLAUCA-EOT.md](GLAUCA-EOT.md),
@@ -628,6 +638,7 @@ append-only, always revisable).
 <!-- tapestry:end -->
 
 ## Weave — the single generation operation
+**Old: not on main.** No server here answers `POST /api/weave`. Not the way to Elinor. Hub: scores-patch-points/elinor (private). Reader: readDocument, reader/reading.js, scores-patch-points/Panini. Map: scores-patch-points/scores-patch-points.
 ## Provenance is foldable EOT
 
 Weave provenance is itself an artifact that can travel through the pipeline as EOT. It is not a repeated citation blob.
@@ -666,6 +677,7 @@ drawn, nothing is substituted. `node gym/weave-nomodel.mjs` drives it per target
 and prints where the first limit appears; the Borodino record is `ladder/NOMODEL-BOUNDARY.md`.
 
 ## Layout
+**Old.** Of these, only `organs/` is on main.
 
 ```
 organs/    the reusable machinery (pure, self-tested, schema-tagged):
