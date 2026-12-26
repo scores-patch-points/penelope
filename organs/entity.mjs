@@ -22,6 +22,10 @@
 // Belief that falls on an earlier pointing word passes on by that word's own shares; what an OPEN word never brings down to anyone is that word's own referent.
 // NOTHING IS ERASED. A newer entry at an address rests on the one it takes the place of. When two referents become one, the later is written "ended" with
 // `into`, and the one that stays is written again with `absorbed`; when one comes apart the new one says `from` and the old one `released`.
+// A NEED (owner, 2026-12-25: a neuron "requires a task to need to accopmlish, the for whom"). A word that stands open with someone it may be on carries `need`: { waits: the step that takes it next, stake:
+// "not worked", ruled_out }. The slot is `mention`, the candidates are `possible`. What would change is janus's to say, and he says it: his janus.link rests on this belief and holds the slot open. Where a kind of
+// hers settles it (reason-collapse, organs/kind-step.mjs `at`), the word is held with `settled: { collapse, kind }`, resting on that collapse, until it is shown wrong (reason-credit `failed`): then it stands open
+// again with that one in `ruled_out`. The reader's shares are never altered by it.
 // TYPED GAPS, said here: an id holds within ONE read of ONE held text (a place carries the document's name, and the name changes when more is read): across reads
 // she must recognise afresh. Two unlike descriptions of one being are two referents; two beings under one noun are one. A subject its verb carries is not weighed
 // by the habit and stands open. Nothing here reads a spelling, a capital, a word list or a language's name.
@@ -55,7 +59,9 @@ export function layerIn(P, h, doc) {
   const offers = new Map(); for (const e of mine("janus.possibilities").values()) { const from = placeOf.get(e.addr.slice("possible:".length)); if (from && e.body.who === "third") offers.set(from, { entry: e.id, candidates: e.body.candidates.map((c) => placeOf.get(c.to)).filter(Boolean) }); }
   const byPlace = (kind, cut) => new Map([...mine(kind).values()].map((e) => [e.addr.slice(cut), e]));
   const sentences = () => [...newest((e) => e.kind === "khora.sentence" && e.addr.startsWith(pre)).values()].map((e) => ({ order: Number(e.addr.slice(pre.length)), entry: e.id, rows: JSON.parse(P.getBlob(h, e.body.rows).toString("utf8")) })).sort((a, b) => a.order - b.order);
-  return { doc, mentions, links, offers, beliefs: byPlace("penelope.entity_belief", "belief:".length), loans: byPlace("penelope.alias_loan", "loan:".length), entities: byPlace("penelope.entity", "entity:".length), sentences };
+  const settled = new Map(), ruled = new Map(), pre2 = `need:${pre}`, wrong = new Map(); for (const e of all) if (e.kind === "reason-credit" && e.body.outcome === "failed" && !gone.has(e.id)) wrong.set(e.body.collapse, e.id);
+  for (const e of all) if (e.kind === "reason-collapse" && e.addr.startsWith(pre2) && !gone.has(e.id) && e.body.verdict === "chosen") { const p = e.addr.slice("need:".length); if (wrong.has(e.id)) { (ruled.get(p) ?? ruled.set(p, []).get(p)).push({ candidate: e.body.chosen.value, by: wrong.get(e.id) }); if (settled.get(p)?.entry === e.id) settled.delete(p); } else settled.set(p, { entry: e.id, to: e.body.chosen.value, kind: e.body.kind }); }
+  return { doc, settled, ruled, mentions, links, offers, beliefs: byPlace("penelope.entity_belief", "belief:".length), loans: byPlace("penelope.alias_loan", "loan:".length), entities: byPlace("penelope.entity", "entity:".length), sentences };
 }
 
 /** entitiesOf(layer, weights) → { referents, loans, beliefs } — PURE. The fold: lines janus proposed, then each pointing word in reading order.
@@ -63,7 +69,7 @@ export function layerIn(P, h, doc) {
  *    weights  Map place → { offered: [{ to: place | null, belief }], nothing } for pointing words; a word with none stands open, unweighed
  *  referents: [{ id, anchor, open, members: [place] }]   loans: Map place → { referent, basis, weight, evidence, by, janus?, told? }
  *  beliefs: Map place → { offered, offeredNothing, possible: [{ referent, share }], nothing, unplaced, standing, to, by, told? } */
-export function entitiesOf({ mentions, links, offers, beliefs = new Map(), loans = new Map() }, weights = new Map()) {
+export function entitiesOf({ mentions, links, offers, beliefs = new Map(), loans = new Map(), settled = new Map(), ruled = new Map() }, weights = new Map()) {
   const at = new Map(mentions.map((m, i) => [m.place, i])), pointing = new Set([...offers.keys()].filter((p) => at.has(p)));
   const told = new Map(), nounTold = new Map();
   for (const [p, e] of beliefs) if (e.body.standing === "told" && pointing.has(p)) told.set(p, { to: e.body.told ?? null, by: e.body.by });
@@ -85,13 +91,15 @@ export function entitiesOf({ mentions, links, offers, beliefs = new Map(), loans
     for (const c of wt?.offered ?? []) { const b = c.belief; if (!(b > 0)) continue; if (c.to == null || !at.has(c.to) || at.get(c.to) >= at.get(w)) { unplaced += b; continue; }
       const k = calls.get(c.to); if (!k) { add(ref.get(c.to), b); continue; } for (const [r, v] of k.carry) add(r, v * b); nothing += k.lost * b; }
     const possible = [...q].map(([referent, share]) => ({ referent, share })).sort((x, y) => y.share - x.share || at.get(anchorOf.get(x.referent)) - at.get(anchorOf.get(y.referent))), top = possible[0] ?? null;
-    const standing = t ? "told" : top && top.share > nothing + unplaced ? "held" : "open", to = t ? (t.to && anchorOf.has(t.to) ? t.to : own) : standing === "held" ? top.referent : own;
+    const clear = top && top.share > nothing + unplaced, kinded = !t && !clear && possible.some((x) => x.referent === settled.get(w)?.to) ? settled.get(w) : null;
+    const standing = t ? "told" : clear || kinded ? "held" : "open", to = t ? (t.to && anchorOf.has(t.to) ? t.to : own) : kinded ? kinded.to : standing === "held" ? top.referent : own;
     if (to === own) anchorOf.set(own, w); ref.set(w, to);
     const carry = standing === "told" ? new Map([[to, 1]]) : new Map(q), lost = standing === "held" ? nothing + unplaced : 0; if (standing === "open") carry.set(own, (carry.get(own) ?? 0) + (wt ? nothing + unplaced : 1));
     calls.set(w, { carry, lost });
-    held.set(w, { offered: wt?.offered ?? [], offeredNothing: wt ? wt.nothing : null, possible, nothing: wt ? nothing : null, unplaced: wt ? unplaced : null, standing, to, by: t?.by ?? null, ...(t ? { told: t.to } : {}) });
+    held.set(w, { offered: wt?.offered ?? [], offeredNothing: wt ? wt.nothing : null, possible, nothing: wt ? nothing : null, unplaced: wt ? unplaced : null, standing, to, by: t?.by ?? null, ...(t ? { told: t.to } : {}), ...(kinded ? { settled: { collapse: kinded.entry, kind: kinded.kind } } : {}),
+      ...(standing === "open" && possible.length ? { need: { waits: "janus.link", stake: "not worked", ruled_out: ruled.get(w) ?? [] } } : {}) });
     out.set(w, standing === "told" ? { referent: to, basis: "told", weight: null, evidence: [{ kind: "penelope.entity_belief", at: `belief:${w}` }], by: t.by, told: t.to }
-      : standing === "held" ? { referent: to, basis: "held", weight: top.share, evidence: [{ kind: "penelope.entity_belief", at: `belief:${w}` }], by: null }
+      : standing === "held" ? { referent: to, basis: "held", weight: kinded ? possible.find((x) => x.referent === to).share : top.share, evidence: [{ kind: "penelope.entity_belief", at: `belief:${w}` }], by: null }
       : { referent: to, basis: "open", weight: wt ? nothing + unplaced : null, evidence: [{ kind: wt ? "penelope.entity_belief" : "unweighed", at: `belief:${w}` }], by: null }); }
   // 3. THE REFERENTS: every mention is on exactly one; a referent formed at a pointing word is open (nobody was named for it)
   const members = new Map(); for (const m of mentions) { const id = ref.get(m.place); (members.get(id) ?? members.set(id, []).get(id)).push(m.place); }
@@ -131,7 +139,7 @@ export function holdEntities({ P, dir, doc }, { seed = null, ...handed } = {}) {
   const priorSeed = [...L.entities.values()].find((e) => e.body.seed != null)?.body.seed ?? null; seed ??= priorSeed;
   // beliefs
   const B = []; for (const [p, b] of F.beliefs) { const prior = L.beliefs.get(p), body = { doc, mention: p, ...b, rule: RULE, weights: src.get(p) ?? { table: null, reader: null } };
-    if (prior && same(P, prior.body, body)) { unchanged++; continue; } B.push({ cell: KINDS["penelope.entity_belief"], kind: "penelope.entity_belief", addr: `belief:${p}`, of: [entry.get(p), L.offers.get(p).entry, ...(fresh.has(p) ? [read.entry] : []), ...(prior ? [prior.id] : [])], body }); }
+    if (prior && same(P, prior.body, body)) { unchanged++; continue; } B.push({ cell: KINDS["penelope.entity_belief"], kind: "penelope.entity_belief", addr: `belief:${p}`, of: [entry.get(p), L.offers.get(p).entry, ...(fresh.has(p) ? [read.entry] : []), ...(b.settled ? [b.settled.collapse] : []), ...(b.need ? b.need.ruled_out.map((x) => x.by) : []), ...(prior ? [prior.id] : [])], body }); }
   for (const [p, e] of L.beliefs) if (!F.beliefs.has(p) && e.body.standing !== "withdrawn") B.push({ cell: KINDS["penelope.entity_belief"], kind: "penelope.entity_belief", addr: e.addr, of: [e.id], body: { ...e.body, standing: "withdrawn" } });
   // referents: formed, ended into another, absorbed, come apart
   const now = new Map(F.referents.map((r) => [r.id, r])), refNow = new Map(); for (const r of F.referents) for (const p of r.members) refNow.set(p, r.id);
@@ -153,6 +161,7 @@ export function holdEntities({ P, dir, doc }, { seed = null, ...handed } = {}) {
   return { doc, referents: F.referents.length, mentions: L.mentions.length, pointing: F.beliefs.size, held: n("held"), open: n("open"), told: n("told"), added, unchanged, offered: read?.entry ?? null };
 }
 
+const unneeded = ({ need, settled, ...rest }) => rest; // told is told: nothing waits, and no kind settled it
 /** tellEntity({ P, dir, doc }, { mention, referent, by }) → holdEntities' answer after it. A NAMED SOURCE SAYS which referent a mention is on (`referent` an id that stands),
  *  or that it is on none she holds (null: it stands on a referent of its own). It moves that one mention; what pointed at it follows by its own shares. A noun's loan
  *  may be told too, which is how a line janus proposed by a word is split. The call before it stays on the log. */
@@ -161,7 +170,7 @@ export function tellEntity({ P, dir, doc }, { mention, referent = null, by }) {
   const h = open(P, dir), L = layerIn(P, h, doc), formed = new Set([...L.entities.values()].filter((e) => e.body.standing === "formed").map((e) => e.body.id));
   if (referent !== null && !formed.has(referent)) throw new Error("no such referent stands: hold the reading first, and name a referent by its id");
   if (L.offers.has(mention)) { const prior = L.beliefs.get(mention); if (!prior) throw new Error("no call is held for that word: hold the reading first");
-    P.weave(h, { cell: KINDS["penelope.entity_belief"], kind: "penelope.entity_belief", addr: prior.addr, of: [prior.id], body: { ...prior.body, standing: "told", told: referent, to: referent ?? idOf(mention), by } }); }
+    P.weave(h, { cell: KINDS["penelope.entity_belief"], kind: "penelope.entity_belief", addr: prior.addr, of: [prior.id], body: { ...unneeded(prior.body), standing: "told", told: referent, to: referent ?? idOf(mention), by } }); }
   else { const prior = L.loans.get(mention); if (!prior) throw new Error("no loan is held for that mention: hold the reading first");
     P.weave(h, { cell: KINDS["penelope.alias_loan"], kind: "penelope.alias_loan", addr: prior.addr, of: [prior.id], body: { ...prior.body, basis: "told", told: referent, by } }); }
   return holdEntities({ P, dir, doc });
