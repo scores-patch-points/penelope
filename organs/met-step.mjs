@@ -4,6 +4,7 @@
 //   filled    a word of it holds the kāraka asked (for "whether": an interjection, or a word marked for polarity)
 //   unseen    none does. It is NOT "not met": a bare fragment ("At home.") is often read with no kāraka at all.
 // It judges only places asked. Whether a telling was taken up is not judged here. No list of words of any language.
+// MEASURED (2026-12-26, English, 68 pairs): filled in 54% of real replies and 40% of turns from elsewhere, short of the mark set (99% of shuffles). Nothing should be decided on it alone. Not wired into a saying.
 //   node organs/met-step.mjs <logdir>   env: PHAROS_LIB
 import { existsSync, realpathSync } from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 export const WRITER = "penelope", KIND = "penelope.met", CELL = "EVA·Figure", GAPS = Object.freeze(["fragment_role_unread", "taking_up_of_a_telling_unjudged"]);
