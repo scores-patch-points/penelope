@@ -20,34 +20,12 @@ Understanding.”
 // kindSurface) are unchanged, so nothing persisted or vendored under the old shape breaks.
 
 import { createKindGraphStructureLedger } from "./kind-graph-structure.mjs";
-import { need } from "./outside.mjs";
+import { induceEntityKindCandidates } from "../kernel/entity-kind-induction.mjs";
+import { stableHash, stableValue } from "../kernel/rng.mjs";
 
 // MOVED to penelope from Zenodotus native/kernel/terrain-induction.js (commit 78842f03), at the owner's direction of 2026-12-15, as penelope's work product:
-// what she generates and records. The body below is the original, unchanged. Only the three imports changed. The inner inducer (entity-kind-induction)
-// and the abstraction registry (hyperlexicon-abstraction) are not hers: she is handed them (organs/outside.mjs, PENELOPE_KIT) and refuses, naming
-// the need, when a call reaches for one that was not given. They are looked up at the call, so loading this file needs nothing.
-const induceEntityKindCandidates = (...args) => need("entityKindInduction")(...args);
-const createAbstractionRegistry = (...args) => need("abstractionRegistry").createAbstractionRegistry(...args);
-const admitAbstraction = (...args) => need("abstractionRegistry").admitAbstraction(...args);
-const releaseDecision = (...args) => need("abstractionRegistry").releaseDecision(...args);
-
+// what she generates and records. The body below is the original, unchanged. The inner inducer came after it (kernel/entity-kind-induction.mjs, 2026-12-26), so nothing is handed in here.
 const freeze = (value) => Object.freeze(value);
-
-const stableHash = (value) => {
-  let h = 2166136261;
-  for (const ch of String(value)) {
-    h ^= ch.codePointAt(0);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0).toString(36);
-};
-
-function stableValue(value) {
-  if (value === undefined) return "true";
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(stableValue).join(",")}]`;
-  return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableValue(value[key])}`).join(",")}}`;
-}
 
 const sequenceOf = (entry) => Number.isFinite(entry?.sequencePosition)
   ? entry.sequencePosition
@@ -337,11 +315,11 @@ function computeSnapshot(index) {
       id: candidate.id, kindKey: candidate.kindKey, standing: candidate.standing, mechanism: candidate.mechanism, memberCount: candidate.memberCount, memberRefs: candidate.memberRefs, cohesion: candidate.cohesion,
       bindingEnergy: candidate.field?.bindingEnergy ?? null, cohesionPassed: candidate.cohesionNull?.passed ?? false, fallbackNomination: candidate.fallbackNomination === true, distinguishingParameters: candidate.distinguishingParameters,
       // THE STANDING GATE, IN THE DATA PATH (2026-10-10). Every induced
-      // population Kind is reported through releaseDecision: discovered, not
+      // population Kind is reported with its standing: discovered, not
       // validated, so by default released:false, standing:candidate — a
       // surface may present it as a proposal, never as a fact, unless a
       // measured consequence has been earned upstream.
-      ...gateCandidate(candidate),
+      ...WITHHELD,
     }))),
   });
   index.snapshot = freeze([...received, ...index.earnedProjections]);
@@ -350,24 +328,14 @@ function computeSnapshot(index) {
 
 // THE STANDING GATE IN THE KERNEL'S OWN DIAGNOSTICS. Population Kind
 // candidates are hypotheses, not findings: each is reported with its
-// releaseDecision standing, and by default a discovered basin is WITHHELD
+// standing, and by default a discovered basin is WITHHELD
 // (coherence alone earns nothing — the fold self-audit ruling). Consumers
 // that read terrainInductionDiagnostics() inherit the discipline with no per-surface
 // change; a pipeline that has independently validated a candidate promotes
 // it upstream (earned) and it alone is released.
-function gateCandidate(candidate) {
-  const registry = admitAbstraction(createAbstractionRegistry(), {
-    id: candidate.kindKey,
-    op: "SIG",
-    grain: "Pattern",
-    terrain: "Kind",
-    label: candidate.kindKey,
-    depth: 0,
-    memberRefs: candidate.memberRefs ?? [],
-  });
-  const verdict = releaseDecision(registry, { id: candidate.kindKey });
-  return freeze({ released: verdict.released, standing: verdict.standing, releaseWhy: verdict.why });
-}
+// Nothing in this module measures a consequence, so there is one answer here and it is said as such; it used to be asked of an empty registry handed in from
+// the library, which could give no other.
+const WITHHELD = freeze({ released: false, standing: "candidate", releaseWhy: "candidate — coherence alone licenses no action (cohesion is not standing); the decision is WITHHELD and the row stays provisional" });
 
 export function snapshotTerrainInductionState(index, { ids = null } = {}) {
   if (index?.schema !== "EOKindInductionIndex@1") throw new TypeError("snapshotTerrainInductionState requires EOKindInductionIndex@1");

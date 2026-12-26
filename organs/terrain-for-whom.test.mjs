@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { induceFor } from "./for-whom.mjs";
 import { planted, rng, SORTS, A, B } from "./terrain-planted.mjs";
 
-// (ported from the terrain-induction worktree, 28c66e2: the for-whom door on planted data. Needs PENELOPE_KIT; skipped with the need named without it.)
+// (ported from the terrain-induction worktree, 28c66e2: the for-whom door on planted data.)
 const mix = (kind, sortOf) => { const c = {}; for (const m of kind.members) c[sortOf.get(m)] = (c[sortOf.get(m)] || 0) + 1; return c; };
 const share = (kind, sortOf, sort) => (mix(kind, sortOf)[sort] || 0) / kind.members.length;
 

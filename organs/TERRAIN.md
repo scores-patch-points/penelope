@@ -4,7 +4,7 @@ A work product of penelope's. Units fall into **kinds** by what they share, agai
 
 ## Where it came from
 - `terrain-induction.mjs`, `kind-graph-structure.mjs`: moved from Zenodotus `native/kernel` at 78842f03, bodies unchanged (the same inputs give identical candidates, diagnostics and snapshots). The owner's direction, 2026-12-15.
-- `for-whom.mjs`, `judge.mjs` and the planted-data tests: ported from two other local worktrees of the same move (28c66e2, 20ab667), then merged here. The two pieces penelope does not own, the inner inducer (`entity-kind-induction`, `hyperlexicon-abstraction`) and the seeded generator (`rng`), are **handed in** (`PENELOPE_KIT`, named in `outside.mjs`), not copied. Without them a call that needs one refuses and names it, and its test is skipped with the need named.
+- `for-whom.mjs`, `judge.mjs` and the planted-data tests: ported from two other local worktrees of the same move (28c66e2, 20ab667), then merged here. The inner inducer and its seeded generator came after them, on 2026-12-26 (`kernel/entity-kind-induction.mjs`, `kernel/rng.mjs`): no part calls another, and forming kinds is hers. Nothing is handed in but the log library. The library's abstraction registry is no longer asked: here it could only ever say "withheld", and that is now said in one place.
 
 ## What it writes (each entry cites what it came from, and carries its for-whom)
 | kind | cell | holds |
@@ -24,7 +24,7 @@ A work product of penelope's. Units fall into **kinds** by what they share, agai
 - Every kind has the standing `structural_kind_hypothesis`. The release rule withholds by default; replacing it with penelope's own test (proposed, tested, landed as a belief for someone who trusts the sources) is not done.
 
 ## Run
-`PHAROS_LIB=<pharos lib/pharos.mjs> PENELOPE_KIT=<a module exporting entityKindInduction, abstractionRegistry, rng> npm test`. With neither, the terrain tests are skipped with the need named; the gate still passes.
+`PHAROS_LIB=<pharos lib/pharos.mjs> npm test`. Without it, the terrain tests that write a log are skipped with the need named; the others run.
 
 ## The run on the Prentice data
 `eval/terrain-prentice*` is a stamped run (REUSED data) scored on 2026-12-15 by the copy of this work that #43 landed under `organs/terrain/`, since removed so there is one home. Its preregistration names that path and is left as stamped. The script now imports the judge and for-whom door above; it has not been re-run on them, so the committed results are the earlier copy's.

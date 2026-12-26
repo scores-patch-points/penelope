@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url"; import { spawnSync } from "node:child_process";
 
-const skip = !(process.env.PHAROS_LIB && process.env.PENELOPE_KIT) && "PHAROS_LIB and PENELOPE_KIT were not given";
+const skip = !process.env.PHAROS_LIB && "PHAROS_LIB was not given";
 const CMD = fileURLToPath(new URL("./collapse.mjs", import.meta.url));
 
 test("it reads a reader's rivals from the log, asserts over them, and a second run collapses nothing again", { skip }, async () => {

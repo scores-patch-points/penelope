@@ -3,7 +3,8 @@
 //   PHAROS_LIB        the log library's module
 //   PENELOPE_KIT      a module whose exports are the needs below, by name
 //   KHORA_PRIORS_DIR  a folder of the reader's priors
-// What she works with herself is in kernel/ (how far a belief moved, who holds what, the seeded generator): nobody hands her those.
+// What she works with herself is in kernel/ (how far a belief moved, who holds what, the seeded generators, which things bind into a kind, when a trail
+// becomes a rule, an open slot and its collapse): nobody hands her those.
 // Where each came from when she reached for it herself (for whoever writes a kit): the reader's kernel = Zenodotus native/, the reasoner = janus native/organs/.
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,9 +18,7 @@ export const NEEDS = Object.freeze({
   reading: "readDocument", questionGrammar: "the English question grammar",                                           // reading.js, adapters/text/question-grammar.en.js
   englishParser: "loadModel, analyse", claimRealize: "formsFromParserLexicon", eotRich: "rich meaning records", eotRealize: "realizeRecord, realizeToken, normFeats",
   taskLog: "the task log", hyperlexicon: "makeHyperlexicon", derivation: "makeDerivation", declarations: "createDeclarationLog", priorSource: "the priors door",
-  undecided: "undecided slots", trailRules: "trail standing",
-  entityKindInduction: "induceEntityKindCandidates", abstractionRegistry: "createAbstractionRegistry, admitAbstraction, releaseDecision",        // kernel/entity-kind-induction, kernel/hyperlexicon-abstraction (terrain induction is hers; these two are not)
-  reasoningFlow: "lays paths and slots", cueTransfer: "transferCues", reasonLedger: "openLedger, competencyFromLog", hyperlexiconBin: "openHyperlexiconBin", eo: "the nine operators",  // the reasoner
+  reasoningFlow: "lays paths and slots", cueTransfer: "transferCues", reasonLedger: "openLedger, competencyFromLog", hyperlexiconBin: "openHyperlexiconBin",  // the reasoner
 });
 
 const load = (at) => import(at.startsWith("file:") ? at : pathToFileURL(path.resolve(at)).href);

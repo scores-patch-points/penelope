@@ -1,12 +1,12 @@
 // penelope/organs/readings.mjs — THE READINGS STILL OPEN, AND WHAT COLLAPSES ONE. A reader that cannot tell logs every reading of a sentence as rivals, and marks its
 // guess (owner, 2026-12-22: "keep all until Penelope decides but our guessing stays on record"). An open sentence is an undecided slot and a choice is its collapse FOR
-// somebody under a NAMED rule (khora kernel/undecided.js, the one reason-weave.mjs uses): appended through her one writer (weave-mark.mjs), never a change. Two
+// somebody under a NAMED rule (kernel/undecided.mjs, the one reason-weave.mjs uses): appended through her one writer (weave-mark.mjs), never a change. Two
 // for-whoms may collapse one slot differently; both stand. Rivals that claim the same things need no choice: the difference makes no difference.
-import { need } from "./outside.mjs";
+import * as U from "../kernel/undecided.mjs";
 import { weaveMark } from "./weave-mark.mjs";
 
 export const KIND = "reading-collapse";
-const WHY = "an open reading of a sentence collapsed for someone under a named rule: chosen, contested or none (khora undecided.js collapse)";
+const WHY = "an open reading of a sentence collapsed for someone under a named rule: chosen, contested or none (khora undecided.js collapse)";   // the words of a declaration already on logs: left as they were
 const claimsOf = (arcs) => JSON.stringify((arcs ?? []).filter((a) => a.karaka).map((a) => `${arcs[a.head - 1]?.form ?? ""}|${a.karaka}|${a.form}`).sort());
 
 /** slots(entries) -> [{ of, text, guess, differ, at, slot }] — every sentence with rivals, `slot` an EOUndecided@1 */
@@ -16,13 +16,13 @@ export function slots(entries) {
   return [...at].map(([of, rivals]) => {
     const all = [...rivals.values()].sort((a, b) => a.body.codec.localeCompare(b.body.codec));
     return { of, text: all[0].body.text, guess: all.find((e) => e.body.guess)?.body.codec ?? null, differ: new Set(all.map((e) => claimsOf(e.body.arcs))).size > 1, at: all.map((e) => e.id),
-      slot: need("undecided").undecided({ question: "which codec reads this sentence", slot: of, candidates: all.map((e) => ({ value: e.body.codec, via: e.id, features: { own: e.body.own, weight: e.body.weight } })), giver: "panini.reader" }) };
+      slot: U.undecided({ question: "which codec reads this sentence", slot: of, candidates: all.map((e) => ({ value: e.body.codec, via: e.id, features: { own: e.body.own, weight: e.body.weight } })), giver: "panini.reader" }) };
   });
 }
 
 /** openReadings(entries, { forWhom }) -> [{ of, text, guess, codecs, differ, standing, chosen, rule }]. standing: "chosen" | "contested" | "none" | "open" | "no_difference" */
 export function openReadings(entries, { forWhom = null } = {}) {
-  const U = need("undecided"), collapses = entries.filter((e) => e.kind === KIND).map((e) => e.body);
+  const collapses = entries.filter((e) => e.kind === KIND).map((e) => e.body);
   return slots(entries).map((s) => {
     const st = U.standingOf(s.slot, collapses, forWhom ? { id: forWhom } : null);
     return { of: s.of, text: s.text, guess: s.guess, codecs: s.slot.candidates.map((c) => c.value), differ: s.differ,
@@ -63,7 +63,7 @@ export function judge(entries, { use = {} } = {}) {
 
 /** assertReadings({ log, entries, forWhom, by, use }) -> { written: { kind: n }, refused }. Everything is appended; nothing is changed or removed. */
 export function assertReadings({ log, entries, forWhom = "penelope", by = "penelope.readings", use = {} }) {
-  const U = need("undecided"), written = {}, refused = [];
+  const written = {}, refused = [];
   const say = (kind, addr, body, of = []) => {
     const r = weaveMark({ by, log, kind, cell: ASSERTS[kind], addr: `${addr}#by:${forWhom}`, body: { ...body, forWhom }, of, witness: { how: `asserted by penelope for ${forWhom} from the log's readings` }, declare: { why: `penelope's ${ASSERTS[kind]} assertion about rival readings` } });
     if (r.ok) written[kind] = (written[kind] ?? 0) + 1; else refused.push(`${kind}: ${r.reason}`);
@@ -98,7 +98,7 @@ export function assertReadings({ log, entries, forWhom = "penelope", by = "penel
 
 /** a person says which reading of one sentence they meant: a collapse for them */
 export function askerSays({ log, entries, of, codec, giver }) {
-  const U = need("undecided"), s = slots(entries).find((x) => x.of === of);
+  const s = slots(entries).find((x) => x.of === of);
   if (!s || !s.slot.candidates.some((c) => c.value === codec)) return { ok: false, reason: "the log holds no such reading" };
   const c = U.collapse(s.slot, { forWhom: { id: giver }, rule: byAsker(codec, giver), cursor: of });
   return weaveMark({ by: "penelope.readings", log, kind: "reading-collapse", cell: ASSERTS["reading-collapse"], addr: `reading:${of}#by:${giver}`, body: { ...c, sentence: of }, of: s.at, witness: { how: `${giver} said which reading` }, declare: { why: WHY } });

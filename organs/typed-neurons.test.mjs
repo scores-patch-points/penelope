@@ -1,5 +1,5 @@
 // penelope/organs/typed-neurons.test.mjs — a typed neuron is read off the log, fires on what defines it, and refuses what it is not typed for.
-// Needs PHAROS_LIB and PENELOPE_KIT (organs/outside.mjs); skipped with the need named without them.
+// Needs PHAROS_LIB (organs/outside.mjs); skipped with the need named without it.
 import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -10,7 +10,6 @@ import { neuronsIn, unitsIn, fires, wire, signatureOf, TypeMismatch } from "./ty
 import { planted, A } from "./terrain-planted.mjs";
 
 const P = await handed("PHAROS_LIB");
-await handed("PENELOPE_KIT");
 
 const world = () => {
   const h = P.open("penelope", { dir: fs.mkdtempSync(path.join(os.tmpdir(), "neurons-")), writer: "penelope.test" });

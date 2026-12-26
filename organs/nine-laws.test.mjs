@@ -1,5 +1,5 @@
 // What Penelope may not do: let chance fire, keep a neuron or a belief whose ground was taken back, count a saying nobody said, or count one book twice.
-// Needs PHAROS_LIB and PENELOPE_KIT; skipped with the need named without them.
+// Needs PHAROS_LIB; skipped with the need named without it.
 import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -11,7 +11,6 @@ import { recordEvidence, induce, evidenceIn } from "./terrain-work.mjs";
 import { neuronsIn, unitsIn, fires } from "./typed-neurons.mjs";
 import { rng } from "./terrain-planted.mjs";
 const P = await handed("PHAROS_LIB");
-await handed("PENELOPE_KIT");
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "nine-laws-")), KEY = "claim-A";
 const kind = (h, name, cell) => P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } });
 const back = (h, of) => P.weave(h, { cell: "NUL·Figure", kind: "retract", addr: "retract", body: null, of });
