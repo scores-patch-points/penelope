@@ -28,7 +28,7 @@
 //   WHAT FORMED   All 14 word-keyed kinds are English and carried by "I", "you" and "we" lines (members 81 to 100% pronouns, against 4% among all units):
 //           the one who says, has, knows, goes. No kind formed in another language, and none has a slot it is cut against (`never` was empty for all 22).
 // Nothing starts this step yet.
-import { pass, over, overWithin, idOf, BOUND, HALF } from "./form.mjs";
+import { pass, over, overWithin, idOf, dealer, BOUND, HALF, DEALS } from "./form.mjs";
 
 export const TYPE = Object.freeze({ in: "Link", out: "Kind" });
 export const MIN_CONTEXTS = 2, HALF_SHARE = 0.5;
@@ -50,19 +50,19 @@ export function unitsOf(links, { by = "karaka", joins = true } = {}) {
   return U;
 }
 
-/** formKinds(units, { seed, family, merge }) → { strands, first, kinds, info } for one family ("x" word-keyed, "f" slot-only).
+/** formKinds(units, { seed, family, merge, bound }) → { strands, first, kinds, info } for one family ("x" word-keyed, "f" slot-only).
  *  strands: the units of two or more contexts, in id order. first / kinds: [{ id, family, groups: [first-band id], contexts: [string], core: [strand index], score }] */
-export function formKinds(units, { seed, family = "x", merge = true } = {}) {
+export function formKinds(units, { seed, family = "x", merge = true, bound = BOUND } = {}) {
   if (!seed) throw new TypeError("typed gap: the null is dealt: a seed is needed");
   const pre = `${family}|`, strands = [...units.values()].map((u) => ({ id: u.id, work: u.work, features: [...u.ctx].filter(([c, x]) => c.startsWith(pre) && x.w >= HALF_SHARE).map(([c]) => c).sort() })).filter((u) => u.features.length >= MIN_CONTEXTS).sort((a, b) => (a.id < b.id ? -1 : 1));
-  const { cuts, tissues, info } = pass(strands, { seed, label: `kind|${family}`, groupOf: (u) => u.work }), N = strands.length, carried = strands.map((u) => new Set(u.features));
+  const { cuts, tissues, info } = pass(strands, { seed, label: `kind|${family}`, groupOf: (u) => u.work, bound }), N = strands.length, carried = strands.map((u) => new Set(u.features));
   const coreOf = (contexts) => { const C = new Set(contexts), out = []; for (let i = 0; i < N; i++) { let n = 0; for (const f of carried[i]) if (C.has(f) && ++n >= 2) break; if (n >= 2) out.push(i); } return out; };
   const first = tissues.map((t) => { const contexts = [...new Set(t.cuts.flatMap((c) => cuts[c].names))].sort(); return { id: idOf(`${seed}|KIND|${t.id}`), family, groups: [t.id], contexts, core: coreOf(contexts), score: t.score }; });
   if (!merge || first.length < 2 || info.threshold == null) return { strands, first, kinds: first, info: { ...info, kinds: first.length, merges: 0 } };
   // one level up: which first-band groups share their core units beyond the same line, by counts in each work, strongest work left out
   const T = info.threshold, works = new Map(), wOf = new Int32Array(N), size = []; strands.forEach((u, i) => { let w = works.get(u.work); if (w === undefined) { w = size.length; works.set(u.work, w); size.push(0); } wOf[i] = w; size[w]++; });
   const perWork = (core) => { const m = new Map(); for (const i of core) m.set(wOf[i], (m.get(wOf[i]) ?? 0) + 1); return m; }, pw = first.map((k) => perWork(k.core)), inv = new Map(); first.forEach((k, a) => { for (const i of k.core) (inv.get(i) ?? inv.set(i, []).get(i)).push(a); });
-  const maxCore = Math.floor(BOUND * N), pairs = []; first.forEach((A, a) => { if (A.core.length < 2 || A.core.length > maxCore) return; const cnt = new Map(); for (const i of A.core) for (const b of inv.get(i)) if (b > a) cnt.set(b, (cnt.get(b) ?? 0) + 1);
+  const maxCore = Math.floor(bound * N), pairs = []; first.forEach((A, a) => { if (A.core.length < 2 || A.core.length > maxCore) return; const cnt = new Map(); for (const i of A.core) for (const b of inv.get(i)) if (b > a) cnt.set(b, (cnt.get(b) ?? 0) + 1);
     for (const [b, k] of cnt) { const B = first[b]; if (B.core.length > maxCore || k < 2 || k < HALF * Math.min(A.core.length, B.core.length)) continue; const terms = [], shared = new Map(), inB = new Set(B.core); for (const i of A.core) if (inB.has(i)) shared.set(wOf[i], (shared.get(wOf[i]) ?? 0) + 1);
       let top = -1, best = -1; for (const [w, x] of pw[a]) { const y = pw[b].get(w); if (!y) continue; terms.push([w, size[w], x, y]); const kw = shared.get(w) ?? 0; if (kw) { const s = over(size[w], x, y, kw); if (s > best) { best = s; top = w; } } }
       const s = overWithin(terms.map((t) => t.slice(1)), k); if (!(s > T)) continue; const s2 = overWithin(terms.filter((t) => t[0] !== top).map((t) => t.slice(1)), k - (shared.get(top) ?? 0)); if (!(s2 > T)) continue; pairs.push([a, b, Number.isFinite(s) ? s : 1e9]); } });
@@ -107,4 +107,40 @@ export function describe(kinds, strands, { line }) {
     return { K, takes: takes.sort((a, b) => b.score - a.score || (a.context < b.context ? -1 : 1)).slice(0, 12), slots, slot_share: top ? { slot: top[0], share: +(top[1] / total).toFixed(3), base: +((allSlots.get(top[0]) ?? 0) / allTotal).toFixed(3) } : null }; });
   return out.map((d, i) => { const never = []; for (const s of d.slots) { if (!(s.low > T) || s.met >= s.expected) continue; let rival = null, best = T; out.forEach((o, j) => { if (j === i || o.K.family !== d.K.family) return; const r = o.slots.find((x) => x.slot === s.slot); if (r && r.high > best) { best = r.high; rival = o.K.id; } }); if (rival) never.push({ karaka: s.slot, doing: null, met: s.met, expected: s.expected, rival, score: +Math.min(s.low, 1e9).toFixed(3) }); }
     return { id: d.K.id, takes: d.takes, never: never.sort((a, b) => b.score - a.score || (a.karaka < b.karaka ? -1 : 1)), slot_share: d.slot_share }; });
+}
+
+// AT A NEED (owner, 2026-12-25: a neuron "requires a task to need to accopmlish, the for whom"). The unit there is not a referent but a WAY OF SETTLING a slot: the slot a
+// pointing word stands in, with one of those it may be on. Its contexts are HOW THE ROLES RUN, read off janus.link and from nothing else; no word, doing or label is in one:
+//   r|last=<kāraka>@<kāraka>     what this one was in the last doing it took part in, and what it would be now
+//   r|met=<kāraka>@<kāraka>      the same for the first doing, when that is another (one doing said twice would be one thing coinciding with itself: given, not found)
+//   r|with=<kāraka|new>@<kāraka> another taking part now: what that other was beside this one in that last doing, or `new` when it was not in it, and what it is now
+//   r|also=<kāraka>@<kāraka>     this one already fills another slot of this same doing
+//   r|just=<yes|no>@<kāraka>     whether that last doing is the last one told at all
+// A LIMIT, MET ON MADE TALKS (2026-12-25): a kind is two contexts that GO TOGETHER beyond chance. A pattern whose two contexts are met together no oftener than chance, and are right only when they are, does not form
+// ("done to then, and someone new is doing it now"). Counting every pair of contexts against what was shown right finds it.
+/** waysOf(links, mention) → [{ id, work, mention, referent, ctx: Map(context → { w, links }) }]: every way the slot at `mention` may be settled, by what was told BEFORE that doing */
+export function waysOf(links, mention) {
+  const here = links.find((l) => l.body.slots.some((s) => s.mention === mention)); if (!here) return [];
+  const num = (p) => { const [, a, b] = /#s(\d+)t([\d.]+)/.exec(p) ?? []; return [Number(a), Number(b)]; }, cmp = (x, y) => { const a = num(x.body.doing.place), b = num(y.body.doing.place); return a[0] - b[0] || a[1] - b[1]; };
+  const slot = here.body.slots.find((s) => s.mention === mention), now = slotKey(slot), sure = (s) => !s.open, before = links.filter((l) => l.body.doc === here.body.doc && cmp(l, here) < 0).sort(cmp), others = here.body.slots.filter((s) => s !== slot && sure(s));
+  return (slot.possible ?? []).map(({ referent }) => { const ctx = new Map(), put = (c, l) => { const x = ctx.get(c) ?? { w: 1, links: [] }; if (!x.links.includes(l.id)) x.links.push(l.id); ctx.set(c, x); };
+    const mine = before.filter((l) => l.body.slots.some((s) => sure(s) && s.referent === referent)), last = mine.at(-1), first = mine[0], as = (l) => slotKey(l.body.slots.find((s) => sure(s) && s.referent === referent));
+    for (const o of others) if (o.referent === referent) put(`r|also=${slotKey(o)}@${now}`, here);
+    if (last) { put(`r|last=${as(last)}@${now}`, last); if (first !== last) put(`r|met=${as(first)}@${now}`, first); put(`r|just=${last === before.at(-1) ? "yes" : "no"}@${now}`, last);
+      for (const o of others) if (o.referent !== referent) { const then = last.body.slots.find((s) => sure(s) && s.referent === o.referent); put(`r|with=${then ? slotKey(then) : "new"}@${slotKey(o)}`, last); } }
+    return { id: `way:${mention}|${referent}`, work: here.body.doc, mention, referent, ctx }; });
+}
+
+/** proves(cores, strands, right, { seed, label, looks }) → { line, by: [{ score, without, works, keeps }] } — PROVED RIGHT IS A CUT. For each kind (its core, as strand numbers) how unlikely it is that so many
+ *  of its members are among the ways shown right, by counts in each text; the line is the largest found when the right ways are dealt inside each text (seeded), and a kind keeps only when it clears the
+ *  line (never below the one ODDS and `looks`, how many formings were made, set: whoever forms again at every need gets a lucky one in the end) with its strongest text left out and its right members come from two texts or more. This is what keeps a kind from being grammar: that its features go together is not enough. */
+export const ODDS = 20;
+export function proves(cores, strands, right, { seed, label = "", deals = DEALS * 4, looks = 1 } = {}) {
+  if (!seed) throw new TypeError("typed gap: the line is dealt: a seed is needed"); const by = new Map(); strands.forEach((u, i) => (by.get(u.work) ?? by.set(u.work, []).get(u.work)).push(i));
+  const score = (core, isRight) => { const C = new Set(core), t = []; for (const [w, l] of by) { const a = l.filter((i) => C.has(i)).length, b = l.filter((i) => isRight.has(i)).length; if (a && b) t.push({ w, n: l.length, a, b, k: l.filter((i) => C.has(i) && isRight.has(i)).length }); }
+    const all = (x) => overWithin(x.map((y) => [y.n, y.a, y.b]), x.reduce((s, y) => s + y.k, 0)), top = t.filter((y) => y.k).map((y) => [over(y.n, y.a, y.b, y.k), y.w]).sort((x, y) => y[0] - x[0] || (x[1] < y[1] ? -1 : 1))[0]?.[1];
+    return { score: t.length ? all(t) : 0, without: t.length ? all(t.filter((y) => y.w !== top)) : 0, works: t.filter((y) => y.k).length }; };
+  const r = dealer(`${seed}|proved|${label}`); let line = Math.log(ODDS * Math.max(1, cores.length) * looks); // of all the kinds looked at in all the formings made so far, fewer than one in ODDS runs would keep one by chance
+  for (let d = 0; d < deals; d++) { const dealt = new Set(); for (const l of by.values()) { const want = l.filter((i) => right.has(i)).length, got = new Set(); while (got.size < want) got.add(l[Math.floor(r() * l.length)]); for (const i of got) dealt.add(i); } for (const c of cores) { const s = score(c, dealt).score; if (s > line) line = s; } }
+  return { line, by: cores.map((c) => { const s = score(c, right); return { ...s, keeps: s.works >= 2 && s.without > line }; }) };
 }
