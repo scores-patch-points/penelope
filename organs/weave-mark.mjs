@@ -14,10 +14,10 @@
 //     A kind not yet declared and sent with no declaration is refused, never guessed;
 //   - `of` may only name entries already in the log (pharos enforces this; the refusal is passed on).
 //
-// SHE KNOWS PHAROS ONLY BY A POINTER, the file the pharos door writes: { lib, sha256 }.
-//   pointer = $PENELOPE_PHAROS_JSON, else <this checkout>/pharos.json. No pointer, or a lib whose bytes
+// THE LOG LIBRARY IS THE ONE HANDED IN (PHAROS_LIB, as everywhere else in this repo), HELD TO A PIN: the pointer file says which bytes it must be, { sha256 }.
+//   pointer = $PENELOPE_PHAROS_JSON, else <this checkout>/pharos.json. No library, no pointer, or a library whose bytes
 //   do not match the pin: the loom is OFF and every mark is refused with that reason (503), so a caller
-//   keeps its mark and counts it. She never writes a mark anywhere else.
+//   keeps its mark and counts it. She never writes a mark anywhere else, and loads no code the pointer names (a `lib` in it is not read).
 // Writer name "penelope": one file per log, one writer. A log is named by the asker (its own holon's
 // log); the name is a plain token, never a path.
 //
@@ -45,7 +45,8 @@ export async function openLoom({ pointer = null, dir = null } = {}) {
     const ptrPath = pointer ?? process.env.PENELOPE_PHAROS_JSON ?? path.join(root, "pharos.json");
     if (!fs.existsSync(ptrPath)) { loom.why = `no pharos pointer at ${ptrPath}`; return loomStatus(); }
     const ptr = JSON.parse(fs.readFileSync(ptrPath, "utf8"));
-    const lib = path.resolve(path.dirname(ptrPath), String(ptr.lib));
+    if (!process.env.PHAROS_LIB) { loom.why = "no log library: set PHAROS_LIB to its module"; return loomStatus(); }
+    const lib = process.env.PHAROS_LIB.startsWith("file:") ? fileURLToPath(process.env.PHAROS_LIB) : path.resolve(process.env.PHAROS_LIB);
     const got = crypto.createHash("sha256").update(fs.readFileSync(lib)).digest("hex");
     if (got !== ptr.sha256) { loom.why = `pharos lib at ${lib} is not the pinned one (${got.slice(0, 12)} vs ${String(ptr.sha256).slice(0, 12)})`; return loomStatus(); }
     loom.P = await import(pathToFileURL(lib).href);
