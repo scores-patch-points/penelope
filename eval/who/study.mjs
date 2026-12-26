@@ -60,15 +60,22 @@ export function study(corpus, { classes = false } = {}) {
   const offered = (L, { reach, who = "third" }) => asked(L, reach).offered.get(who), linksIn = (L, reach) => asked(L, reach).links;
   /** written(L, doc, reach) → the same for a document that stands on the log; janus also writes there what each mention may be */
   const written = (doc, reach) => ask("janus", [{ doc, reach }], "mentions", standing())[0];
+  /** linked(of, { agreement, possible, write }) → { links, unbound, possible?, wrote? }: janus's links with the reader's presence rung among them. She lays the document out, the reader says what each anaphor points at, and janus
+   *  makes the links of it: three asks. of: { doc } (one that stands on the log) or { L }, and written: true for the written mentions alone. write: "links" | "possible", what janus also writes there of a `doc` */
+  function linked({ doc = null, L = null, written = false }, { agreement = true, possible = false, write = null } = {}) {
+    const of = { ...(doc ? { doc } : { layer: P.putBlob(opened(STEPS.janus), Buffer.from(JSON.stringify(bare(L)))) }), written, agreement }, upTo = doc ? standing() : null, posed = ask("janus", [of], "posed", upTo)[0], { rung, dials, ...pointed } = ask("panini", [{ posed, candidates: possible }], "pointed")[0]; if (possible && pointed.gap) throw new Error(`the reader does not say what an anaphor may be: ${pointed.gap}`);
+    return ask("janus", [{ ...of, pointed, rung, dials, write }], "linked", upTo)[0]; }
   /** the habit of which words are mentions, as the reader learns it from documents ([{ d, sentences }]) */
   function admission(list) { const mine = own(list.map((x) => x.sentences)); return admits(ask("panini", [{ documents: list.map((x, i) => ({ document: x.d.at, sentences: plain(x.sentences), own: mine[i] })) }], "learned")[0]); }
   function admits(saved) { let id = null; const ways = { saved: () => saved, many(lists) { id ??= P.putBlob(opened(STEPS.panini), gzipSync(Buffer.from(JSON.stringify(saved)))); const mine = own(lists.map((x) => x.sentences)); return lots("panini", lists.map((x, i) => ({ habit: id, sentences: plain(x.sentences), own: mine[i], tag: x.tag })), "admitted"); }, admit: (sentences, tag) => ways.many([{ sentences, tag }])[0] }; return ways; }
   const widened = (L) => ({ sentences: L.sentences, mentions: ask("panini", [{ layer: bare(L) }], "widened")[0] });
   /** conll(gold, lines, out) → the stand-in scorer's number; the system file is kept at `out`. gold: a split's name, or the lines of a gold file */
   const conll = (gold, lines, out) => { fs.writeFileSync(out, lines.join("\n") + "\n"); return ask("panini", [{ gold: Array.isArray(gold) ? gold : { corpus, split: gold }, system: lines }], "scored")[0]; };
+  /** measures(split, lines, out) → every measure of the stand-in scorer: { conll, muc: { r, p, f1 }, ... } */
+  const measures = (split, lines, out) => { fs.writeFileSync(out, lines.join("\n") + "\n"); return ask("panini", [{ gold: { corpus, split }, system: lines, all: true }], "scored")[0]; };
   /** the lines of a gold file that holds only these documents */
   const goldLines = (list) => list.flatMap((d) => [...d.head, ...d.sents.flatMap((g) => [...g.lines, ""])]);
-  return { english, stem, label, nounClass, documents, rowsOf, own, wide, asLayer, marks, trainLayers, logged, offered, linksIn, written, admission, admits, widened, conll, goldLines };
+  return { english, stem, label, nounClass, documents, rowsOf, own, wide, asLayer, marks, trainLayers, logged, offered, linksIn, written, linked, admission, admits, widened, conll, measures, goldLines };
 }
 /** what she measured, on the log */
 export function measured(addr, body) { const ev = P.open("reading", { dir, writer: "penelope.eval" }); if (!P.hasKind(ev, "penelope.measure")) P.weave(ev, { cell: "DEF·Figure", kind: "kind", addr: "kind:penelope.measure", body: { name: "penelope.measure", cell: "EVA·Figure" } }); P.weave(ev, { cell: "EVA·Figure", kind: "penelope.measure", addr, body: { at: new Date().toISOString(), ...body } }); }
