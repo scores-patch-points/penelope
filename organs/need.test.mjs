@@ -47,7 +47,7 @@ test("a later telling again that names another one shows it wrong, and the word 
 });
 
 test("answers dealt, or shown in one text only, form nothing that settles; with cuts over three things in ten starting no join, nothing forms at all", kit, async () => {
-  let formed = 0; for (let q = 0; q < 6; q++) { const w = world(), r = dealer(`dealt|${q}`); history(w, 30, () => (r() < 0.5 ? "A" : "B")); const t = talk(w, "x", BACK, sB, 0.46); formed += (await run(w, t)).formed; } assert.equal(formed, 0);
+  let settled = 0; for (let q = 0; q < 6; q++) { const w = world(), r = dealer(`dealt|${q}`); history(w, 30, () => (r() < 0.5 ? "A" : "B")); const t = talk(w, "x", BACK, sB, 0.46); settled += (await run(w, t)).settled; } assert.equal(settled, 0, 'a true regularity may form (the newcomer is never meant); it settles nothing');
   const w = world(); history(w, 30); const links = linksOn(P, P.open("reading", { dir: w.dir, writer: "look", members: false })), U = new Map(links.flatMap((l) => l.body.slots.filter((s) => s.basis === "told").flatMap((s) => waysOf(links, s.mention))).map((u) => [u.id, u])); assert.equal(formKinds(U, { seed: SEED, family: "r" }).kinds.length, 0); assert.ok(formKinds(U, { seed: SEED, family: "r", bound: 1 }).kinds.length > 0);
   const one = world(), many = []; for (let i = 0; i < 12; i++) many.push(["v", `A${i}`, `B${i}`], [`w${i}`, `B${i}`, i === 11 ? "?" : `A${i}`]); const t = talk(one, "x", many, { A11: 0.21, B11: 0.33 }, 0.46); assert.equal((await run(one, t)).settled, 0);
 });
@@ -67,4 +67,25 @@ test("same log, same answer: two copies of one log give the same kinds, calls an
   const w = world(); history(w, 30); talk(w, "x", [...BACK, ["v", "C", "D"], ["w", "B", "A"]], sB, 0.46); talk(w, "y", ON, sO, 0.49); const two = [0, 1].map(() => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "need-copy-")); fs.cpSync(w.dir, d, { recursive: true }); return { ...w, dir: d }; }), said = [];
   for (const c of two) { await run(c); await run(c); await new Promise((r) => setTimeout(r, 15)); const E = all(c), name = new Map(E.map((e) => [e.id, `${e.kind} ${e.addr}`])); said.push(E.filter((e) => ["penelope.kind", "reason-collapse", "reason-credit", "reason-standing"].includes(e.kind)).map((e) => JSON.stringify([e.addr, e.body, e.of.map((x) => name.get(x)).sort()]).replace(/[0-9a-f]{64}/g, (x) => name.get(x) ?? x)).sort()); }
   assert.ok(said[0].length > 5); assert.deepEqual(said[0], said[1]);
+});
+
+test("a pattern right only jointly: each context alone is common, the two together are what was right; coincidence among contexts does not find it", async () => {
+  const { patternsOf } = await import("./kind.mjs"), r = dealer("joint"), ways = [], way = (doc, i, ks, right) => ({ id: `${doc}|${i}`, work: doc, right, ctx: new Map(ks.map((k) => [k, { w: 1 }])) });
+  for (let d = 0; d < 60; d++) { const good = r() < 0.5 ? ["a", "b"] : ["c", "e"]; ways.push(way(`t${d}`, 0, good, true), way(`t${d}`, 1, good[0] === "a" ? (r() < 0.5 ? ["a", "e"] : ["c", "b"]) : (r() < 0.5 ? ["a", "e"] : ["c", "b"]), false)); }
+  const found = patternsOf(ways, { seed: SEED }).map((k) => k.contexts.join("+")).sort(); assert.deepEqual(found, ["a+b", "c+e"]);
+  const flat = ways.map((w, i) => ({ ...w, right: i % 2 === (r() < 0.5 ? 0 : 1) })); assert.equal(patternsOf(flat, { seed: SEED }).length, 0, "dealt answers: nothing");
+});
+
+test("a need nothing settled is worked again when there is more to use, and not otherwise; the same contexts are one kind with one id", kit, async () => {
+  const w = world(); history(w, 2); const t = talk(w, "x", BACK, sB, 0.46); const a = await run(w, t); assert.deepEqual([a.needs, a.settled], [1, 0]);
+  const n = all(w).length; const b = await run(w, t); assert.deepEqual([b.settled, all(w).length], [0, n], "nothing new: nothing written");
+  for (let i = 2; i < 32; i++) { const back = i % 2 === 0, u = talk(w, name(i), back ? BACK : ON, back ? sB : sO, back ? 0.46 : 0.49); tell(w, u, back ? "A" : "B"); }
+  const c = await run(w, t); assert.deepEqual([c.retried >= 1, c.settled], [true, 1]); assert.equal(beliefAt(w, t).body.to, t.of("A"));
+  for (let i = 0; i < 4; i++) { const u = talk(w, `y${i}`, BACK, sB, 0.46); await run(w, u); }
+  const kinds = all(w).filter((e) => e.kind === "penelope.kind"), ids = new Set(kinds.map((e) => e.body.id)), sets = new Set(kinds.map((e) => e.body.contexts.map((x) => x.key).sort().join(" "))); assert.equal(ids.size, sets.size);
+});
+
+test("agreement, switched on: a telling that only agrees is a case and counts as borne", kit, async () => {
+  const w = world(); history(w, 30); const t = talk(w, "x", BACK, sB, 0.46); await run(w, t); tell(w, t, "A"); const off = await atNeeds({ P, dir: w.dir, seed: SEED }); assert.equal(off.credited.length, 0);
+  const on = await atNeeds({ P, dir: w.dir, seed: SEED, agree: true }); assert.deepEqual(on.credited.map((c) => c.outcome), ["borne"]);
 });
