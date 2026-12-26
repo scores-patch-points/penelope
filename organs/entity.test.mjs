@@ -45,10 +45,10 @@ test("referents are formed from places; every mention is lent to one; a pointing
   assert.deepEqual(v.referents.map((r) => [r.id, r.open, r.mentions]), [[A, false, [A1, W1, A2]], [idOf(B1), false, [B1]], [idOf(W2), true, [W2]], [idOf(W3), true, [W3]]]);
   assert.deepEqual([A1, A2, W1, W2, W3].map((p) => v.loans.get(p).basis), ["anchor", "same-word", "held", "open", "open"]);
   assert.equal(v.loans.get(A2).janus, "proposed", "a word line is janus's proposal, never a given");
-  // the first word is held where its first referent outweighs nothing; the second's belief on the first passes on by the first's shares, and nothing outweighs it
+  // the first word is held where its first referent has more than half; the second's belief on the first goes to the referent the first stands on, and is exactly half: open
   const b1 = v.beliefs.get(W1), b2 = v.beliefs.get(W2);
   assert.deepEqual([b1.standing, b1.to, b1.possible[0].referent], ["held", A, A]);
-  assert.deepEqual([b2.standing, b2.to], ["open", idOf(W2)]); assert.ok(Math.abs(b2.possible.find((x) => x.referent === A).share - 0.35) < 1e-12 && Math.abs(b2.nothing - 0.5) < 1e-12);
+  assert.deepEqual([b2.standing, b2.to], ["open", idOf(W2)]); assert.ok(Math.abs(b2.possible.find((x) => x.referent === A).share - 0.5) < 1e-12 && Math.abs(b2.nothing - 0.4) < 1e-12);
   for (const b of [b1, b2]) assert.ok(Math.abs(b.possible.reduce((s, x) => s + x.share, 0) + b.nothing + b.unplaced - 1) < 1e-9, "shares, nothing and unplaced are everything");
   assert.equal(v.beliefs.get(W3).nothing, null, "a subject its verb carries was not weighed: open, and said so");
   const keys = (x, out = new Set()) => { if (x && typeof x === "object") for (const [k, y] of Object.entries(x)) { if (!Array.isArray(x)) out.add(k); keys(y, out); } return out; };
