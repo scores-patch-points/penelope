@@ -97,12 +97,12 @@ export function restsOn(byId, from, on) { const seen = new Set(), next = [from];
 
 /** creditShown(P, h, { collapse, shown, by, person }) → { outcome, entries } | { refused }. `by`: the entry that shows it; `shown`: the referent it shows (null: none of them). It is refused when that entry
  *  rests on the collapse: she may not bear herself out. ONE exception, `person`: someone's own telling that names ANOTHER one. It rests on the call it corrects; what it says is that person's. One that
- *  only agrees is silence (they may be going along with her). Where an asker waits, only that asker's telling counts. Deposits (`shape`, `ok`, what standings read) are made only when the kind changed the choice, two of
+ *  only agrees is silence (they may be going along with her), unless `agrees` is switched on (nexus/need/PLAN-3.md: decided by an arm, not here). Where an asker waits, only that asker's telling counts. Deposits (`shape`, `ok`, what standings read) are made only when the kind changed the choice, two of
  *  them: for the kind, and for having had no kind, which is right only if what was shown is what she leaned to without it. */
-export function creditShown(P, h, { collapse, shown, by, person = null }) {
+export function creditShown(P, h, { collapse, shown, by, person = null, agrees = false }) {
   if (!by) return { refused: "no entry shows it" }; const byId = new Map(P.entries(h).map((e) => [e.id, e])), c = byId.get(collapse), b = c?.body; if (!b || b.verdict !== "chosen" || !byId.has(by)) return { refused: "no such call, or no such entry" };
   const mine = b.chosen.value, outcome = shown === mine ? "borne" : "failed";
-  if (restsOn(byId, by, collapse) && !(person && outcome === "failed")) return { refused: "what shows it rests on it" };
+  if (restsOn(byId, by, collapse) && !(person && (outcome === "failed" || agrees))) return { refused: "what shows it rests on it" };
   if (b.need.waits.who === "asker" && person && person !== b.need.waits.id) return { refused: "another than the one who waits" };
   declareOn(P, h); const head = `${b.need.sort}>${b.need.waits.who}`, base = { collapse, kind: b.kind, outcome, by, changed: b.changed, shown }, put = (route, ok) => P.weave(h, { cell: NEED_KINDS["reason-credit"], kind: "reason-credit", addr: `credit:${b.need.slot}#${route ?? "same"}`, of: [collapse, by], body: { ...base, ...(route ? { shape: `${route}|${head}`, ok } : {}) } });
   return { outcome, entries: b.changed ? [put(`kind:${b.kind}`, shown === mine), put(NO_KIND, shown === b.without.leaning)] : [put(null)] };

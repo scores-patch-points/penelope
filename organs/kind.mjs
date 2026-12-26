@@ -144,3 +144,26 @@ export function proves(cores, strands, right, { seed, label = "", deals = DEALS 
   for (let d = 0; d < deals; d++) { const dealt = new Set(); for (const l of by.values()) { const want = l.filter((i) => right.has(i)).length, got = new Set(); while (got.size < want) got.add(l[Math.floor(r() * l.length)]); for (const i of got) dealt.add(i); } for (const c of cores) { const s = score(c, dealt).score; if (s > line) line = s; } }
   return { line, by: cores.map((c) => { const s = score(c, right); return { ...s, keeps: s.works >= 2 && s.without > line }; }) };
 }
+
+// A PATTERN OF ROLES, HELD WHOLE (2026-12-26; nexus/need/PLAN-3.md). `formKinds` joins two contexts that are MET TOGETHER beyond chance, blind to what was right, so a pattern
+// that is right only jointly never forms. At a need what has to coincide is the pattern, taken whole, with BEING RIGHT: one to three contexts a way carries ALL of, kept when it
+// proves right beyond the dealt line (`proves`) and every context in it EARNS ITS PLACE: it is right more often than the same pattern without that context, by exact chance
+// under one in EARNS (a "productive" conjunction, Webb 2007; a level is one context more than the last, as literal lookahead does where no single literal gains: Quinlan's
+// FOIL). TYPED: PATTERN at most, EARNS.
+export const PATTERN = 3, EARNS = 20;
+export const holds = (way, contexts) => contexts.every((c) => way.ctx.has(c));
+const subsets = (xs, k, from = 0, got = []) => (got.length === k ? [got] : xs.slice(from).flatMap((x, i) => subsets(xs, k, from + i + 1, [...got, x])));
+/** patternsOf(ways, { seed, looks }) → [{ id, contexts, core: [way], right, line, without, works, score }]. ways: [{ id, work, right, ctx: Map }] */
+export function patternsOf(ways, { seed, looks = 1, most = PATTERN } = {}) {
+  if (!seed) throw new TypeError("typed gap: the line is dealt: a seed is needed");
+  const strands = [...new Map(ways.map((w) => [w.id, w])).values()].sort((a, b) => (a.id < b.id ? -1 : 1)), right = new Set(strands.flatMap((w, i) => (w.right ? [i] : []))), coreOf = (cs) => strands.flatMap((w, i) => (holds(w, cs) ? [i] : []));
+  const seen = new Map(); for (const i of right) { const cs = [...strands[i].ctx.keys()].sort(); for (let k = 1; k <= most; k++) for (const p of subsets(cs, k)) seen.set(p.join("\n"), p); }
+  const same = new Map(); for (const p of [...seen.keys()].sort().map((k) => seen.get(k)).sort((a, b) => a.length - b.length)) { const core = coreOf(p), sig = core.join(","); if (!same.has(sig)) same.set(sig, { contexts: p, core }); } // two that hold the same ways are one: the shorter says it
+  const all = [...same.values()]; if (!all.length) return [];
+  const rightIn = (core) => core.filter((i) => right.has(i)).length, earns = (p) => p.contexts.every((c) => { const sub = coreOf(p.contexts.filter((x) => x !== c)), n = p.core.length, k = rightIn(p.core), r = rightIn(sub); return k * sub.length > r * n && over(sub.length, r, n, k) > Math.log(EARNS); });
+  const cut = proves(all.map((p) => p.core), strands, right, { seed, looks });
+  return all.map((p, i) => [p, cut.by[i]]).filter(([p, c]) => c.keeps && earns(p)).map(([p, c]) => ({ id: idOf(`${seed}|PATTERN|${p.core.map((i) => strands[i].id).join(",")}`), contexts: p.contexts, core: p.core.map((i) => strands[i]), right: rightIn(p.core), line: cut.line, without: c.without, works: c.works, score: c.score }))
+    .sort((a, b) => b.contexts.length - a.contexts.length || b.without - a.without || (a.id < b.id ? -1 : 1));
+}
+/** fullest(found) → of those that spoke, without those whose contexts another's contain: the more particular rule sets aside the general one (Pāṇini's apavāda over utsarga) */
+export const fullest = (found) => found.filter((a) => !found.some((b) => b.contexts.length > a.contexts.length && a.contexts.every((c) => b.contexts.includes(c))));
