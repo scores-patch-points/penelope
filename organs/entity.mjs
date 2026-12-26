@@ -8,18 +8,21 @@
 //       basis   anchor      the place the referent was formed at
 //               same-word   janus PROPOSED that this noun or name is the earlier one of the same word (`janus: "proposed"`). A word, not yet a recognition.
 //               person      janus proposed one being per speaking person (`janus: "proposed"`); who is speaking is not tracked
-//               held        a pointing word (he, she, it, who, this, a subject its verb carries) whose first referent outweighs nothing
-//               open        a pointing word nobody outweighs nothing for: it stands on a referent of its own, to be spoken of as "they", every rival kept
+//               held        a word that could point back, of any kind (he, who, a doer no word says, the man, a name said again), whose first referent outweighs everything else together, "nothing" and every rival (over a half)
+//               open        a word for which neither anyone nor nothing is over a half: it stands on a referent of its own, to be spoken of as "they", every rival kept
 //               told        a named source said; a fresh read does not move it
 //   penelope.entity_belief  (REC·Figure)  one per pointing word: { doc, mention, offered: [{ to: place | null, belief }], offeredNothing, possible: [{ referent, share }],
-//                           nothing, unplaced, standing: "held" | "open" | "told", to, told?, rule, by, weights: { table, reader } }
+//                           nothing, unplaced, standing: "held" | "first" | "open" | "told", to, told?, rule, by, weights: { table, reader } }
+//               (a word for which nothing is a half or more is the first of its referent: basis anchor, standing "first")
 // WHO DOES WHAT, AND ALL OF IT REACHES HER BY THE LOG. Khôra admits the mentions. Janus proposes what follows from structure (the same word again; one being a person)
-// and says where it stops: for a pointing word it lists everything it may be and chooses none (janus.possibilities, who "third"). How much each bears is the READER'S
+// and says where it stops: for every word that could point back it lists what it may be and chooses none (janus.possibilities, who "any"; "third" from an older reader, for pointing words only). How much each bears is the READER'S
 // to say, and the reader says it in an entry of its own (panini.word_links: for each pointing word, by sentence and row, the weight on each earlier row and on
 // "nothing", with the hash of the table it read by). She is handed no weights and loads no part: she finds the reader's entry by what rests on what (offeredIn), keeps
 // what it offered on her own entry with the table's hash, and so everything here rebuilds FROM THE LOG ALONE. The call is hers, and it is the rule beings-held.mjs
-// already keeps: a join is held only when ONE referent outweighs none.
-// Belief that falls on an earlier pointing word passes on by that word's own shares; what an OPEN word never brings down to anyone is that word's own referent.
+// already keeps: a join is held only when ONE referent outweighs none; here it must outweigh every rival too. On marked texts (DEV) that lowered wrong calls and kept more of the right ones than
+// a harder "nothing" did.
+// Belief that falls on an earlier word goes to the referent that word STANDS ON, its own where it is open. It used to be passed on by that word's shares; on marked texts (DEV, 2026-12-25)
+// that lost right calls: what was said of "the debate" leaked away to everything "the debate" might once have been.
 // NOTHING IS ERASED. A newer entry at an address rests on the one it takes the place of. When two referents become one, the later is written "ended" with
 // `into`, and the one that stays is written again with `absorbed`; when one comes apart the new one says `from` and the old one `released`.
 // TYPED GAPS, said here: an id holds within ONE read of ONE held text (a place carries the document's name, and the name changes when more is read): across reads
@@ -30,7 +33,7 @@ import { createHash } from "node:crypto";
 export const WRITER = "penelope";
 export const KINDS = Object.freeze({ "penelope.entity": "REC·Figure", "penelope.alias_loan": "DEF·Figure", "penelope.entity_belief": "REC·Figure" });
 export const TYPE = Object.freeze({ in: "Mention", out: "Entity" });
-export const RULE = "held when the first referent outweighs nothing and unplaced together (beings-held: none unless one being outweighs it)";
+export const RULE = "held when the first referent has more than half of all belief, nothing, unplaced and every rival counted; the first of its referent when nothing has half or more; else open";
 const LINE = Object.freeze({ "same-lemma": "same-word", person: "person" });
 /** the reader's entry she reads the weights from: written by the reader, never by her */
 export const OFFERED = "panini.word_links";
@@ -52,7 +55,7 @@ export function layerIn(P, h, doc) {
     .map((e) => ({ place: e.addr, entry: e.id, ...whereOf(e.addr), person: e.body.person ?? null, number: e.body.number ?? null, gender: e.body.gender ?? null }))
     .sort((a, b) => a.order - b.order || Number(a.row) - Number(b.row) || (a.kind === b.kind ? 0 : a.kind === "written" ? -1 : 1));
   const links = [...mine("janus.mention_link").values()].filter((e) => e.body.standing === "proposed" && placeOf.has(e.body.from) && placeOf.has(e.body.to)).map((e) => ({ from: placeOf.get(e.body.from), to: placeOf.get(e.body.to), type: e.body.type, entry: e.id }));
-  const offers = new Map(); for (const e of mine("janus.possibilities").values()) { const from = placeOf.get(e.addr.slice("possible:".length)); if (from && e.body.who === "third") offers.set(from, { entry: e.id, candidates: e.body.candidates.map((c) => placeOf.get(c.to)).filter(Boolean) }); }
+  const offers = new Map(); for (const e of mine("janus.possibilities").values()) { const from = placeOf.get(e.addr.slice("possible:".length)); if (from && (e.body.who === "any" || e.body.who === "third")) offers.set(from, { entry: e.id, candidates: e.body.candidates.map((c) => placeOf.get(c.to)).filter(Boolean) }); }
   const byPlace = (kind, cut) => new Map([...mine(kind).values()].map((e) => [e.addr.slice(cut), e]));
   const sentences = () => [...newest((e) => e.kind === "khora.sentence" && e.addr.startsWith(pre)).values()].map((e) => ({ order: Number(e.addr.slice(pre.length)), entry: e.id, rows: JSON.parse(P.getBlob(h, e.body.rows).toString("utf8")) })).sort((a, b) => a.order - b.order);
   return { doc, mentions, links, offers, beliefs: byPlace("penelope.entity_belief", "belief:".length), loans: byPlace("penelope.alias_loan", "loan:".length), entities: byPlace("penelope.entity", "entity:".length), sentences };
@@ -77,25 +80,22 @@ export function entitiesOf({ mentions, links, offers, beliefs = new Map(), loans
   for (const m of mentions) { if (pointing.has(m.place)) continue; const root = rootOf.get(m.place), id = idOf(root), l = up.get(m.place), t = nounTold.get(m.place); ref.set(m.place, id);
     out.set(m.place, t ? { referent: id, basis: "told", weight: null, evidence: [], by: t.by, told: t.to } : root === m.place ? { referent: id, basis: "anchor", weight: null, evidence: [], by: null }
       : { referent: id, basis: LINE[l.type], janus: "proposed", weight: null, evidence: [{ kind: "janus.mention_link", type: l.type, from: l.from, to: l.to }], by: null, link: l.entry }); }
-  // 2. EACH POINTING WORD, first to last. What it carries on to a later word that points at it: its shares; and what it never brought down to anyone is its own
-  //    referent when it stands open, and nobody's when it is held.
-  const calls = new Map(), held = new Map();
-  for (const m of mentions) { if (!pointing.has(m.place)) continue; const w = m.place, own = idOf(w), t = told.get(w), wt = weights.get(w), q = new Map(); let nothing = wt ? wt.nothing : 0, unplaced = 0;
+  // 2. EACH WORD THAT COULD POINT BACK, first to last. What a later word brings to it goes to the referent it stands on.
+  const held = new Map();
+  for (const m of mentions) { if (!pointing.has(m.place)) continue; const w = m.place, own = idOf(w), t = told.get(w), wt = weights.get(w), q = new Map(); const nothing = wt ? wt.nothing : 0; let unplaced = 0;
     const add = (r, v) => { if (v > 0) q.set(r, (q.get(r) ?? 0) + v); };
-    for (const c of wt?.offered ?? []) { const b = c.belief; if (!(b > 0)) continue; if (c.to == null || !at.has(c.to) || at.get(c.to) >= at.get(w)) { unplaced += b; continue; }
-      const k = calls.get(c.to); if (!k) { add(ref.get(c.to), b); continue; } for (const [r, v] of k.carry) add(r, v * b); nothing += k.lost * b; }
+    for (const c of wt?.offered ?? []) { const b = c.belief; if (!(b > 0)) continue; if (c.to == null || !at.has(c.to) || at.get(c.to) >= at.get(w)) { unplaced += b; continue; } add(ref.get(c.to), b); }
     const possible = [...q].map(([referent, share]) => ({ referent, share })).sort((x, y) => y.share - x.share || at.get(anchorOf.get(x.referent)) - at.get(anchorOf.get(y.referent))), top = possible[0] ?? null;
-    const standing = t ? "told" : top && top.share > nothing + unplaced ? "held" : "open", to = t ? (t.to && anchorOf.has(t.to) ? t.to : own) : standing === "held" ? top.referent : own;
+    const standing = t ? "told" : top && top.share > 0.5 ? "held" : wt && nothing >= 0.5 ? "first" : "open", to = t ? (t.to && anchorOf.has(t.to) ? t.to : own) : standing === "held" ? top.referent : own;
     if (to === own) anchorOf.set(own, w); ref.set(w, to);
-    const carry = standing === "told" ? new Map([[to, 1]]) : new Map(q), lost = standing === "held" ? nothing + unplaced : 0; if (standing === "open") carry.set(own, (carry.get(own) ?? 0) + (wt ? nothing + unplaced : 1));
-    calls.set(w, { carry, lost });
     held.set(w, { offered: wt?.offered ?? [], offeredNothing: wt ? wt.nothing : null, possible, nothing: wt ? nothing : null, unplaced: wt ? unplaced : null, standing, to, by: t?.by ?? null, ...(t ? { told: t.to } : {}) });
     out.set(w, standing === "told" ? { referent: to, basis: "told", weight: null, evidence: [{ kind: "penelope.entity_belief", at: `belief:${w}` }], by: t.by, told: t.to }
       : standing === "held" ? { referent: to, basis: "held", weight: top.share, evidence: [{ kind: "penelope.entity_belief", at: `belief:${w}` }], by: null }
+      : standing === "first" ? { referent: to, basis: "anchor", weight: nothing, evidence: [{ kind: "penelope.entity_belief", at: `belief:${w}` }], by: null }
       : { referent: to, basis: "open", weight: wt ? nothing + unplaced : null, evidence: [{ kind: wt ? "penelope.entity_belief" : "unweighed", at: `belief:${w}` }], by: null }); }
-  // 3. THE REFERENTS: every mention is on exactly one; a referent formed at a pointing word is open (nobody was named for it)
+  // 3. THE REFERENTS: every mention is on exactly one; a referent formed at an open word is open (nobody was named for it)
   const members = new Map(); for (const m of mentions) { const id = ref.get(m.place); (members.get(id) ?? members.set(id, []).get(id)).push(m.place); }
-  const referents = [...members].map(([id, ms]) => ({ id, anchor: anchorOf.get(id), open: pointing.has(anchorOf.get(id)), members: ms }));
+  const referents = [...members].map(([id, ms]) => ({ id, anchor: anchorOf.get(id), open: out.get(anchorOf.get(id)).basis === "open", members: ms }));
   return { referents, loans: out, beliefs: held };
 }
 
@@ -111,9 +111,9 @@ export function offeredIn(P, h, doc, L = layerIn(P, h, doc)) {
   const reads = new Set((byId.get(obs?.body.held)?.of ?? []).filter((id) => byId.get(id)?.kind === "panini.read" && !gone.has(id)));
   for (const x of all) if (x.kind === OFFERED && !gone.has(x.id) && x.of.some((id) => reads.has(id)) && !(e?.at > x.at)) e = x;
   const bytes = e ? P.getBlob(h, e.body.links) : null; if (!bytes) return null;
-  const standing = new Set(L.mentions.map((m) => m.place)), place = (s, row) => { const p = `sha256:${doc}#s${s}t${row}:written`; return standing.has(p) ? p : null; }, weights = new Map();
-  for (const l of JSON.parse(bytes.toString("utf8"))) { const p = place(l.s, l.row); if (!p || !L.offers.has(p)) continue; const on = new Set(L.offers.get(p).candidates);
-    weights.set(p, { offered: l.possible.map((c) => { const to = place(c.s, c.row); return { to: to && on.has(to) ? to : null, belief: c.belief }; }), nothing: l.nothing }); }
+  const standing = new Set(L.mentions.map((m) => m.place)), place = (s, row, kind = "written") => { const p = `sha256:${doc}#s${s}t${row}:${kind}`; return standing.has(p) ? p : null; }, weights = new Map();
+  for (const l of JSON.parse(bytes.toString("utf8"))) { const p = place(l.s, l.row, l.kind); if (!p || !L.offers.has(p)) continue; const on = new Set(L.offers.get(p).candidates);
+    weights.set(p, { offered: l.possible.map((c) => { const to = place(c.s, c.row, c.kind); return { to: to && on.has(to) ? to : null, belief: c.belief }; }), nothing: l.nothing }); }
   return { entry: e.id, table: e.body.table ?? null, reader: e.body.reader ?? null, weights };
 }
 
@@ -150,7 +150,7 @@ export function holdEntities({ P, dir, doc }, { seed = null, ...handed } = {}) {
   if (B.length) P.weaveMany(h, B); if (E.length) P.weaveMany(h, E); if (N.length) P.weaveMany(h, N);
   added.beliefs = B.length; added.entities = E.length; added.loans = N.length;
   const n = (s) => [...F.beliefs.values()].filter((b) => b.standing === s).length;
-  return { doc, referents: F.referents.length, mentions: L.mentions.length, pointing: F.beliefs.size, held: n("held"), open: n("open"), told: n("told"), added, unchanged, offered: read?.entry ?? null };
+  return { doc, referents: F.referents.length, mentions: L.mentions.length, pointing: F.beliefs.size, held: n("held"), first: n("first"), open: n("open"), told: n("told"), added, unchanged, offered: read?.entry ?? null };
 }
 
 /** tellEntity({ P, dir, doc }, { mention, referent, by }) → holdEntities' answer after it. A NAMED SOURCE SAYS which referent a mention is on (`referent` an id that stands),
