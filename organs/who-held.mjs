@@ -7,9 +7,11 @@
 //                                 the judgement looked at
 //   reading.difference (SIG·Figure) a call that was overturned: what it was, what it is now, who told, and the clues that carried the old call
 //                                 against the new one. Nothing is learned from it yet
-// The habit is Panini's (scripts/coref-habit.mjs), learned over one admission habit, and only good over mentions admitted that way:
-//   PANINI_HABITS_DIR  the folder of kept habits;  PANINI_HOME  the Panini checkout that reads them
-// THE SAFE PASSES (Panini tables/who-passes.json, read when present; PANINI_SIEVES=off to leave them out): what they join is not weighed; its basis on the log
+// The habit is hers (who/coref-habit.mjs, learned by eval/who/who-learn.mjs), learned over one admission habit, and only good over mentions admitted that way:
+//   WHO_HABITS_DIR  the folder of kept habits, outside the repository
+// SHE LOADS NO OTHER PART AND IS HANDED NONE. What the others said reaches her as data off the log: khôra's mentions and the reader's rows (the layer), the same rows with the reader's kāraka
+// labels (`labelled` on each sentence), janus's same-word links, and what janus says each mention may be (`offered`, for the habit's own `reach`).
+// THE SAFE PASSES (who/who-passes.json; WHO_SIEVES=off to leave them out): what they join is not weighed; its basis on the log
 // is "sieve". They are given the speakers a CALLER declared on the layer's sentences (speakersOf: khora records them from declared turns, janus layerOf carries them);
 // a sentence with none declared has none: quotation marks and the floor held are all the sieves have there. The document's `source` is who told it, never a speaker.
 // No folder named, or none for the language: she weighs nothing and the gap no_linking_habit is named. A habit missing, with changed bytes, or learned
@@ -18,10 +20,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { holdBeings, reholdBeings, looked, wouldMove } from "./beings-held.mjs";
-import { mentionsOf, differenceOf, WRITER } from "./identity-beliefs.mjs";
-import { floorsOf, partyOf, accessOf } from "./floors.mjs";
+import { WRITER } from "./identity-beliefs.mjs";
+import { floorsOf } from "./floors.mjs";
+import { habit } from "./who/coref-habit.mjs"; import { open as openIndex } from "./who/habit-index.mjs"; import { sieves } from "./who/sieves.mjs"; import { reports } from "./who/reports.mjs"; import { quotations } from "./who/lists.mjs";
+const PASSES = JSON.parse(readFileSync(new URL("./who/who-passes.json", import.meta.url), "utf8")).passes;
 
 export const KIND = "penelope.join";
 export const DIFFERENCE = "reading.difference";
@@ -29,7 +32,7 @@ const WHO = ["third", "speech", "noun"];
 /** declared order of judging: surer kinds first (nouns, then first and second person, then third) */
 const RANK = { noun: 0, speech: 1, third: 2 };
 
-/** speakersOf(layer) → Map(sentence order → { speaker, addressee? }): who speaks each sentence, as a CALLER declared it (khora's sentence entry, carried by janus layerOf). Panini's sieve pass 1
+/** speakersOf(layer) → Map(sentence order → { speaker, addressee? }): who speaks each sentence, as a CALLER declared it (khora's sentence entry, carried by janus layerOf). Sieve pass 1
  *  ("speaker": the I, you and we of one speaker are one) reads this. A sentence with no declared speaker is left out, and with none declared the map is empty: the sieves then run as they did
  *  without one. A speaker is a non-empty string; anything else is no speaker, never a guess. The weigher reports how many sentences had one (`spoken`). */
 export function speakersOf(layer) {
@@ -38,14 +41,13 @@ export function speakersOf(layer) {
   return m;
 }
 
-// A habit with a keyed copy beside it (Panini's scripts/habit-index.mjs, named for the habit's sha) is looked up clue by clue; without one, or with
-// PANINI_HABITS_WHOLE=1, it is read whole and its bytes checked. Which of the two happened is said on the habit returned (`loaded`).
-async function kept(folder, habit, paniniHome) {
+// A habit with a keyed copy beside it (who/habit-index.mjs, named for the habit's sha) is looked up clue by clue; without one, or with
+// WHO_HABITS_WHOLE=1, it is read whole and its bytes checked. Which of the two happened is said on the habit returned (`loaded`).
+async function kept(folder, habit, whole = false) {
   const manifest = JSON.parse(readFileSync(path.join(folder, "MANIFEST.json"), "utf8")), e = manifest.find((x) => x.habit === habit);
-  if (!e) throw new Error(`no kept habit ${habit} in ${folder}: learn it with Panini's scripts/who-learn.mjs`);
-  const indexer = paniniHome && path.join(paniniHome, "scripts", "habit-index.mjs");
-  if (process.env.PANINI_HABITS_WHOLE !== "1" && indexer && existsSync(indexer)) {
-    const value = await (await import(pathToFileURL(indexer).href)).open(folder, e);
+  if (!e) throw new Error(`no kept habit ${habit} in ${folder}: learn it with eval/who/who-learn.mjs`);
+  if (process.env.WHO_HABITS_WHOLE !== "1" && !whole) {
+    const value = await openIndex(folder, e);
     if (value) return { value, entry: e, loaded: "indexed" };
   }
   const bytes = readFileSync(path.join(folder, e.file)), sha = createHash("sha256").update(bytes).digest("hex");
@@ -53,32 +55,27 @@ async function kept(folder, habit, paniniHome) {
   return { value: JSON.parse(gunzipSync(bytes).toString("utf8")), entry: e, loaded: "whole" };
 }
 
-/** weigherFor(language, { admission, karakaRows, offersOf }) → { habit: { sha256, name, treebank } | null, gap, reach, weigh(layer, links) }
+/** weigherFor(language, { admission, habitsDir, passes }) → { habit: { sha256, name, treebank } | null, gap, reach, weigh, rejudge }
  *    admission  the sha of the admission habit khora's run names, or null for khora's own rule
- *    weigh(layer, janusLinks) → { offers: [{ from, candidates }], given: Map, first, revised } */
-export async function weigherFor(language, { admission = null, karakaRows, offersOf, habitsDir = process.env.PANINI_HABITS_DIR, paniniHome = process.env.PANINI_HOME } = {}) {
+ *    reach      how many sentences back the habit was learned to look: what janus is to be asked
+ *    weigh(layer, links, { offered, told }) → { offers: [{ from, candidates }], given: Map, first, revised }.   offered: janus's answer, [["third" | "speech" | "noun", [{ from, candidates: [{ to }] }]], ...] */
+export async function weigherFor(language, { admission = null, habitsDir = process.env.WHO_HABITS_DIR, passes = process.env.WHO_SIEVES === "off" ? [] : PASSES } = {}) {
   const none = (detail) => ({ habit: null, gap: { gap: "no_linking_habit", language, detail }, weigh: null });
-  if (!habitsDir) return none("PANINI_HABITS_DIR is not set");
-  if (!existsSync(habitsDir)) throw new Error(`habits folder not found at ${habitsDir}: learn them with Panini's scripts/who-learn.mjs, or unset PANINI_HABITS_DIR`);
+  if (!habitsDir) return none("WHO_HABITS_DIR is not set");
+  if (!existsSync(habitsDir)) throw new Error(`habits folder not found at ${habitsDir}: learn them with eval/who/who-learn.mjs, or unset WHO_HABITS_DIR`);
   const folders = readdirSync(habitsDir).map((d) => path.join(habitsDir, d)).filter((d) => existsSync(path.join(d, "MANIFEST.json"))
     && JSON.parse(readFileSync(path.join(d, "MANIFEST.json"), "utf8")).some((e) => e.habit === "admission" && e.code === language));
   if (!folders.length) return none(`no habits for ${language} in the habits folder`);
-  if (folders.length > 1) throw new Error(`${folders.length} sets of habits for ${language}; keep one in PANINI_HABITS_DIR`);
-  const name = admission ? "ranker-learned" : "ranker-khora", { value, entry, loaded } = await kept(folders[0], name, paniniHome);
+  if (folders.length > 1) throw new Error(`${folders.length} sets of habits for ${language}; keep one in WHO_HABITS_DIR`);
+  const name = admission ? "ranker-learned" : "ranker-khora", { value, entry, loaded } = await kept(folders[0], name);
   if (admission && value.admission !== admission) throw new Error(`the mentions were admitted with habit ${admission.slice(0, 12)}, but ${name} was learned over ${String(value.admission).slice(0, 12)}: admit again, or learn again`);
-  const reader = paniniHome && path.join(paniniHome, "scripts", "coref-habit.mjs");
-  if (!reader || !existsSync(reader)) throw new Error("a habit is kept but Panini is not found: set PANINI_HOME to a Panini checkout");
-  const { habit } = await import(pathToFileURL(reader).href);
-  const H = habit({ mentionsOf, differenceOf, karakaRows, floorsOf, partyOf, accessOf, stem: language });
+  const H = habit();
   const models = Object.fromEntries(WHO.map((w) => [w, H.load({ ...value.models[w], K: value.K })]));
-  // the safe passes, if Panini names any: their reader, the reporting verbs and head kinds it keeps for this language
-  const passFile = path.join(paniniHome, "tables", "who-passes.json"), passes = process.env.PANINI_SIEVES !== "off" && existsSync(passFile) ? JSON.parse(readFileSync(passFile, "utf8")).passes : [];
+  // the safe passes, where any is turned on: the reporting verbs and head kinds kept for this language
   let safe = null;
   if (passes.length) {
-    const from = async (f) => import(pathToFileURL(path.join(paniniHome, "scripts", f)).href);
-    const { sieves } = await from("sieves.mjs"), { reports } = await from("reports.mjs"), { quotations } = await from("lists.mjs");
-    const verbs = new Set((await kept(folders[0], "reporting", null)).value.verbs), kinds = (await kept(folders[0], "kinds", null)).value;
-    const R = reports({ describe: H.describe, karakaRows, stem: language, quotations }), known = { types: new Map(kinds.types), genders: new Map(kinds.genders) };
+    const verbs = new Set((await kept(folders[0], "reporting", true)).value.verbs), kinds = (await kept(folders[0], "kinds", true)).value;
+    const R = reports({ describe: H.describe, quotations }), known = { types: new Map(kinds.types), genders: new Map(kinds.genders) };
     safe = (layer) => {
       const floored = H.describe(layer, { roles: "karaka", floors: { held: (x, m) => R.floorsFor(x, m, verbs, floorsOf) } });
       const out = sieves({ mentions: floored, layer, passes, knowledge: { ...known, speakers: speakersOf(layer), quotes: quotations(layer), quoteSpeakers: R.quoteSpeakers(layer, H.describe(layer), verbs) } });
@@ -87,8 +84,8 @@ export async function weigherFor(language, { admission = null, karakaRows, offer
       return joins;
     };
   }
-  const setUp = (layer, links, told) => {
-    const offered = WHO.map((w) => [w, offersOf(layer, { reach: value.reach, who: w })]), whoOf = new Map(offered.flatMap(([w, list]) => list.map((o) => [o.from, w])));
+  const setUp = (layer, links, offered, told) => {
+    if (!Array.isArray(offered)) throw new Error("what janus offers was not given (`offered`): she weighs only what is offered"); const whoOf = new Map(offered.flatMap(([w, list]) => list.map((o) => [o.from, w])));
     const offers = offered.flatMap(([, list]) => list.filter((o) => o.candidates.length)), asked = new Map(offers.map((o) => [o.from, o.candidates.map((c) => c.to)]));
     const given = new Map(links.filter((l) => l.type === "same-lemma" && !asked.has(l.from)).map((l) => [l.from, l.to]));
     const sieved = new Set();
@@ -100,18 +97,18 @@ export async function weigherFor(language, { admission = null, karakaRows, offer
     for (const from of told.keys()) sieved.delete(from);
     return { offers: offers.filter((o) => !told.has(o.from)), asked, given, ms, score, rank, whoOf, sieved };
   };
-  function weigh(layer, links, { told = new Map() } = {}) {
-    const x = setUp(layer, links, told);
+  function weigh(layer, links, { offered, told = new Map() } = {}) {
+    const x = setUp(layer, links, offered, told);
     const out = holdBeings({ order: x.ms, offers: x.asked, given: x.given, score: x.score, rank: x.rank });
     const at = new Map(x.ms.map((m, i) => [m.entry, i]));
     const reads = new Map([...out.reads].map(([a, seen]) => [a, [...seen].map((e) => at.get(e)).filter((i) => i !== undefined).sort((p, q) => p - q)]));
     return { offers: x.offers, given: new Map([...x.given].filter(([f]) => !told.has(f))), first: out.first, revised: out.revised, reads, passes: out.passes, settled: out.settled, told, sieved: x.sieved, spoken: speakersOf(layer).size };
   }
-  /** rejudge(layer, links, { joins, from, to, check }) — one call is told otherwise. joins: Map mention → the newest join body. Only what read a changed
+  /** rejudge(layer, links, { offered, joins, from, to, check }) — one call is told otherwise. joins: Map mention → the newest join body. Only what read a changed
    *  being is judged again. check: also weigh everything afresh with the same telling, to see whether the short way reached the same calls. */
-  function rejudge(layer, links, { joins, from, to, check = false }) {
+  function rejudge(layer, links, { offered, joins, from, to, check = false }) {
     const told = new Map([...joins].filter(([, b]) => b.basis === "told").map(([f, b]) => [f, b.to]));
-    const x = setUp(layer, links, told), at = new Map(x.ms.map((m, i) => [m.entry, i]));
+    const x = setUp(layer, links, offered, told), at = new Map(x.ms.map((m, i) => [m.entry, i]));
     if (!at.has(from) || (to && !at.has(to))) throw new Error("no such mention in this document");
     if (to && at.get(to) === at.get(from)) throw new Error("a mention is not told to be itself");
     const pointer = new Map([...joins].filter(([, b]) => b.standing === "held").map(([f, b]) => [f, b.to]));
@@ -136,7 +133,7 @@ export async function weigherFor(language, { admission = null, karakaRows, offer
     }
     let agrees = null;
     if (check) {
-      const t = new Map(told).set(from, to), y = setUp(layer, links, t), full = holdBeings({ order: y.ms, offers: y.asked, given: y.given, score: y.score, rank: y.rank });
+      const t = new Map(told).set(from, to), y = setUp(layer, links, offered, t), full = holdBeings({ order: y.ms, offers: y.asked, given: y.given, score: y.score, rank: y.rank });
       const differ = x.ms.filter((m) => (full.revised.pointer.get(m.entry) ?? null) !== (r.pointer.get(m.entry) ?? null)).map((m) => m.entry);
       // and whether the short way left any call that would still move if looked at: a dependency it failed to follow
       agrees = { differ: differ.length, mentions: differ, judgedAfresh: y.asked.size, wouldStillMove: wouldMove({ order: x.ms, offers: x.asked, score: x.score, pointer: r.pointer, pinned: new Set(t.keys()) }).length };
@@ -172,16 +169,16 @@ export function heldOf(P, h, doc) {
   return new Map([...newestJoins(P, h, doc).values()].filter((e) => e.body.standing === "held").map((e) => [e.body.from, e.body.to]));
 }
 
-/** depositCorrection({ P, dir, doc }, { layer, links, from, to, by, check }, W) → what rejudge found, with the entries written. The telling and the calls
+/** depositCorrection({ P, dir, doc }, { layer, links, offered, from, to, by, check }, W) → what rejudge found, with the entries written. The telling and the calls
  *  it moved supersede the older entries; the overturn itself is kept as a difference mark. A call judged again that came out the same, having looked at
  *  the same, writes nothing. */
-export function depositCorrection({ P, dir, doc }, { layer, links, from, to = null, by, check = false }, W) {
+export function depositCorrection({ P, dir, doc }, { layer, links, offered, from, to = null, by, check = false }, W) {
   if (typeof by !== "string" || !by) throw new Error("a correction names who told it");
   const h = P.open("reading", { dir, writer: WRITER });
   if (!P.hasKind(h, DIFFERENCE)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${DIFFERENCE}`, body: { name: DIFFERENCE, cell: "SIG·Figure" } });
   const have = newestJoins(P, h, doc), joins = new Map([...have.values()].map((e) => [e.body.from, e.body])), prior = have.get(`join:${from}`);
   const was = { standing: prior?.body.standing ?? "none", to: prior?.body.to ?? null, basis: prior?.body.basis ?? null };
-  const out = W.rejudge(layer, links, { joins, from, to, check }), standing = to ? "held" : "none";
+  const out = W.rejudge(layer, links, { offered, joins, from, to, check }), standing = to ? "held" : "none";
   const telling = P.weave(h, { cell: "REC·Figure", kind: KIND, addr: `join:${from}`, of: [from, to, prior?.id].filter(Boolean), body: { doc, holder: WRITER, standing, to, from, basis: "told", by, habit: W.habit.sha256 } });
   const batch = [];
   for (const a of out.rejudged) {

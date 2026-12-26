@@ -1,7 +1,7 @@
 // she asks for the linking habit, says when she has none, refuses one learned over another admission, and what she holds is read back from the log
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import zlib from "node:zlib"; import { createHash } from "node:crypto"; import { pathToFileURL } from "node:url";
 import { weigherFor, depositHeld, heldOf } from "./who-held.mjs";
-const panini = process.env.PANINI_HOME, pharos = process.env.PHAROS_REPO;
+const pharos = process.env.PHAROS_REPO;
 function kept() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "habits-")), dir = path.join(root, "X"); fs.mkdirSync(dir);
   const manifest = [["admission", { weights: [] }], ["ranker-learned", { admission: "abc", reach: 1, K: {}, models: {} }]].map(([habit, v]) => {
@@ -19,7 +19,7 @@ test("with no habits she weighs nothing and the gap is named", async () => {
 
 test("a habit learned over another admission is refused", async () => {
   const root = kept();
-  await assert.rejects(() => weigherFor("eng", { habitsDir: root, paniniHome: panini, admission: "zzz" }), /learn again/);
+  await assert.rejects(() => weigherFor("eng", { habitsDir: root, admission: "zzz" }), /learn again/);
   assert.equal((await weigherFor("grc", { habitsDir: root })).habit, null);
   fs.rmSync(root, { recursive: true });
 });
