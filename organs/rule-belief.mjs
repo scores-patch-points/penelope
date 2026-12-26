@@ -16,11 +16,11 @@ export function standingOf(chk, split, L = LINES) {
   const at = chk.at_issue.filter((t) => t.varies || t.strict || (t.about === "answer" && chk.at_issue.every((x) => !x.varies))), each = at.map((t) => { const doubt = !split ? 1 : t.about === "answer" ? split.mean.answer : t.about === "after" ? split.mean.after : split.mean.outcomes; return { about: t.about, ...(t.mark ? { mark: t.mark, value: t.value } : {}), standing: t.worth >= L.held && t.fits ? (doubt <= L.slack && t.varies ? "held" : "open") : t.fits && t.worth >= L.none ? "open" : "not found yet", worth: t.worth, luck: t.luck, doubt, best: t.best }; });
   const s = each.map((e) => e.standing); return { each, standing: s.every((x) => x === "not found yet") ? "not found yet" : s.every((x) => x === "held") ? "held" : "open" };
 }
-const paidOf = (chk, L) => ({ of: (about, o) => { const t = chk.at_issue.find((x) => x.about === about && (!o || (x.mark === o.mark && x.value === o.value))); return !t || (!t.varies && !t.strict) || (t.worth >= L.held && t.fits > 0); } });
+const paidOf = (chk, L) => ({ of: (about, o) => { const t = chk.at_issue.find((x) => x.about === about && (!o || (x.mark === o.mark && x.value === o.value))); if (!t && about === "after" && chk.after_told) return false; return !t || (!t.varies && !t.strict) || (t.worth >= L.held && t.fits > 0); } });
 /** what would come of a case, said only as far as she can: null where she cannot tell */
 export function resultOf(says, chk, yesWord, L = LINES, sureOf = L.sure) {
   const paid = paidOf(chk, L), p = says.answer; if (p == null || !paid.of("answer")) return null; if (1 - p >= sureOf) return { answer: "not allowed" }; if (p < sureOf) return null; let sure = p; const r = { answer: yesWord };
-  if (says.after !== undefined) { if (!says.after || !paid.of("after")) return null; sure *= says.after.share; r.after = { things: says.after.things }; }
+  if (says.after === undefined && chk.after_told) return null; if (says.after !== undefined) { if (!says.after || !paid.of("after")) return null; sure *= says.after.share; r.after = { things: says.after.things }; }
   if (says.outcomes.length || chk.outcomes_told) { r.outcomes = []; for (const o of says.outcomes) { if (o.share == null || !paid.of("outcome", o)) return null; sure *= Math.max(o.share, 1 - o.share); if (o.share >= 0.5) r.outcomes.push({ mark: o.mark, value: o.value }); } }
   return sure >= sureOf ? r : null;
 }
