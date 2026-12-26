@@ -59,3 +59,28 @@ test("asks: she writes what she needs of the reader once and stops; with the ans
   const sixth = ask(`rows.forEach((r) => (r.lemma += "x")); out = { record: await SAY.recordOf(rows, { language: "eng" }) };`); assert.equal(sixth.error, "the reader could not make a record of these rows");
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("earlier: which earlier talk of the same person this one is taken for stands on the log as her entry, with the talks janus may ask; nobody named, none; a second fold adds nothing", needs, () => {
+  const dir = tmp(), I = P.open("khora", { dir, writer: "elinor" }), R = P.open("khora", { dir, writer: "panini" }), K = P.open("khora", { dir, writer: "khora" }), J = P.open("khora", { dir, writer: "janus" });
+  kind(I, "instance.saying", "INS·Figure"); kind(R, "panini.sentence_read", "INS·Figure"); kind(R, "panini.saying_read", "INS·Figure"); kind(K, "observation", "INS·Figure"); kind(J, "clause", "SEG·Figure"); kind(J, "janus.worded", "SIG·Figure");
+  const M = (doing, doer, done) => ({ nodes: [[doing, "VERB"], [doer, "NOUN"], [done, "NOUN"]].map(([lemma, upos], i) => ({ key: `n${i}`, lemma, upos, markers: [], feats: [] })), markers: [], arcs: [{ from: null, to: "n0", rel: "root" }, { from: "n0", to: "n1", rel: "nsubj", karaka: "kartṛ" }, { from: "n0", to: "n2", rel: "obj", karaka: "karman" }] });
+  // one saying of a talk, as the instance, the reader, khôra and janus leave it on the log (planted by hand; no code of theirs is run)
+  const said = (who, whose, list) => { const source = `asker:${who}`, records = list.map((m) => ({ language: "eng", surface: { text: m.nodes.map((n) => n.lemma).join(" ") }, meaning: m }));
+    const saying = P.weave(I, { cell: "INS·Figure", kind: "instance.saying", addr: `saying:${source}:${P.entries(I).length}`, body: { source, who, text: "by hand", language: "eng", ...(whose ? { whose } : {}) } }).id;
+    const reads = records.map((r, n) => P.weave(R, { cell: "INS·Figure", kind: "panini.sentence_read", addr: `sentence_read:${saying}:${n}`, of: [saying], body: { source, language: "eng", text: r.surface.text, records: P.putBlob(R, Buffer.from(JSON.stringify([r]))), sentences: 1, gaps: [], detail: [], codec: "by hand", saying, n } }).id);
+    P.weave(R, { cell: "INS·Figure", kind: "panini.saying_read", addr: `saying_read:${saying}`, of: [saying, ...reads], body: { saying, source, language: "eng", records: P.putBlob(R, Buffer.from(JSON.stringify(records))), sentences: records.length, gaps: [] } });
+    records.forEach((r, n) => { const o = P.weave(K, { cell: "INS·Figure", kind: "observation", addr: `obs:${saying}:${n}`, of: [reads[n]], body: { source, act: "statement", language: "eng", records: [r], gaps: [] } });
+      const c = P.weave(J, { cell: "SEG·Figure", kind: "clause", addr: `clause:${o.id}:0:0`, of: [o.id], body: { source, observation: o.id, record: 0, polarity: "affirm", asserted: true, relation: "root", key: `ref:${n}`, split: true, meaning: { ...r.meaning, nodes: r.meaning.nodes.map(({ lemma, ...x }) => x) } } });
+      P.weave(J, { cell: "SIG·Figure", kind: "janus.worded", addr: `worded:${c.id}`, of: [c.id], body: { clause: c.id, key: r.surface.text, meaning: r.meaning } }); });
+    return saying; };
+  const step = path.join(HERE, "saying-step.mjs"), fold = (saying) => JSON.parse(execFileSync(process.execPath, [step, dir, "earlier", saying], { encoding: "utf8", env, stdio: ["ignore", "pipe", "inherit"] }).trim().split("\n").at(-1));
+  const all = () => P.entries(P.open("khora", { dir, writer: "look" })), mine = (saying) => all().filter((e) => e.kind === "penelope.same_talk" && e.body.saying === saying);
+  const story = [M("sow", "farmer", "corn"), M("sell", "farmer", "corn")], other = [M("open", "doctor", "letter"), M("pay", "doctor", "bank")];
+  const a = said("t1", "ann", story), b = said("t2", "ann", other); assert.deepEqual(fold(a), { done: true }); assert.deepEqual(fold(b), { done: true });
+  assert.deepEqual(mine(a).map((e) => [e.by, e.body.source, e.body.whose, e.body.takes, e.body.also]), [["penelope", "asker:t1", "ann", null, []]], "the first talk is taken for nothing");
+  const c = said("t3", "ann", story); fold(c); const got = mine(c)[0]; assert.ok(got.body.takes, "the same things said again are known"); assert.deepEqual(got.body.also, ["asker:t1"]); assert.ok(got.of.includes(c));
+  const bo = said("u1", "bo", story); fold(bo); assert.equal(mine(bo)[0].body.takes, null, "another person's talk is not known by it"); assert.deepEqual(mine(bo)[0].body.also, []);
+  const nobody = said("x1", null, story); fold(nobody); assert.deepEqual([mine(nobody)[0].body.whose, mine(nobody)[0].body.takes, mine(nobody)[0].body.also], [null, null, []], "with nobody named a talk is compared with none");
+  const n = all().length; fold(c); fold(a); assert.equal(all().length, n, "nothing is written twice");
+  fs.rmSync(dir, { recursive: true, force: true });
+});

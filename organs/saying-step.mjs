@@ -8,6 +8,10 @@
 //   notes       (after khôra has perceived)      her entries on each observation, as they always were: intent_test and intent, heard, of_herself, whom_in_talk (from the
 //                                                reader's `panini.whom`), said_to_her
 //   took-back   (after janus has cut the claims) whether this saying takes an earlier telling back (took-back.mjs)
+//   earlier     (after janus has cut the claims, what the saying speaks of is met like anything else (meets-said.mjs), and she says which earlier talk of the same person, if
+//                before it answers; only where   any, she takes this one for: `penelope.same_talk { saying, source, whose, takes, also, recalls }`. `also` names the sources of that
+//                the instance asks for it)       talk, for whoever answers a question this talk leaves open; `recalls` its own words, the first time she knows it. Whose a talk is
+//                                                stands on the saying (`instance.saying.whose`); with nobody named a talk is compared with none but itself.
 //   weigh       (after janus has answered)       consider what was told, weigh what janus inferred (beliefs.mjs); and then `say`, in the same stage
 //   say         (within weigh, and again after   what she has to say, as one entry:
 //                the reader has answered her)    `penelope.said { saying, said, read, gaps }` (said.mjs). Where a sentence of hers needs
@@ -23,9 +27,9 @@
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
-import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs";
+import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
-export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure" });
+export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure" });
 const declare = (h) => { for (const [name, cell] of Object.entries(KINDS)) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); };
 const blob = (h, hash, what) => { const b = P.getBlob(h, hash); if (!b) throw new Error(`${what} are not in the log`); return JSON.parse(b.toString("utf8")); };
 const taking = (rec) => { const t = believeHeard(rec); return t ? { took: t.took, text: t.text, meaning: t.meaning } : null; };
@@ -64,12 +68,26 @@ export async function fold({ dir, stage, saying }) {
     return;
   }
   if (stage === "took-back") { for (const o of S.observations()) noteTookBack(P, h, { observation: o.id }); return; }
+  if (stage === "earlier") {
+    if (S.all.some((e) => e.kind === "penelope.same_talk" && e.body.saying === saying)) return;
+    const whose = S.s.body.whose ?? null, r = meetsSaid(h, { source, ...(whose === null ? {} : { whose }) }), now = P.entries(h);
+    // only the same person's own talks are carried over, and never this talk into itself
+    const also = r.takes && whose !== null ? [...new Set(now.filter((e) => e.kind === "hearing" && r.takes.rests.includes(e.id) && e.body.whose === whose && e.body.source !== source).map((e) => e.body.source))] : [];
+    declare(h); P.weave(h, { cell: KINDS["penelope.same_talk"], kind: "penelope.same_talk", addr: `same_talk:${saying}`, of: [saying, ...(r.takes?.rests ?? [])], body: { saying, source, whose, takes: r.takes ?? null, also, recalls: r.recalls ?? null } });
+    return;
+  }
   if (stage === "weigh") { consider(h); weigh(h); stage = "say"; } // having weighed, she goes straight on to what she has to say: one line from the instance, not two
   if (stage === "say") {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
     const waiting = askBy({ P, h, saying }); let reply;
     try { reply = await replyTo({ P, entries: P.entries(h), saying, language }); } catch (e) { if (e?.pending && waiting()) return; throw e; } finally { askBy(null); } // she has asked the reader; the stage is started again when it has answered
-    declare(h); P.weave(h, { cell: KINDS["penelope.said"], kind: "penelope.said", addr: `said:${saying}`, of: [saying], body: { saying, ...JSON.parse(JSON.stringify(reply)) } });
+    // A TALK SHE HAS HAD BEFORE is shown by its own words, as they were kept, and when they were said: the words that brought it back the first time she knows it; and where
+    // janus's answer to something asked in this saying rests on a telling of that talk, that telling's words instead. Nothing else is said of it; with no such talk, nothing.
+    const all = P.entries(h), same = all.findLast((e) => e.kind === "penelope.same_talk" && e.body.saying === saying); let recall = same?.body.recalls ?? null;
+    if (same) { const byId = new Map(all.map((e) => [e.id, e])), mine = new Set(S.observations().map((o) => o.id));
+      for (const i of all.filter((e) => e.kind === "inference" && mine.has(byId.get(e.body.asked)?.body.observation))) { const c = (i.body.rests ?? []).map((id) => byId.get(id)).find((x) => x?.body?.source && x.body.source !== source), o = c && byId.get(c.body.observation), text = o?.body.records?.[c.body.record]?.surface?.text ?? null;
+        if (text) { recall = { text, at: o.at, source: c.body.source, whose: same.body.whose, saying: o.id }; break; } } }
+    declare(h); P.weave(h, { cell: KINDS["penelope.said"], kind: "penelope.said", addr: `said:${saying}`, of: [saying, ...(recall ? [same.id] : [])], body: { saying, ...JSON.parse(JSON.stringify(reply)), ...(recall ? { recall } : {}) } });
     return;
   }
   throw new Error(`penelope has no stage "${stage}"`);
