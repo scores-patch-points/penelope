@@ -13,16 +13,17 @@
 //   held       affirmed, and survives        refused    denied, and survives          contested  sources on both sides, kept as they are
 //
 // WHAT MOVES. Per claim a belief over {affirm, deny} (a Dirichlet, one pseudo-count each: DECLARED, typed in). Each saying records how unexpected it was (Shannon surprisal,
-// bits) and how far it moved the belief (KL of after from before, bits: kernel/bayes-surprise.js klDirichlet). The possible answers are fixed, so a new saying never looks
+// bits) and how far it moved the belief (KL of after from before, bits: kernel/belief-movement.mjs klDirichlet). The possible answers are fixed, so a new saying never looks
 // big merely for being new. Movement is recorded; only the test decides the state.
 //
 // NOT DONE: sameness beyond identical roles (it is itself a belief to be tested, and its definition is not finalised); what an attitude verb means.
 // INFERENCES come from janus with the premises they rest on (weigh, below). Penelope never holds one: she says only how its premises stand, and whether anyone told against it.
-import { need, pharos as P } from "./outside.mjs";
+import { pharos as P } from "./outside.mjs";
+import { klDirichlet } from "../kernel/belief-movement.mjs";
+import { projectPerspectives, STANCE, BASIS } from "../kernel/perspective.mjs";
 import { makeAtms } from "./atms.mjs";
 import { worded } from "./worded.mjs";
 import { sameFor, sameClaim, FLAT_LEVEL } from "./referent-beliefs.mjs";
-const klDirichlet = (...a) => need("bayesSurprise").klDirichlet(...a);
 
 export const PENELOPE = "holder:penelope";
 export const KINDS = Object.freeze({ belief_proposed: "DEF·Figure", belief_test: "EVA·Figure", belief_state: "REC·Figure" });
@@ -260,11 +261,10 @@ export function answer(h, key, { write }) {
   return { state: b.state, grounds: b.sources.map((t) => t.clause), eot, text: `${frame}: ${sentence}`, gaps: [{ gap: "stance_words_not_from_eot" }, ...(b.unheard_of ?? b.without_them ? [{ gap: "we_have_not_heard_them", of: b.unheard_of ?? b.without_them }] : []), ...(new Set(b.sources.map(voice)).size > 1 ? [{ gap: "tellers_distinct_by_name_only" }] : []), ...(b.unattributed ? [{ gap: "sayings_with_no_teller", count: b.unattributed }] : [])] };
 }
 
-/** who(h, key) -> every holder's stance, through the engine's own perspective projection (sources assert; Penelope holds only what passed) */
+/** who(h, key) -> every holder's stance, through her perspective projection, kernel/perspective.mjs (sources assert; Penelope holds only what passed) */
 export function who(h, key) {
   const b = belief(h, key);
   const lens = (holder, stance, basis) => ({ schema: "EOOperation@1", operator: "EVA", terrain: "Lens", payload: { holder, claim: key, stance, basis } });
-  const { projectPerspectives, STANCE, BASIS } = need("perspective");
   const ops = b.sources.map((t) => lens(`source:${t.source}`, t.polarity === "affirm" ? STANCE.HOLDS : STANCE.REFUSES, BASIS.ASSERTED));
   if (b.state === "held" || b.state === "refused") ops.push(lens(PENELOPE, b.state === "held" ? STANCE.HOLDS : STANCE.REFUSES, BASIS.WITNESSED));
   else if (b.history.some((s) => s === "held" || s === "refused")) ops.push({ schema: "EOOperation@1", operator: "REC", terrain: "Lens", payload: { holder: PENELOPE, claim: key, stance: STANCE.CONCEDED } });

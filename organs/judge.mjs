@@ -1,4 +1,4 @@
-// organs/judge.mjs: Penelope's terrain judgement. (Ported from the terrain-induction worktree at 20ab667; the rng is handed in and the judgement is written to the instance's own log, citing the candidates it judges.)
+// organs/judge.mjs: Penelope's terrain judgement. (Ported from the terrain-induction worktree at 20ab667; the rng is hers (kernel/rng.mjs) and the judgement is written to the instance's own log, citing the candidates it judges.)
 // "These units fall into these kinds, for this errand, with this evidence, against this null."
 //
 // THE CELL: DEF·Pattern. A kind is a class defined from what its members share (Differentiate; Interpretation, because it is a reading of the units for
@@ -15,12 +15,9 @@
 // refuses an induction without it, and so does this door.
 import crypto from "node:crypto";
 import { induceFor } from "./for-whom.mjs";
-import { need, pharos as handedPharos } from "./outside.mjs";
+import { pharos as handedPharos } from "./outside.mjs";
+import { lcg, shuffled } from "../kernel/rng.mjs";
 import { rowsIn, induce, matchesSignatures } from "./terrain-work.mjs";
-
-// the seeded generator is Panini's kernel/rng, not hers: handed in (PENELOPE_KIT), looked up at the call
-const lcg = (...args) => need("rng").lcg(...args);
-const shuffled = (...args) => need("rng").shuffled(...args);
 
 export const JUDGEMENT_SCHEMA = "TerrainJudgement@1";
 export const NULL_SCHEMA = "TerrainNull@1";
