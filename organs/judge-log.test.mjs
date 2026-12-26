@@ -1,5 +1,5 @@
 // penelope/organs/judge-log.test.mjs — the whole work product on a real log: kinds, judgement, dealt null, each citing the one before, the for-whom in every entry.
-// Needs PHAROS_LIB and PENELOPE_KIT (organs/outside.mjs); skipped with the need named without them.
+// Needs PHAROS_LIB (organs/outside.mjs); skipped with the need named without it.
 import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -10,7 +10,6 @@ import { judgeInLog } from "./judge.mjs";
 import { planted, A } from "./terrain-planted.mjs";
 
 const P = await handed("PHAROS_LIB");
-await handed("PENELOPE_KIT");
 
 function world() {
   const h = P.open("penelope", { dir: fs.mkdtempSync(path.join(os.tmpdir(), "judge-log-")), writer: "penelope.test" });

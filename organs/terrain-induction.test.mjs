@@ -1,12 +1,8 @@
-// penelope/organs/terrain-induction.test.mjs — the two standing-gate checks that came with terrain induction from Zenodotus, and the refusal when its inner pieces are not handed in.
-// Needs PENELOPE_KIT (organs/outside.mjs) for the first two: a module that exports entityKindInduction and abstractionRegistry. Without it they are SKIPPED with the need named.
-import { test, handed } from "./given.mjs";
+// penelope/organs/terrain-induction.test.mjs — the standing gate that came with terrain induction from Zenodotus, and that nothing need be handed in. (That an earned abstraction is the only
+// released path is asked of the library's own registry, in Zenodotus native/tests/standing-gate.test.js.)
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { createTerrainInductionIndex, terrainEvidence, terrainInductionCandidates, terrainInductionDiagnostics } from "./terrain-induction.mjs";
-
-const K = await handed("PENELOPE_KIT");
 
 // a small population: nine entities, three groups of three, one feature shared by all, so a basin forms (as the Zenodotus gate had it)
 const population = () => {
@@ -29,22 +25,12 @@ test("every population candidate is withheld, standing candidate", () => {
   }
 });
 
-test("an earned abstraction is the only released path", () => {
-  const { createAbstractionRegistry, admitAbstraction, earnAbstraction, releaseDecision } = K.abstractionRegistry;
-  const admitted = admitAbstraction(createAbstractionRegistry(), { op: "SIG", grain: "Pattern", terrain: "Kind", label: "validated", depth: 0, memberRefs: ["a", "b", "c"] });
-  const id = Object.values(admitted.abstractions)[0].id;
-  const earned = earnAbstraction(admitted, { id, validation: { method: "held_out_consequence", effect: 0.5, pValue: 0.01 } });
-  assert.equal(releaseDecision(earned, { id }).released, true);
-  assert.equal(releaseDecision(admitted, { id }).released, false);
-});
+// what the old arrangement gave (the inducer handed in from Zenodotus native/kernel at b4053e88) for the population above
+const RECORDED = [{"kindKey":"kind:basin:1ibvh4a","members":["entity:0","entity:3","entity:6"],"cohesion":1,"binding":0.6570986599277262,"threshold":0.3358504261852819,"p":0.15384615384615385},
+  {"kindKey":"kind:basin:1tl6m4r","members":["entity:1","entity:4","entity:7"],"cohesion":1,"binding":0.6570986599277262,"threshold":0.3358504261852819,"p":0.15384615384615385},
+  {"kindKey":"kind:basin:1iudckc","members":["entity:2","entity:5","entity:8"],"cohesion":1,"binding":0.6570986599277262,"threshold":0.3358504261852819,"p":0.15384615384615385}];
 
-// a plain node:test, not the skipping one: this checks the refusal itself, in a child that is handed nothing
-test("with nothing handed in, a call that needs the inner inducer refuses and names it", async () => {
-  const code = `import(${JSON.stringify(new URL("./terrain-induction.mjs", import.meta.url).href)}).then((M) => {
-    const ev = []; for (let i = 0; i < 24; i += 1) { ev.push(M.terrainEvidence({ id: "a" + i, entityRef: "e" + i, featureKey: "g" + (i % 3), featureValue: true, sequencePosition: i })); ev.push(M.terrainEvidence({ id: "b" + i, entityRef: "e" + i, featureKey: "shared", featureValue: true, sequencePosition: i + 100 })); }
-    try { M.terrainInductionCandidates(M.createTerrainInductionIndex(ev, { populationMinPrevalence: 0.02, populationPermutations: 12 })); console.log("NO REFUSAL"); } catch (e) { console.log(e.code + " " + e.need); }
-  })`;
-  const env = { ...process.env }; delete env.PENELOPE_KIT;
-  const out = execFileSync(process.execPath, ["-e", code], { env, cwd: fileURLToPath(new URL(".", import.meta.url)) }).toString().trim();
-  assert.equal(out, "NOT_GIVEN entityKindInduction");
+test("the same population gives the same kinds as before the inducer came here", () => {
+  const c = terrainInductionCandidates(population());
+  assert.deepEqual(c.map((x) => ({ kindKey: x.kindKey, members: x.memberRefs, cohesion: x.cohesion, binding: x.field.bindingEnergy, threshold: x.cohesionNull.threshold, p: x.cohesionNull.pValue })), RECORDED);
 });

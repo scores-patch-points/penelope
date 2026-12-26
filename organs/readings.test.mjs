@@ -1,9 +1,9 @@
-// readings.test.mjs — tries to BREAK the collapse of rival readings, on a real log through the real writer. Needs PHAROS_LIB and PENELOPE_KIT (undecided).
+// readings.test.mjs — tries to BREAK the collapse of rival readings, on a real log through the real writer. Needs PHAROS_LIB.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
 
-const skip = !(process.env.PHAROS_LIB && process.env.PENELOPE_KIT) && "PHAROS_LIB and PENELOPE_KIT were not given";
+const skip = !process.env.PHAROS_LIB && "PHAROS_LIB was not given";
 const R = skip ? null : await import("./readings.mjs"), W = skip ? null : await import("./weave-mark.mjs");
 
 const reading = (of, codec, guess, ownWords, role) => ({ cell: "INS·Figure", kind: "reading", addr: `reading:${of}:${codec}`, body: { of, codec, guess, own: ownWords.length, ownWords, weight: 0.5, text: of, arcs: [{ form: "she", head: 2, karaka: role }, { form: "read", head: 0, karaka: null }] } });

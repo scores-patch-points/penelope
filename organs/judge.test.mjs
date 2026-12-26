@@ -1,4 +1,4 @@
-// (ported from the terrain-induction worktree, 20ab667: the judgement and its dealt control. Needs PENELOPE_KIT; skipped with the need named without it.)
+// (ported from the terrain-induction worktree, 20ab667: the judgement and its dealt control.)
 import { test } from "./given.mjs";
 import assert from "node:assert/strict";
 import { judgeTerrain, writeJudgement, KINDS } from "./judge.mjs";

@@ -1,5 +1,5 @@
 // penelope/organs/terrain-work.test.mjs — induction's work product is a log, not a return value, and every kind in it is for someone.
-// Needs PHAROS_LIB and PENELOPE_KIT (organs/outside.mjs); skipped with the need named without them.
+// Needs PHAROS_LIB (organs/outside.mjs); skipped with the need named without it.
 import { test, handed } from "./given.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -9,7 +9,6 @@ import { recordEvidence, evidenceIn, rowsIn, induce, candidatesIn, matchesSignat
 import { planted, SORTS, A, B } from "./terrain-planted.mjs";
 
 const P = await handed("PHAROS_LIB");
-await handed("PENELOPE_KIT");
 
 const log = () => P.open("penelope", { dir: fs.mkdtempSync(path.join(os.tmpdir(), "terrain-work-")), writer: "penelope.test" });
 /** the planted buttons as a log would hold them: one source entry per press, one evidence entry per feature citing it */

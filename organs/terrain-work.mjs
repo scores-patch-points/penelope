@@ -1,5 +1,5 @@
 // penelope/organs/terrain-work.mjs — terrain induction's WORK PRODUCT. What induction generates is written to the pharos log of the instance that ran it, and is read back
-// from there; nothing here hands an induced object to a caller. The log library is handed in (organs/outside.mjs, PHAROS_LIB), and so is the inner inducer (PENELOPE_KIT).
+// from there; nothing here hands an induced object to a caller. The log library is handed in (organs/outside.mjs, PHAROS_LIB); the inner inducer is hers (kernel/).
 //
 //   terrain_evidence   SIG·Figure   one witnessed feature of one unit, at one position; cites (`of`) the entry it was read from (a being, a button press, a document...)
 //   terrain_candidate  SIG·Pattern  one induced kind, FOR SOMEONE (forWhom in its body and basis): its signature, how many units match it, its cohesion against the module's null;
