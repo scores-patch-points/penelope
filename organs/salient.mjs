@@ -3,7 +3,7 @@
 // only claims that mention one of them or a referent said to be one with them (beliefs.mjs heard()).
 //   new           clauses, same-referent sayings and retractions since her cursor (`believed_to`), read newest first (pharos since, or recent)
 //   salient       claims mentioning a referent of the new, or one said to be one with it; the sayings about all those claims' referents, premises included;
-//                 their words, cuttings, retractions and her own entries under their keys
+//                 their words (as janus wrote them beside the claim), cuttings, retractions and her own entries under their keys
 //   whole instead no cursor yet; a chosen meaning is among the new (whose words are at issue is asked over every document); a new clause written whole
 //   TYPED GAPS: a referent mentioned very often brings many claims; inferences (weigh) still read the whole log.
 import { settle } from "./dilemma-log.mjs";
@@ -41,7 +41,7 @@ export function bearing(h, fresh) {
   const asked = new Set(); let more = new Set([...refs, ...clauses.flatMap(referents)]); const sayings = new Map();
   while (more.size) { for (const r of more) asked.add(r); const got = S.pick(h, { about: [...more], kind: "same_referent" }); more = new Set();
     for (const s of got) { sayings.set(s.id, s); for (const r of (s.body.premises ?? []).flatMap((p) => p.split("~"))) if (!asked.has(r)) more.add(r); } }
-  const words = clauses.length ? S.pick(h, { addr: clauses.map((c) => `aliases:${c.addr}`) }) : [];
+  const words = clauses.length ? S.pick(h, { addr: clauses.flatMap((c) => [`aliases:${c.addr}`, `worded:${c.addr}`]) }) : [];
   const taken = clauses.length ? S.pick(h, { obs: clauses.map((c) => c.body.observation), kind: "retraction" }) : [];
   const keys = clauses.length ? [...new Set(worded([...clauses, ...words]).filter((e) => e.kind === "clause").map((e) => e.body.key))] : [];
   const mine = keys.length ? S.pick(h, { key: keys }) : [];
