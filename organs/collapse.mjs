@@ -2,7 +2,7 @@
 // penelope/organs/collapse.mjs — run her nine assertions over one instance's log. The log is the only interface: a reader (Panini) wrote the rival readings there,
 // and this appends what she asserts about them through her one writer (weave-mark.mjs). Nothing is removed.
 //   node organs/collapse.mjs [--log khora] [--for penelope]
-// Handed in, with no default here: PENELOPE_KIT (a module exporting `undecided`), PENELOPE_PHAROS_JSON ({ lib, sha256 }, or pharos.json in this checkout),
+// Handed in, with no default here: PENELOPE_KIT (a module exporting `undecided`), PHAROS_LIB (the log library) and PENELOPE_PHAROS_JSON ({ sha256 }, the bytes it must be; or pharos.json in this checkout),
 // PHAROS (the instance's log folder, read by the pharos library).
 import { openLoom, marks } from "./weave-mark.mjs";
 import { assertReadings, openReadings } from "./readings.mjs";

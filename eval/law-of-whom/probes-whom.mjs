@@ -1,5 +1,5 @@
-// NOTHING ABOUT US WITHOUT US: attacks on law 8 as widened. `want` was written before any run. PE = the penelope to attack.
-import fs from "node:fs";import os from "node:os";import path from "node:path";const PE=process.env.PE,P=await import(process.env.PHAROS_LIB),B=await import(PE+"/organs/beliefs.mjs"),S=await import(PE+"/organs/salient.mjs");
+// NOTHING ABOUT US WITHOUT US: attacks on law 8 as widened. `want` was written before any run. They attack the penelope they stand in.
+import fs from "node:fs";import os from "node:os";import path from "node:path";const P=await import(process.env.PHAROS_LIB),B=await import("../../organs/beliefs.mjs"),S=await import("../../organs/salient.mjs");
 const KINDS=[["clause","SEG·Figure"],["retraction","NUL·Figure"],["inference","SYN·Figure"],["same_referent","CON·Figure"],["same_work","CON·Figure"],["speaks_as","CON·Figure"],["cannot_be_heard","NUL·Figure"]];
 const verb=(doer,v,to,extra=[])=>({nodes:[{key:"v",upos:"VERB",referent:"e:"+v},{key:"a",upos:"NOUN",referent:doer},{key:"b",upos:"NOUN",referent:to},...extra.map(([k,r])=>({key:k,upos:"NOUN",referent:r}))],markers:[],arcs:[{from:null,to:"v",rel:"root",panini:"kriyā"},{from:"v",to:"a",panini:"kartṛ"},{from:"v",to:"b",panini:"karman"},...extra.map(([k,,up])=>({from:up,to:k,rel:"nmod:poss"}))]});
 const is=(x,what)=>({nodes:[{key:"v",upos:"NOUN",referent:"kind:"+what},{key:"a",upos:"NOUN",referent:x}],markers:[],arcs:[{from:null,to:"v",rel:"root",panini:"kriyā"},{from:"v",to:"a",panini:"kartṛ"}]});
