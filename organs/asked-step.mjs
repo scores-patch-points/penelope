@@ -8,12 +8,14 @@
 //   as "testimony"  each a list of what was said, [{ source, polarity: "affirm" | "deny" }]                → what stands on it (organs/beliefs.mjs judge: held, refused, contested, waiting, unheard; who it rests on)
 //      "moved"      each { before, after }, counts over the same things                                    → how far that moved a belief, in nats (kernel/belief-movement.mjs)
 //      "kinds"      each { things: [[id, [mark, ...]], ...], draws, alpha, seed, population? }              → which things bind into a kind by the marks they share (kernel/characteristic-sets.mjs)
+//      "held"       each { within, name, keys }: every claim on the log `name` in the folder `within` of this one that she has not met yet is weighed (organs/beliefs.mjs consider), by entries of her own there
+//                                                                                                             → for each of `keys`, how it stands now, or null where nothing stands
 // usage: node organs/asked-step.mjs <logdir>           answers what is asked, and stops
 //        node organs/asked-step.mjs <logdir> --stay    goes on answering until it is stopped, or until whoever started it with a pipe on its input is gone
 // Run again it adds nothing. env: PHAROS_LIB (the log library's module; no default).
-// TYPED GAP: what is weighed here is only what the ask carries: it is not joined to what she holds on the reading log.
+// TYPED GAP: but for "held", what is weighed here is only what the ask carries: it is not joined to what she holds on the reading log.
 import path from "node:path"; import { existsSync, fstatSync, realpathSync } from "node:fs"; import { fileURLToPath, pathToFileURL } from "node:url";
-import { judge } from "./beliefs.mjs"; import { klDirichlet } from "../kernel/belief-movement.mjs"; import { characteristicSetKinds } from "../kernel/characteristic-sets.mjs";
+import { consider, judge, openPenelope } from "./beliefs.mjs"; import { klDirichlet } from "../kernel/belief-movement.mjs"; import { characteristicSetKinds } from "../kernel/characteristic-sets.mjs";
 export const ASKS = ".to_weigh", ANSWER = "penelope.weighed", CELL = "EVA·Figure", LOG = "weighed";
 const said = (e) => String(e?.message ?? e).slice(0, 200), counts = (x) => Array.isArray(x) && x.length > 0 && x.every((n) => Number.isFinite(n) && n > 0);
 const WAYS = {
@@ -23,8 +25,9 @@ const WAYS = {
 };
 /** openStep({ P, dir }) → { answerAll() → how many were answered } */
 export function openStep({ P, dir }) {
-  const h = P.open(LOG, { dir, writer: "penelope", members: false }), done = new Set(); if (!P.hasKind(h, ANSWER)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${ANSWER}`, body: { name: ANSWER, cell: CELL } });
-  function weigh({ as, asks }) { if (!Object.hasOwn(WAYS, String(as))) throw new Error(`no such way of weighing: ${as}`); const list = JSON.parse(P.getBlob(h, asks).toString("utf8")); if (!Array.isArray(list)) throw new Error("the asks are not a list"); return list.map((x) => { try { return { v: WAYS[as](x) }; } catch (e) { return { gap: said(e) }; } }); }
+  const base = path.resolve(dir), h = P.open(LOG, { dir: base, writer: "penelope", members: false }), done = new Set(), ways = { ...WAYS, held({ within, name, keys }) { const to = path.resolve(base, String(within)); if (!to.startsWith(base + path.sep)) throw new Error("the folder named leads out of this log");
+    const pen = openPenelope(to, name); consider(pen); const stands = new Map(P.entries(pen).filter((e) => e.kind === "belief_state").map((e) => [e.body.key, e.body.to])); return keys.map((k) => stands.get(k) ?? null); } }; if (!P.hasKind(h, ANSWER)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${ANSWER}`, body: { name: ANSWER, cell: CELL } });
+  function weigh({ as, asks }) { if (!Object.hasOwn(ways, String(as))) throw new Error(`no such way of weighing: ${as}`); const list = JSON.parse(P.getBlob(h, asks).toString("utf8")); if (!Array.isArray(list)) throw new Error("the asks are not a list"); return list.map((x) => { try { return { v: ways[as](x) }; } catch (e) { return { gap: said(e) }; } }); }
   function answerAll() { const all = P.entries(h), gone = P.takenBack(all); let n = 0; for (const e of all) if (e.kind === ANSWER && e.by === "penelope" && !gone.has(e.id)) done.add(e.body.ask);
     for (const e of all) if (e.kind.endsWith(ASKS) && !gone.has(e.id) && !done.has(e.id)) { const as = String(e.body.as); let body; try { const out = weigh(e.body); body = { ask: e.id, as, n: out.length, answers: P.putBlob(h, Buffer.from(JSON.stringify(out))) }; } catch (x) { body = { ask: e.id, as, refused: said(x) }; }
       P.weave(h, { cell: CELL, kind: ANSWER, addr: `weighed:${e.id}`, of: [e.id], body }); done.add(e.id); n++; }
