@@ -3,6 +3,7 @@
 //   PHAROS_LIB        the log library's module
 //   PENELOPE_KIT      a module whose exports are the needs below, by name
 //   KHORA_PRIORS_DIR  a folder of the reader's priors
+// What she works with herself is in kernel/ (how far a belief moved, who holds what, the seeded generator): nobody hands her those.
 // Where each came from when she reached for it herself (for whoever writes a kit): the reader's kernel = Zenodotus native/, the reasoner = janus native/organs/.
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -13,12 +14,10 @@ export class NotGiven extends Error {
 
 /** the kit's members, by the name penelope calls each: a module's exports */
 export const NEEDS = Object.freeze({
-  bayesSurprise: "klDirichlet", perspective: "projectPerspectives, STANCE, BASIS",                                    // kernel/bayes-surprise, kernel/perspective
   reading: "readDocument", questionGrammar: "the English question grammar",                                           // reading.js, adapters/text/question-grammar.en.js
   englishParser: "loadModel, analyse", claimRealize: "formsFromParserLexicon", eotRich: "rich meaning records", eotRealize: "realizeRecord, realizeToken, normFeats",
   taskLog: "the task log", hyperlexicon: "makeHyperlexicon", derivation: "makeDerivation", declarations: "createDeclarationLog", priorSource: "the priors door",
   undecided: "undecided slots", trailRules: "trail standing",
-  rng: "lcg, shuffled",                                                                                                              // kernel/rng (Panini: the seeded generator the dealt control uses)
   entityKindInduction: "induceEntityKindCandidates", abstractionRegistry: "createAbstractionRegistry, admitAbstraction, releaseDecision",        // kernel/entity-kind-induction, kernel/hyperlexicon-abstraction (terrain induction is hers; these two are not)
   reasoningFlow: "lays paths and slots", cueTransfer: "transferCues", reasonLedger: "openLedger, competencyFromLog", hyperlexiconBin: "openHyperlexiconBin", eo: "the nine operators",  // the reasoner
 });

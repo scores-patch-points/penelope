@@ -17,8 +17,8 @@
 //   node organs/saying-step.mjs --stay                        one stage for every line `{ "dir", "stage", "saying" }` on stdin; answers `{ "done": true }` or
 //                                                             `{ "refused": true, "why" }`. The line names what to fold and carries no hand-off.
 // Run again on the same log a stage adds nothing.
-// env: PHAROS_LIB (the log library's module); PENELOPE_KIT (a module that exports bayesSurprise: the kernel's belief measure, from the library); KHORA_PRIORS_DIR (the
-// priors folder, for the grammar file of the language she writes in). No reader and no janus in the kit: none is used on this path.
+// env: PHAROS_LIB (the log library's module); KHORA_PRIORS_DIR (the priors folder, for the grammar file of the language
+// she writes in). No PENELOPE_KIT: nothing of another part's, nor of the library's, is used on this path.
 // HER OWN RECORD (asked "who are you") is the instance's, read off the log (`instance.record`: its name, id, start, parts and what its door can do).
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
