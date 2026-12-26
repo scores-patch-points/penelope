@@ -72,8 +72,6 @@
   "load | Panini | scripts/sieves.mjs | organs/who-held-speakers.test.mjs": 1,
   "load | Panini | scripts/sieves.mjs | organs/who-held.mjs": 1,
   "load | Panini | scripts/sieves.mjs | organs/who-held.test.mjs": 3,
-  "load | janus | JANUS_ALIASES | organs/referent-beliefs.test.mjs": 1,
-  "load | janus | JANUS_ALIASES | organs/salient.test.mjs": 1,
   "load | janus | JANUS_ALIASES | organs/worded.mjs": 1,
   "load | kit | PENELOPE_KIT | organs/judge-log.test.mjs": 1,
   "load | kit | PENELOPE_KIT | organs/nine-laws.test.mjs": 1,

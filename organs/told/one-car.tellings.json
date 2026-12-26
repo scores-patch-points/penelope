@@ -1,0 +1,7 @@
+[
+{"tell":{"source":"clerk","observation":"o1","record":0,"polarity":"affirm","asserted":true,"key":"buy physician car","meaning":{"nodes":[{"key":"v","lemma":"buy","upos":"VERB","markers":[],"feats":[]},{"key":"d","lemma":"physician","upos":"NOUN","markers":[]},{"key":"t","lemma":"car","upos":"NOUN","markers":[]}],"markers":[],"arcs":[{"from":null,"to":"v","rel":"root"},{"from":"v","to":"d","rel":"nsubj","karaka":"kartṛ"},{"from":"v","to":"t","rel":"obj","karaka":"karman"}]}}},
+{"tell":{"source":"neighbour","observation":"o2","record":0,"polarity":"affirm","asserted":true,"key":"buy physician car","meaning":{"nodes":[{"key":"v","lemma":"buy","upos":"VERB","markers":[],"feats":[]},{"key":"d","lemma":"physician","upos":"NOUN","markers":[]},{"key":"t","lemma":"car","upos":"NOUN","markers":[]}],"markers":[],"arcs":[{"from":null,"to":"v","rel":"root"},{"from":"v","to":"d","rel":"nsubj","karaka":"kartṛ"},{"from":"v","to":"t","rel":"obj","karaka":"karman"}]}}},
+{"same":{"a":["o1","v"],"b":["o2","v"],"by":"W"}},
+{"same":{"a":["o1","d"],"b":["o2","d"],"by":"W"}},
+{"same":{"a":["o1","t"],"b":["o2","t"],"by":"W"}}
+]
