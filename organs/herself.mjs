@@ -40,6 +40,17 @@ export function signsOfHerself(record) {
     const others = all.filter((n) => ![quality, anyAsk, subjOf(quality), open].includes(n) && n.upos !== "PUNCT"); if (open && joined && !others.length && !m.arcs.some((a) => a.from === open.key && node.has(a.to))) { if (!signs.includes("addressed_one")) signs.push("addressed_one"); if (!signs.includes("asking_word")) signs.push("asking_word"); signs.push("asks_able"); } }
   if (feat(head, "Mood") === "Imp" && !anyAsk) { const self = out.map((a) => node.get(a.to)).filter((n) => n.upos === "PRON" && feat(n, "Person") === "2" && feat(n, "Reflex") === "Yes"), restI = out.map((a) => node.get(a.to)).filter((n) => !self.includes(n) && n.upos !== "PUNCT");
     if (self.length === 1 && restI.length === 1 && restI.every((n) => n.upos === "PRON" && feat(n, "Person") === "1") && all.length === 1 + self.length + restI.length) signs.push("addressed_one", "tell_of_self"); }
+  // three more things asked that her record and the log hold:
+  //   asks_name  a noun that names a field of her record, owned by the one spoken to (Person=2, Poss=Yes), in a saying that asks or orders
+  //   asks_made  a passive said of the addressed one, the asking word left with its case word behind ("... made of")  -> what she IS
+  //   asks_told  a past doing of the one asking, the asking word what was done, and it was done to her or is the saying itself (the field `say`, propositionsOfHerself)
+  const field = all.some((n) => n.upos === "NOUN" && n.lemma === "name" && m.arcs.some((a) => a.from === n.key && ((x) => x && feat(x, "Person") === "2" && feat(x, "Poss") === "Yes")(node.get(a.to))));
+  if (field && (anyAsk || feat(head, "Mood") === "Imp")) return { asks: "name", signs: [...signs, "asks_name"] };
+  const marked = (u, rel) => (m.markers ?? []).some((x) => x.upos === u && (!rel || x.deprel === rel || x.rel === rel));
+  if (addressed && you(s) && anyAsk && anyAsk.upos === "PRON" && head.upos === "VERB" && marked("AUX", "aux:pass") && out.some((a) => a.to === anyAsk.key && base(a.rel) === "obl") && all.some((n) => n.upos === "ADP")) return { asks: "being", signs: [...signs, "asks_made"] };
+  const mine = (n) => n?.upos === "PRON" && feat(n, "Person") === "1" && feat(n, "PronType") === "Prs", past = feat(head, "Tense") === "Past" || (m.markers ?? []).some((x) => x.upos === "AUX" && feat(x, "Tense") === "Past");
+  if (past && head.upos === "VERB" && mine(subjOf(head)) && anyAsk && out.some((a) => a.to === anyAsk.key && !/nsubj/.test(a.rel))) { const other = out.map((a) => node.get(a.to)).filter((n) => n !== anyAsk && n !== subjOf(head) && !["ADV", "INTJ", "PART", "AUX", "PUNCT"].includes(n.upos));
+    if (other.every(you) && (other.length === 1 || head.lemma === "say")) return { asks: "told", signs: [...signs, "asks_told"] }; }
   const being = signs.includes("asks_being") || signs.includes("tell_of_self"), doing = signs.includes("asks_doing") || signs.includes("asks_able");
   return { asks: being !== doing ? (being ? "being" : "doing") : null, signs };
 }
@@ -49,8 +60,10 @@ export function signsOfHerself(record) {
 export function noteHerself(P, h, { observation, record, own = null }) {
   const b = signsOfHerself(record); if (!b.asks) return null;
   for (const [kind, cell] of Object.entries(HERSELF_KINDS)) if (!P.hasKind(h, kind)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
-  const gives = !own ? { gap: "her_record_was_not_handed_in" } : b.asks === "being" ? { ...(own.name ? { name: own.name } : {}), id: own.id ?? null, started: own.started ?? null, parts: own.parts ?? {}, met: own.met ?? null } : own.can ? { can: own.can } : { gap: "what_her_door_can_do_was_not_handed_in" };
-  return P.weave(h, { cell: HERSELF_KINDS.of_herself, kind: "of_herself", addr: `of_herself:${observation}`, of: [observation], body: { observation, asks: b.asks, signs: b.signs, gives } });
+  if (b.asks === "told" && !own?.before) return null; // nothing was said before this one: she does not take it as asked of her
+  const asks = b.asks === "name" ? "being" : b.asks; // asked her name: what she is, of which only the name
+  const gives = asks === "told" ? { told: own.before } : !own ? { gap: "her_record_was_not_handed_in" } : b.asks === "name" ? { name: own.name ?? null } : asks === "being" ? { ...(own.name ? { name: own.name } : {}), id: own.id ?? null, started: own.started ?? null, parts: own.parts ?? {}, met: own.met ?? null } : own.can ? { can: own.can } : { gap: "what_her_door_can_do_was_not_handed_in" };
+  return P.weave(h, { cell: HERSELF_KINDS.of_herself, kind: "of_herself", addr: `of_herself:${observation}`, of: [observation], body: { observation, asks, signs: b.signs, gives } });
 }
 
 // HOW SHE SAYS WHAT SHE IS (round 2). Her record is not a sentence, and she is not given one written for the occasion: each field of the record that was handed in becomes ONE

@@ -61,7 +61,8 @@ export async function fold({ dir, stage, saying }) {
     obs.forEach((o, n) => noteIntent(P, h, { observation: o.id, belief: { ...S.befores[n].body.intent, text: S.befores[n].body.text } }));
     const mine = new Set(obs.map((o) => o.id)); for (const o of P.entries(h).filter((e) => mine.has(e.id))) o.body.records.forEach((rec, i) => { if (rec.taken) noteHeard(P, h, { observation: o.id, record: i, belief: rec.taken }); });
     const met = P.entries(h).filter((e) => e.kind === "observation" && e.body.source === source).length, own = S.all.findLast((e) => e.kind === "instance.record")?.body ?? null;
-    obs.forEach((o, n) => noteHerself(P, h, { observation: o.id, record: records[n], own: own ? { name: own.name, id: own.id ?? null, started: own.started ?? null, parts: own.parts ?? {}, can: own.can ?? null, met } : null }));
+    const before = S.all.filter((e) => e.kind === "instance.saying" && e.body.source === source && e.id !== saying).at(-1)?.body.text ?? null; // what the asker said last before this
+    obs.forEach((o, n) => noteHerself(P, h, { observation: o.id, record: records[n], own: own ? { name: own.name, id: own.id ?? null, started: own.started ?? null, parts: own.parts ?? {}, can: own.can ?? null, met, before } : null }));
     const whom = S.all.find((e) => e.kind === "panini.whom" && e.body.saying === saying); // the reader says who is possible; she holds whom the word is taken for
     if (whom && !whom.body.gap) for (const x of whom.body.words) noteWhom(P, h, { observation: obs[x.n].id, record: 0, key: x.key, word: x.word, line: whom.body.line ?? null });
     obs.forEach((o, n) => noteSaidToHer(P, h, { observation: o.id, record: records[n] }));
