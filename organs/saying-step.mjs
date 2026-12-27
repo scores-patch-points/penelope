@@ -24,7 +24,7 @@
 // env: PHAROS_LIB (the log library's module); KHORA_PRIORS_DIR (the priors folder, for the grammar file of the language
 // she writes in). No PENELOPE_KIT: nothing of another part's, nor of the library's, is used on this path.
 // HER OWN RECORD (asked "who are you") is the instance's, read off the log (`instance.record`: its name, id, start, parts and what its door can do).
-import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
+import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
 import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs";
@@ -93,8 +93,26 @@ export async function fold({ dir, stage, saying }) {
   throw new Error(`penelope has no stage "${stage}"`);
 }
 
+// HER STAGES AND WHAT EACH NEEDS, hers to say (`--watch <logdir>`: each is taken up whenever the log holds what it needs, and nobody tells her; pharos lib/tend.mjs reads the
+// marks). `say` asks the reader for a sentence's kernel and is started again when every ask has its answer; her reply on the log is what ends it.
+const HER_ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed" });
+export const STAGES = Object.freeze([
+  { stage: "before", needs: ["reader.read"] },
+  { stage: "notes", needs: ["khora.perceive"] },
+  { stage: "took-back", needs: ["janus.segment"] },
+  { stage: "earlier", needs: ["penelope.took-back"], only: { flag: "earlier" }, optional: "she does not know a talk she has had before:" },
+  { stage: "weigh", needs: ["janus.answer"] },
+  { stage: "say", needs: ["penelope.weigh"], waits: Object.keys(HER_ASKS), gives: "penelope.said" },
+]);
+async function watch() {
+  const at = process.env.PHAROS_LIB.startsWith("file:") ? process.env.PHAROS_LIB : pathToFileURL(path.resolve(process.env.PHAROS_LIB)).href, { tend } = await import(new URL("./tend.mjs", at).href);
+  let over = false; process.stdin.resume(); process.stdin.on("end", () => { over = true; });
+  await tend({ P, dir: path.resolve(process.argv[3]), part: "penelope", stages: STAGES, answeredBy: HER_ASKS, fold, stop: () => over }); process.exit(0);
+}
+
 if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) { // run as a command, by whatever path
-  if (process.argv[2] === "--stay") {
+  if (process.argv[2] === "--watch") await watch();
+  else if (process.argv[2] === "--stay") {
     for await (const line of readline.createInterface({ input: process.stdin })) { if (!line.trim()) continue; let out; try { await fold(JSON.parse(line)); out = { done: true }; } catch (e) { out = { refused: true, why: String(e?.message ?? e).slice(0, 400) }; } process.stdout.write(JSON.stringify(out) + "\n"); }
     process.exit(0); // the instance closed the line: nothing is left to fold
   } else {
