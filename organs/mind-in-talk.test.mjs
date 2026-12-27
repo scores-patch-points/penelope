@@ -1,0 +1,14 @@
+import test from "node:test"; import assert from "node:assert/strict";
+import { knowsOf, recordOfTalk, answerFrom } from "./mind-in-talk.mjs";
+// records as the reader gives them: rows [form, lemma, upos, head, deprel, feats], and the roles it read
+const rec = (rows, arcs = []) => ({ surface: { lines: rows.map((r, i) => [i + 1, r[0], r[1], r[2], "_", r[5] ?? "_", r[3], r[4]].join("\t")), keyOfId: Object.fromEntries(rows.map((_, i) => [i + 1, `n${i + 1}`])) },
+  meaning: { nodes: rows.map((r, i) => ({ key: `n${i + 1}`, lemma: r[1] })), arcs: arcs.map(([from, karaka, to]) => ({ from: `n${from}`, karaka, to: `n${to}` })) } });
+const put = (who, verb) => rec([[who, who, "PROPN", 2, "nsubj"], [verb, verb, "VERB", 0, "root"], ["ball", "ball", "NOUN", 2, "obj"], ["in", "in", "ADP", 5, "case"], [who === "Sally" ? "basket" : "box", who === "Sally" ? "basket" : "box", "NOUN", 2, "obl"]]);
+const out = rec([["Sally", "Sally", "PROPN", 2, "nsubj"], ["goes", "go", "VERB", 0, "root"], ["room", "room", "NOUN", 2, "obl"]], [[2, "kartṛ", 1], [2, "apādāna", 3]]);
+const look = rec([["where", "where", "ADV", 3, "advmod", "PronType=Int"], ["Sally", "Sally", "PROPN", 3, "nsubj"], ["look", "look", "VERB", 0, "root"], ["ball", "ball", "NOUN", 3, "obl"]]);
+const logOf = (records) => { const k = knowsOf({ records, count: records.length, tells: () => true }); return [{ kind: "penelope.knows", body: { source: "a", events: k.events, forms: k.forms, told: records.map((_, i) => ({ text: `t${i}`, lemmas: [] })) } }]; };
+const ask = (records) => answerFrom({ T: recordOfTalk(logOf(records), "a"), records: [look], places: [{ at: "n1", place: "adhikaraṇa", record: 0 }] });
+test("who left before it was moved is asked and holds what they last had", () => assert.deepEqual(ask([put("Sally", "puts"), out, put("Anne", "moves")]), { place: "basket", rests: ["t0"] }));
+test("the control: nobody leaves, so nobody is wrong", () => assert.deepEqual(ask([put("Sally", "puts"), put("Anne", "moves")]), { place: "box", rests: ["t1"] }));
+test("one asker's telling is not another's", () => assert.equal(answerFrom({ T: recordOfTalk(logOf([put("Sally", "puts")]), "b"), records: [look], places: [{ at: "n1", place: "adhikaraṇa" }] }), null));
+test("a question asking another role is left alone", () => assert.equal(answerFrom({ T: recordOfTalk(logOf([put("Sally", "puts")]), "a"), records: [look], places: [{ at: "n1", place: "kāla" }] }), null));

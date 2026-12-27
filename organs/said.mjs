@@ -9,6 +9,7 @@
 import { worded } from "./worded.mjs";
 import { sayHerself } from "./herself.mjs";
 import * as SAY from "./say-eot.mjs";
+import { answerFrom, recordOfTalk } from "./mind-in-talk.mjs";
 
 const ACT = { asks: "question", tells: "statement", requests: "request" };
 const feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
@@ -59,6 +60,18 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
   for (const c of standing(all).filter((e) => mine.has(e.body.observation) && e.body.relation === "root")) { answered.add(c.body.observation); out.push(await tryFor(() => now.sayOf(c))); }
   for (const o of mine) if (!answered.has(o) && believed.has(o)) out.push({ text: believed.get(o).text, act: ACT[believed.get(o).intent] ?? null, intent: intentOf(o), toHer: toHerOf(o), nothingRead: true }); // a saying with no clause of its own ("Huh?")
   if (waiting) throw waiting;
+  // A QUESTION JANUS COULD NOT ANSWER FROM WHAT FOLLOWS may still be answered from who saw, did and was told what (mind-in-talk.mjs over `penelope.knows`), by the kāraka
+  // janus says it asks (`janus.owed`). It goes out in the shapes the reply already has: a place said, the ones it is true of, or the tellings themselves. Nothing answered is unchanged.
+  const T = recordOfTalk(entries, source), mindful = [];
+  for (const x of out) {
+    const o = [...mine].find((id) => believed.get(id)?.text === x.text), owed = entries.findLast((e) => e.kind === "janus.owed" && e.body.observation === o)?.body.places;
+    const open = o && !x.nothingRead && x.act !== "statement" && !x.answer && !x.filled && !x.count && !x.clock;
+    const a = open ? answerFrom({ T, records: entries.find((e) => e.id === o).body.records, places: owed }) : null;
+    if (!a || (!a.told && x.herself && !x.herself.gives?.gap)) { mindful.push(x); continue; } // asked of herself and her record answers: only "what was I told" is the talk's to give
+    if (a.told) { for (const text of a.told) mindful.push({ text, act: "statement", asserted: true, holds: null, gaps: [], cannot: [], tookBack: [] }); continue; }
+    const base = { text: x.text, act: x.act, intent: x.intent, toHer: x.toHer, whom: x.whom };
+    mindful.push(a.who ? { ...base, filled: a.who.map((w) => ({ who: a.say(w), words: null, rests: a.rests, said: null })), tried: a.tried.map(a.say), place: null } : { ...base, filled: [{ who: a.place, words: a.place, rests: a.rests, said: null }], tried: [], place: "said" });
+  }
   // A QUESTION WITH NOTHING OF ITS OWN ("Why", "Huh?"): she believes it asks, and there is no clause in it to answer, or only the asking word. It is about what she last answered
   // this asker; what she has to give is that answer again with everything it rests on, read from the log as it stood before this saying (her last question of this asker that
   // janus answered). Decided by the belief and by what was read, never by the word.
@@ -67,5 +80,5 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
       .sort((x, y) => place.get(x[0].body.observation) - place.get(y[0].body.observation) || x[1] - y[1]).at(-1)?.[0], prior = last ? await T.sayOf(last) : null; if (prior) for (const x of wants) x.again = prior; }
   // what the saying's own read could not do; and what the instruments could not (janus says so on the log), with what the reader could not read of whom a pronoun is on
   const whom = entries.find((e) => e.kind === "panini.whom" && e.body.saying === saying), tools = entries.findLast((e) => e.kind === "janus.instruments" && e.body.language === language);
-  return { said: out, read: whole.body.gaps ?? [], gaps: [...(tools?.body.gaps ?? []), ...(whom?.body.gap ? [whom.body.gap] : [])] };
+  return { said: mindful, read: whole.body.gaps ?? [], gaps: [...(tools?.body.gaps ?? []), ...(whom?.body.gap ? [whom.body.gap] : [])] };
 }

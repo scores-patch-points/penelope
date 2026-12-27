@@ -27,9 +27,9 @@
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
-import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs";
+import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { knowsOf } from "./mind-in-talk.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
-export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure" });
+export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure" });
 const declare = (h) => { for (const [name, cell] of Object.entries(KINDS)) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); };
 const blob = (h, hash, what) => { const b = P.getBlob(h, hash); if (!b) throw new Error(`${what} are not in the log`); return JSON.parse(b.toString("utf8")); };
 const taking = (rec) => { const t = believeHeard(rec); return t ? { took: t.took, text: t.text, meaning: t.meaning } : null; };
@@ -42,6 +42,19 @@ function sayingOn(h, saying) {
   const heldOf = new Map(); for (const e of all) if (e.kind === "held_text") for (const id of e.of ?? []) heldOf.set(id, e.id);
   const obsOf = new Map(all.filter((e) => e.kind === "observation").map((e) => [e.body.held, e]));
   return { all, s, whole, reads, befores, observations: () => reads.map((r) => { const o = obsOf.get(heldOf.get(r.id)); if (!o) throw new Error(`sentence ${r.body.n} of the saying was not perceived: no observation rests on its read`); return o; }) };
+}
+
+/** what this saying tells, as who did and was told what (mind-in-talk.mjs), written once: the whole talk of this asker is read for what is a place; only tellings are kept */
+function noteKnows(h, { saying, source, obs, befores, all }) {
+  if (all.some((e) => e.kind === "penelope.knows" && e.body.saying === saying)) return;
+  const mine = new Set(obs.map((o) => o.id)), earlier = all.filter((e) => e.kind === "observation" && e.body.source === source && !mine.has(e.id)), records = [...earlier, ...obs].flatMap((e) => e.body.records ?? []);
+  const whom = P.entries(h).filter((e) => e.kind === "whom_in_talk" && mine.has(e.body.observation));
+  const whomAt = (i, id) => { const key = obs[i]?.body.records?.[0]?.surface.keyOfId?.[id], w = key && whom.findLast((e) => e.body.observation === obs[i].id && e.body.key === key); return w?.body.to ? String(w.body.to).toLowerCase() : null; };
+  const count = obs.flatMap((o) => o.body.records ?? []).length, tells = (i) => befores[i]?.body.act === "statement";
+  const { events, forms } = knowsOf({ records, count, tells, whomAt });
+  // every telling keeps its place in the order, so an event's `n` names the words it rests on
+  const told = obs.map((o, i) => ({ observation: o.id, text: befores[i]?.body.text ?? "", lemmas: tells(i) ? (o.body.records?.[0]?.meaning?.nodes ?? []).filter((n) => n.upos === "NOUN" || n.upos === "PROPN").map((n) => String(n.lemma ?? "").toLowerCase()) : null }));
+  declare(h); P.weave(h, { cell: KINDS["penelope.knows"], kind: "penelope.knows", addr: `knows:${saying}`, of: obs.map((o) => o.id), body: { saying, source, events, told, forms } });
 }
 
 /** fold({ dir, stage, saying }): one stage on the log at `dir` */
@@ -66,6 +79,7 @@ export async function fold({ dir, stage, saying }) {
     const whom = S.all.find((e) => e.kind === "panini.whom" && e.body.saying === saying); // the reader says who is possible; she holds whom the word is taken for
     if (whom && !whom.body.gap) for (const x of whom.body.words) noteWhom(P, h, { observation: obs[x.n].id, record: 0, key: x.key, word: x.word, line: whom.body.line ?? null });
     obs.forEach((o, n) => noteSaidToHer(P, h, { observation: o.id, record: records[n] }));
+    noteKnows(h, { saying, source, obs, befores: S.befores, all: S.all });
     return;
   }
   if (stage === "took-back") { for (const o of S.observations()) noteTookBack(P, h, { observation: o.id }); return; }
