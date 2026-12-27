@@ -47,7 +47,7 @@ function sayingOn(h, saying) {
 /** fold({ dir, stage, saying }): one stage on the log at `dir` */
 export async function fold({ dir, stage, saying }) {
   if (!dir) throw new Error("no log folder named"); if (!saying) throw new Error("which saying is to be folded was not named"); dir = path.resolve(dir);
-  const h = openPenelope(dir, LOG), S = sayingOn(h, saying), source = S.s.body.source, language = S.s.body.language ?? "eng";
+  const h = openPenelope(dir, LOG), S = sayingOn(h, saying), source = S.s.body.source, language = S.s.body.language ?? S.all.findLast((e) => e.kind === "panini.language" && e.body.saying === saying)?.body.language ?? "und"; // as given, else as the reader told it on the log; never English by default
   if (stage === "before") {
     if (S.befores.length) return; declare(h);
     const records = blob(h, S.whole.body.records, "the records of the saying"), follows = S.all.filter((e) => e.kind === "observation" && e.body.source === source).at(-1)?.id ?? null; // the saying this one comes after: the asker's last on the log
