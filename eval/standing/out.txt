@@ -1,0 +1,24 @@
+CorefUD_Ancient_Greek-PROIEL: 9 docs, 6920 links, 24 with a mate | rule, same 0/3 | rule, other 0/2 | dealt, same 0/1 | dealt, other 0/2 | plain, same 1/36 | plain, other 0/32 | spelling, same 9/443 | spelling, other 0/315
+CorefUD_Ancient_Hebrew-PTNK: 0 long documents, left out
+CorefUD_Czech-PCEDT: 40 docs, 3432 links, 153 with a mate | rule, same 1/1 | rule, other 0/0 | dealt, same 0/2 | dealt, other 0/0 | plain, same 3/6 | plain, other 0/1 | spelling, same 81/277 | spelling, other 0/82
+CorefUD_Czech-PDT: 21 docs, 2535 links, 129 with a mate | rule, same 0/3 | rule, other 0/0 | dealt, same 0/1 | dealt, other 0/0 | plain, same 2/8 | plain, other 0/1 | spelling, same 51/209 | spelling, other 0/30
+CorefUD_English-GUM: 5 docs, 771 links, 41 with a mate | rule, same 1/1 | rule, other 0/1 | dealt, same 0/0 | dealt, other 0/0 | plain, same 6/8 | plain, other 0/5 | spelling, same 13/71 | spelling, other 0/13
+CorefUD_English-LitBank: 40 docs, 5349 links, 198 with a mate | rule, same 4/7 | rule, other 0/2 | dealt, same 1/2 | dealt, other 0/2 | plain, same 25/47 | plain, other 0/32 | spelling, same 86/177 | spelling, other 0/54
+CorefUD_English-ParCorFull: 0 long documents, left out
+CorefUD_French-ANCOR: 40 docs, 17115 links, 322 with a mate | rule, same 1/8 | rule, other 0/6 | dealt, same 0/3 | dealt, other 0/1 | plain, same 5/82 | plain, other 0/53 | spelling, same 188/1251 | spelling, other 0/805
+CorefUD_French-Democrat: 18 docs, 22365 links, 469 with a mate | rule, same 5/6 | rule, other 0/6 | dealt, same 1/4 | dealt, other 0/2 | plain, same 15/36 | plain, other 0/27 | spelling, same 218/3480 | spelling, other 0/2236
+CorefUD_German-ParCorFull: 0 long documents, left out
+CorefUD_German-PotsdamCC: 0 long documents, left out
+CorefUD_Hindi-HDTB: 0 long documents, left out
+CorefUD_Hungarian-KorKor: 0 long documents, left out
+CorefUD_Hungarian-SzegedKoref: 1 long documents, left out
+CorefUD_Lithuanian-LCC: 0 long documents, left out
+CorefUD_Catalan-AnCora: 9 docs, 1124 links, 64 with a mate | rule, same 1/3 | rule, other 0/2 | dealt, same 0/1 | dealt, other 0/1 | plain, same 2/8 | plain, other 0/3 | spelling, same 32/67 | spelling, other 0/20
+CorefUD_Korean-ECMT: 1 long documents, left out
+CorefUD_Norwegian-BokmaalNARC: 21 docs, 5495 links, 122 with a mate | rule, same 10/10 | rule, other 0/6 | dealt, same 0/1 | dealt, other 0/2 | plain, same 16/25 | plain, other 0/20 | spelling, same 68/725 | spelling, other 0/163
+CorefUD_Norwegian-NynorskNARC: 16 docs, 2564 links, 74 with a mate | rule, same 3/3 | rule, other 0/3 | dealt, same 0/1 | dealt, other 0/0 | plain, same 8/11 | plain, other 0/7 | spelling, same 41/275 | spelling, other 0/55
+CorefUD_Old_Church_Slavonic-PROIEL: 8 docs, 5842 links, 20 with a mate | rule, same 0/1 | rule, other 0/2 | dealt, same 0/0 | dealt, other 0/0 | plain, same 1/34 | plain, other 0/34 | spelling, same 2/380 | spelling, other 0/312
+CorefUD_Polish-PCC: 10 docs, 1537 links, 77 with a mate | rule, same 0/1 | rule, other 0/1 | dealt, same 0/0 | dealt, other 0/1 | plain, same 0/4 | plain, other 0/1 | spelling, same 44/335 | spelling, other 0/57
+CorefUD_Russian-RuCor: 17 docs, 1553 links, 60 with a mate | rule, same 3/4 | rule, other 0/0 | dealt, same 0/0 | dealt, other 0/0 | plain, same 5/8 | plain, other 0/1 | spelling, same 30/75 | spelling, other 0/0
+CorefUD_Spanish-AnCora: 1 long documents, left out
+CorefUD_Turkish-ITCC: 19 docs, 3131 links, 96 with a mate | rule, same 0/2 | rule, other 0/0 | dealt, same 0/1 | dealt, other 0/1 | plain, same 2/19 | plain, other 0/9 | spelling, same 50/127 | spelling, other 0/11
