@@ -1,27 +1,36 @@
-// penelope/organs/talk-referents.mjs — A TALK IS ONE WORK (owner, 2026-12-28). Each sentence of a saying is perceived as a text of its own, so her referents (entity.mjs) stop at the sentence. Here the whole talk of
-// one giver is folded by the same fold (entity.mjs entitiesOf): every mention khora admitted, in the order the talk was said, and for every word that could point back (he, it, the man, a name said again) the
-// weights the reader wrote for the whole talk (panini.word_links with that source: chain/saying-read.mjs `given`). A word is joined only where one referent holds more than half; no word is compared with a word
-// here. Referents of different works are not touched: that is penelope.standing's.
-//   penelope.talk_referents (REC·Figure)  { source, table, referents: { place: referent id }, held: [{ mention, referent, share }], gaps }
-// TYPED GAP: what is offered to a word is what the reader listed (janus offers within a sentence only). With no weights on the log, each mention stands on its own.
-import { entitiesOf, layerIn, whereOf } from "./entity.mjs";
-export const KIND = "penelope.talk_referents", CELL = "REC·Figure", NO_WEIGHTS = "no_reading_of_the_whole_talk_so_no_mention_is_joined_across_sentences";
+// penelope/organs/talk-referents.mjs — A TALK IS ONE WORK (owner, 2026-12-28). Each sentence of a saying is perceived as a text of its own, so her referents (entity.mjs) stop at the sentence. Here each saying ADDS
+// its own mentions to the talk's referents, and only those: what was said before stays as she held it, and nothing of it is written again (the log grows with what was said). For every new word that could point
+// back (he, it, the man, a name said again) the reader has weighed every earlier mention of the talk (panini.talk_links); she joins it, as entity.mjs does, only where one referent holds more than half. No word is
+// compared with a word here. Referents of different works are not touched: that is penelope.standing's.
+//   penelope.talk_referents (REC·Figure)  { source, saying, table, referents: { new place: referent id }, held: [{ mention, referent, share }], gaps }   resting on the earlier ones it joins to
+// TYPED GAPS: an earlier join is not revised by what is said later. What is offered to a word is what the reader listed. With no weights on the log, each mention stands on its own.
+import { idOf, layerIn } from "./entity.mjs";
+export const KIND = "penelope.talk_referents", CELL = "REC·Figure", NO_WEIGHTS = "what_the_new_words_point_back_to_was_not_weighed";
 
-export function holdTalk({ P, dir, source }) {
-  const h = P.open("reading", { dir, writer: "penelope" }), all = P.entries(h), gone = P.takenBack(all);
-  // the order the reader set the talk down in: the observations of this giver as they stand on the log
-  const records = [], at = []; for (const o of all) if (o.kind === "observation" && o.by === "khora" && o.body.source === source && !gone.has(o.id) && Array.isArray(o.body.records)) o.body.records.forEach((_, i) => at.push({ doc: o.body.doc, order: i }));
-  const layers = new Map(), layer = (d) => layers.get(d) ?? layers.set(d, layerIn(P, h, d)).get(d), placeOf = new Map(), mentions = [];
-  at.forEach(({ doc, order }, n) => { for (const m of layer(doc).mentions.filter((x) => x.order === order)) { mentions.push({ ...m, order: n }); placeOf.set(`${n}:${m.row}:${m.kind}`, m.place); } });
-  const read = all.filter((e) => e.kind === "panini.word_links" && e.body.source === source && !gone.has(e.id)).at(-1), bytes = read ? P.getBlob(h, read.body.links) : null;
-  const offers = new Map(), weights = new Map();
-  for (const w of bytes ? JSON.parse(bytes.toString("utf8")) : []) { const p = placeOf.get(`${w.s}:${w.row}:${w.kind ?? "written"}`); if (!p) continue;
-    offers.set(p, { candidates: [] }); weights.set(p, { offered: (w.possible ?? []).map((c) => ({ to: placeOf.get(`${c.s}:${c.row}:${c.kind ?? "written"}`) ?? null, belief: c.belief })), nothing: w.nothing }); }
-  const F = entitiesOf({ mentions, links: [], offers }, weights), referents = Object.fromEntries([...F.loans].map(([p, l]) => [p, l.referent]));
-  const held = [...F.loans].filter(([, l]) => l.basis === "held").map(([mention, l]) => ({ mention, referent: l.referent, share: Math.round(l.weight * 1e4) / 1e4 }));
-  const body = { source, table: read?.body.table ?? null, referents, held, gaps: bytes ? [] : [NO_WEIGHTS] };
+/** the new mentions of a saying joined to the talk's referents — pure. `mentions`: places in the order said; `weights`: Map place → [{ to: place | null, belief }]; `held`: Map place → referent, from before */
+export function joinNew({ mentions, weights, held }) {
+  const referents = {}, joins = [], of = (p) => held.get(p) ?? referents[p];
+  for (const place of mentions) {
+    const share = new Map(); for (const c of weights.get(place) ?? []) { const r = c.to == null ? null : of(c.to); if (r) share.set(r, (share.get(r) ?? 0) + c.belief); }
+    const top = [...share].sort((a, b) => b[1] - a[1])[0];
+    if (top && top[1] > 0.5) { referents[place] = top[0]; joins.push({ mention: place, referent: top[0], share: Math.round(top[1] * 1e4) / 1e4 }); } else referents[place] = idOf(place);
+  }
+  return { referents, held: joins };
+}
+
+export function holdTalk({ P, dir, source, saying }) {
+  const h = P.open("reading", { dir, writer: "penelope" }), all = P.entries(h), gone = P.takenBack(all), live = all.filter((e) => !gone.has(e.id));
+  if (live.some((e) => e.kind === KIND && e.body.saying === saying)) return null;
+  const reads = new Set(live.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => e.id)), heldText = new Set(live.filter((e) => e.kind === "held_text" && (e.of ?? []).some((id) => reads.has(id))).map((e) => e.id));
+  const mine = live.filter((e) => e.kind === "observation" && e.by === "khora" && heldText.has(e.body.held));
+  const earlier = live.filter((e) => e.kind === KIND && e.body.source === source), held = new Map(earlier.flatMap((e) => Object.entries(e.body.referents)));
+  const link = live.filter((e) => e.kind === "panini.talk_links" && e.body.saying === saying).at(-1), place = (x) => `sha256:${x.doc}#s${x.order}t${x.row}:${x.kind}`;
+  const weights = new Map((link?.body.words ?? []).map((w) => [place(w.at), w.possible.map((c) => ({ to: place(c), belief: c.belief }))]));
+  const mentions = [...new Set(mine.flatMap((o) => layerIn(P, h, o.body.doc).mentions.map((m) => m.place)))].filter((p) => !held.has(p));
+  if (!mentions.length) return null;
+  const F = joinNew({ mentions, weights, held }), joined = new Set(F.held.map((x) => x.referent));
+  const body = { source, saying, table: link?.body.table ?? null, ...F, gaps: link || !earlier.length ? [] : [NO_WEIGHTS] };
   if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
-  const addr = `talk_referents:${source}`, prior = all.filter((e) => e.kind === KIND && e.addr === addr).at(-1);
-  if (!prior || P.canonical(prior.body) !== P.canonical(body)) P.weave(h, { cell: CELL, kind: KIND, addr, body, of: [...(read ? [read.id] : []), ...(prior ? [prior.id] : [])] });
+  P.weave(h, { cell: CELL, kind: KIND, addr: `talk_referents:${saying}`, body, of: [...mine.map((o) => o.id), ...(link ? [link.id] : []), ...earlier.filter((e) => Object.values(e.body.referents).some((r) => joined.has(r))).map((e) => e.id)] });
   return body;
 }

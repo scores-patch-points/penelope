@@ -42,7 +42,7 @@ export function sayOf({ voids, meets, links, textOf, wordAt, gaps = [], history 
   });
 }
 
-export function sayVoidSaid({ P, dir }) {
+export function sayVoidSaid({ P, dir, only = null }) {   // only: the asking works to speak of (the new saying's)
   const h = P.open("reading", { dir, writer: WRITER }), all = P.entries(h), gone = P.takenBack(all), live = all.filter((e) => !gone.has(e.id));
   if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
   const newest = new Map(), rec = new Map(); for (const e of live) { if (e.kind === "janus.link" && e.by === "janus" && !(newest.get(e.addr)?.at > e.at)) newest.set(e.addr, e); if (e.kind === "observation" && e.by === "khora") rec.set(e.body.doc, e.body.records); }
@@ -53,7 +53,7 @@ export function sayVoidSaid({ P, dir }) {
   const wordAt = (place) => { const [, d, s, t] = /^sha256:(.+)#s(\d+)t([^:]+)/.exec(place) ?? [], r = rec.get(d)?.[s], key = r?.surface?.keyOfId?.[t]; return r?.surface?.lines?.map((l) => l.split("\t")).find((c) => c[0] === t)?.[1] ?? r?.meaning?.nodes?.find((n) => n.key === key)?.lemma ?? null; }; // regex-ok: a log address
   const out = sayOf({ voids: voidsIn.map((e) => ({ id: e.addr.slice(5), ...e.body })), meets: metIn.map((e) => e.body), links: new Map([...newest].map(([a, e]) => [a, e.body])), textOf, wordAt, history: [...runs.values()], gaps: live.filter((e) => e.kind === "janus.void_run").flatMap((e) => e.body.gaps).filter((g, i, a) => a.indexOf(g) === i) });
   const stood = new Map(live.filter((e) => e.kind === KIND).map((e) => [e.addr, e]));
-  for (const s of out) { const addr = `void_said:${s.doc}`, prior = stood.get(addr); if (prior && P.canonical(prior.body) === P.canonical(s)) continue; P.weave(h, { cell: CELL, kind: KIND, addr, body: s, of: [...voidsIn, ...metIn].filter((e) => e.body.doc === s.doc || voidsIn.some((v) => v.body.doc === s.doc && e.body.void === v.addr.slice(5))).map((e) => e.id).concat(prior ? [prior.id] : []) }); }
+  for (const s of out.filter((x) => !only || only.has(x.doc))) { const addr = `void_said:${s.doc}`, prior = stood.get(addr); if (prior && P.canonical(prior.body) === P.canonical(s)) continue; P.weave(h, { cell: CELL, kind: KIND, addr, body: s, of: [...voidsIn, ...metIn].filter((e) => e.body.doc === s.doc || voidsIn.some((v) => v.body.doc === s.doc && e.body.void === v.addr.slice(5))).map((e) => e.id).concat(prior ? [prior.id] : []) }); }
   return out;
 }
 

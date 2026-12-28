@@ -159,7 +159,7 @@ export async function fold({ dir, stage, saying }) {
     noteKnows(h, { saying, source, obs, befores: S.befores, all: S.all });
     return;
   }
-  if (stage === "referents") { const { holdEntities } = await import("./entity.mjs"); for (const doc of new Set(S.observations().map((o) => o.body.doc).filter(Boolean))) holdEntities({ P, dir, doc }); holdTalk({ P, dir, source }); return; }
+  if (stage === "referents") { const { holdEntities } = await import("./entity.mjs"); for (const doc of new Set(S.observations().map((o) => o.body.doc).filter(Boolean))) holdEntities({ P, dir, doc }); holdTalk({ P, dir, source, saying }); return; }
   if (stage === "languages") { holdLanguages({ P, h, saying }); return; }
   if (stage === "took-back") { for (const o of S.observations()) noteTookBack(P, h, { observation: o.id }); return; }
   if (stage === "earlier") {
@@ -184,7 +184,7 @@ export async function fold({ dir, stage, saying }) {
       for (const i of all.filter((e) => e.kind === "inference" && mine.has(byId.get(e.body.asked)?.body.observation))) { const c = (i.body.rests ?? []).map((id) => byId.get(id)).find((x) => x?.body?.source && x.body.source !== source), o = c && byId.get(c.body.observation), text = o?.body.records?.[c.body.record]?.surface?.text ?? null;
         if (text) { recall = { text, at: o.at, source: c.body.source, whose: same.body.whose, saying: o.id }; break; } } }
     // WHAT WAS GATHERED TOWARDS WHAT THIS SAYING LEAVES OPEN (void-said.mjs), where nothing else answered that sentence: the words asked of, with the sayings gathered, as kept
-    if (all.some((e) => e.kind === "janus.void")) gathered(sayVoidSaid({ P, dir }), S, reply);
+    if (all.some((e) => e.kind === "janus.void")) gathered(sayVoidSaid({ P, dir, only: new Set(S.observations().map((o) => o.body.doc)) }), S, reply);
     declare(h); P.weave(h, { cell: KINDS["penelope.said"], kind: "penelope.said", addr: `said:${saying}`, of: [saying, ...(recall ? [same.id] : [])], body: { saying, ...JSON.parse(JSON.stringify(reply)), ...(recall ? { recall } : {}) } });
     return;
   }
@@ -200,7 +200,7 @@ export const STAGES = Object.freeze([
   { stage: "took-back", needs: ["janus.segment"] },
   { stage: "languages", needs: ["reader.rivals"], optional: "a change of language is not noticed:" },
   { stage: "earlier", needs: ["penelope.took-back"], only: { flag: "earlier" }, optional: "she does not know a talk she has had before:" },
-  { stage: "referents", needs: ["khora.perceive", "reader.given"], optional: "what is left open is not generated towards:" }, // entity.mjs for each sentence, talk-referents.mjs for the talk as one work
+  { stage: "referents", needs: ["khora.perceive", "reader.joins"], optional: "what is left open is not generated towards:" }, // entity.mjs for each sentence, talk-referents.mjs for the talk as one work
   { stage: "weave", needs: ["janus.reason"], optional: "what this saying's reading teaches is not written:" },
   { stage: "weigh", needs: ["janus.answer", "janus.left-open", "janus.rivals", "penelope.languages", "janus.develop"] }, // left-open: where the saying asks (`janus.owed`), which her answer from who saw, did and was told what reads
   { stage: "say", needs: ["penelope.weigh"], waits: Object.keys(HER_ASKS), gives: "penelope.said" },
