@@ -28,8 +28,11 @@ import fs from "node:fs"; import path from "node:path"; import readline from "no
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself, namesField, ownedOfHers } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
 import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { knowsOf } from "./mind-in-talk.mjs";
+import * as U from "../kernel/undecided.mjs"; import * as TR from "../kernel/trail-rules.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
-export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.to_sense": "DEF·Ground" });
+export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.to_sense": "DEF·Ground", "reason-reading": "EVA·Figure", "reason-collapse": "EVA·Figure", "reason-credit": "REC·Pattern", "reason-standing": "EVA·Pattern" });
+const reasonAt = (op, grain) => Object.freeze({ cell: `${op}·${grain}`, op, grain });
+const REASON_TESTED = reasonAt("EVA", "Figure"), REASON_TESTED_ALL = reasonAt("EVA", "Pattern"), REASON_LEARNED = reasonAt("REC", "Pattern"), REASON_MARKED = reasonAt("SIG", "Pattern");
 const declare = (h) => { for (const [name, cell] of Object.entries(KINDS)) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); };
 const blob = (h, hash, what) => { const b = P.getBlob(h, hash); if (!b) throw new Error(`${what} are not in the log`); return JSON.parse(b.toString("utf8")); };
 const taking = (rec) => { const t = believeHeard(rec); return t ? { took: t.took, text: t.text, meaning: t.meaning } : null; };
@@ -76,6 +79,49 @@ function awaitsSense(h, S, { saying, language }) {
   return false;
 }
 
+/** weave: her half of the reasoning flow ON THIS SAID SAYING, read off the same log: from each `reason-path` janus laid, the reading she takes (`reason-reading`);
+ *  from each `reason-slot`, the open difference decided for the asker under the least path as the named rule (`reason-collapse`) and the credits its decision
+ *  teaches (`reason-credit`, REC·Pattern); then every shape tested across the credits by her own trail-rules (`reason-standing`, EVA·Pattern). Her one handle on
+ *  the one log, her own kernel, no other part's code. Re-run adds nothing. */
+function weaveReason(h, saying) {
+  const all = P.entries(h), mine = (e) => e.body?.saying === saying, have = (kind, addr) => all.some((e) => e.kind === kind && e.addr === addr);
+  const paths = all.filter((e) => e.kind === "reason-paths" && mine(e)), slots = all.filter((e) => e.kind === "reason-slot" && mine(e));
+  const doneSlots = new Set(all.filter((e) => e.kind === "reason-collapse").flatMap((e) => e.of ?? [])), said = all.find((e) => e.id === saying && e.kind === "instance.saying");
+  const forWhom = said?.body?.source ?? "the asker"; declare(h);
+  for (const p of paths) {
+    const addr = `reason-reading:${p.body.statement}`; if (have("reason-reading", addr)) continue;
+    const open = new Set((p.body.tied ?? []).map((c) => c.cue)), taken = (p.body.readings ?? []).filter((r) => !(r.consumes ?? []).some((m) => open.has(m)));
+    P.weave(h, { cell: KINDS["reason-reading"], kind: "reason-reading", addr, of: [p.id], body: { saying, n: p.body.n, record: p.body.record, statement: p.body.statement, status: REASON_TESTED,
+      readings: taken.map((r) => ({ kind: r.kind, row: r.row, organ: r.organ, shape: r.shape })), open: [...open] } });
+  }
+  const byStatement = new Map(paths.map((p) => [p.body.statement, p]));
+  for (const s of slots) {
+    if (doneSlots.has(s.id)) continue;
+    const b = s.body, p = byStatement.get(b.statement), least = new Set((p?.body?.readings ?? []).map((r) => r.kind));
+    const rec = U.undecided({ question: b.question, slot: b.slot, candidates: b.candidates, cursor: b.cursor, giver: b.giver });
+    let idx = rec.candidates.findIndex((c) => c.value !== "idle" && least.has(c.value)); if (idx < 0) idx = rec.candidates.findIndex((c) => c.value === "idle");
+    const rule = "the least path of the reasoning flow, with no further word from the asker";
+    const col = U.collapse(rec, { forWhom: { id: forWhom }, rule: { name: rule, giver: "janus reasoning-flow.js", decide: () => (idx < 0 ? {} : { chosen: idx }) }, cursor: b.statement });
+    const colAddr = `reason-collapse:${b.statement}:${b.cue}`; let colId = null;
+    if (!have("reason-collapse", colAddr)) { const ce = P.weave(h, { cell: KINDS["reason-collapse"], kind: "reason-collapse", addr: colAddr, of: [s.id], body: { saying, ...JSON.parse(JSON.stringify(col)), status: REASON_TESTED } }); colId = ce?.id ?? null; }
+    const of = colId ? [colId] : [];
+    rec.candidates.forEach((c, i) => {
+      const caddr = `reason-credit:${b.statement}:${b.cue}#${c.value}`; if (have("reason-credit", caddr)) return;
+      const body = c.value === "idle" ? { saying, statement: b.statement, cue: b.cueKind, idle: i === idx } : { saying, statement: b.statement, shape: c.features.shape, ok: i === idx };
+      P.weave(h, { cell: KINDS["reason-credit"], kind: "reason-credit", addr: caddr, of, body: { ...body, status: REASON_LEARNED } });
+    });
+  }
+  const fresh = P.entries(h), credits = fresh.filter((e) => e.kind === "reason-credit" && typeof e.body?.shape === "string");
+  const deposits = credits.map((e, i) => { const sh = e.body.shape, k = sh.indexOf("|"); return { head: sh.slice(k + 1), route: sh.slice(0, k), ok: !!e.body.ok, at: i, id: e.id }; });
+  const last = new Map(); for (const e of fresh.filter((x) => x.kind === "reason-standing")) last.set(`${e.body.head}|${e.body.route}`, e.body.status?.cell);
+  for (const head of [...new Set(deposits.map((d) => d.head))]) for (const r of TR.promoteHead(deposits, head)) {
+    const status = r.state === "promoted" ? REASON_TESTED_ALL : REASON_MARKED, saddr = `reason-standing:${r.route}|${head}`;
+    if (last.get(`${head}|${r.route}`) === status.cell || fresh.some((e) => e.kind === "reason-standing" && e.addr === saddr && e.body?.status?.cell === status.cell)) continue;
+    P.weave(h, { cell: KINDS["reason-standing"], kind: "reason-standing", addr: saddr, of: deposits.filter((d) => d.head === head).map((d) => d.id),
+      body: { saying, head, route: r.route, status, heldOut: { obs: r.obs, nullMax: r.nullMax }, nullN: r.nullN, train: r.train, test: r.test, rule: "trail-rules M4" } });
+  }
+}
+
 /** fold({ dir, stage, saying }): one stage on the log at `dir` */
 export async function fold({ dir, stage, saying }) {
   if (!dir) throw new Error("no log folder named"); if (!saying) throw new Error("which saying is to be folded was not named"); dir = path.resolve(dir);
@@ -108,6 +154,7 @@ export async function fold({ dir, stage, saying }) {
     declare(h); P.weave(h, { cell: KINDS["penelope.same_talk"], kind: "penelope.same_talk", addr: `same_talk:${saying}`, of: [saying, ...(r.takes?.rests ?? [])], body: { saying, source, whose, takes: r.takes ?? null, also, recalls: r.recalls ?? null } });
     return;
   }
+  if (stage === "weave") { weaveReason(h, saying); return; }
   if (stage === "weigh") { consider(h); weigh(h); stage = "say"; } // having weighed, she goes straight on to what she has to say: one line from the instance, not two
   if (stage === "say") {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
@@ -134,6 +181,7 @@ export const STAGES = Object.freeze([
   { stage: "notes", needs: ["khora.perceive"] },
   { stage: "took-back", needs: ["janus.segment"] },
   { stage: "earlier", needs: ["penelope.took-back"], only: { flag: "earlier" }, optional: "she does not know a talk she has had before:" },
+  { stage: "weave", needs: ["janus.reason"], optional: "what this saying's reading teaches is not written:" },
   { stage: "weigh", needs: ["janus.answer", "janus.left-open"] }, // left-open: where the saying asks (`janus.owed`), which her answer from who saw, did and was told what reads
   { stage: "say", needs: ["penelope.weigh"], waits: Object.keys(HER_ASKS), gives: "penelope.said" },
 ]);

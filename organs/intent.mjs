@@ -8,6 +8,8 @@
 //   commanding_mood      its predicate carries Mood=Imp                                             -> requests
 //   bare_sum             it holds a number and nothing finite (a sum said bare)                     -> requests
 //   closing_stop         the saying ends with a mark that closes a statement                        -> tells
+//   declarative_predicate a finite indicative predicate with a subject, and nothing in the saying asks or commands -> tells
+//   bare_name            a name said with no finite predicate (a fragment), and nothing in the saying asks or commands -> tells
 //   nothing_of_its_own   it has no predicate with anything said of it, and follows another's saying -> about that saying (speaks for no intent)
 // THE BELIEF. Over {asks, tells, requests}, one pseudo-count each (DECLARED, typed in, as beliefs.mjs declares its own), one count for each sign. Its STATE is decided by the
 // test her other beliefs pass (beliefs.mjs): the verdict must SURVIVE REMOVING ANY ONE SIGN.
@@ -32,6 +34,11 @@ export function signsOf(record, { follows = null } = {}) {
   if (head && feat(head, "Mood") === "Imp") signs.push({ sign: "commanding_mood", for: "requests" });
   if (all.some((x) => x.upos === "NUM") && !all.some((x) => feat(x, "VerbForm") === "Fin")) signs.push({ sign: "bare_sum", for: "requests" });
   if (last && STOP_MARKS.has(last)) signs.push({ sign: "closing_stop", for: "tells" });
+  const hasSubject = (k) => m.arcs.some((a) => a.from === k && a.to != null && (a.karaka === "kartṛ" || String(a.rel ?? "").split(":")[0] === "nsubj"));
+  const declares = all.some((n) => feat(n, "VerbForm") === "Fin" && feat(n, "Mood") === "Ind" && (hasSubject(n.key) || (n.attachedTo != null && hasSubject(n.attachedTo))));
+  if (declares && !signs.some((s) => s.for === "asks" || s.for === "requests")) signs.push({ sign: "declarative_predicate", for: "tells" });
+  const hasFinite = all.some((n) => feat(n, "VerbForm") === "Fin");
+  if (!hasFinite && !signs.some((s) => s.for === "asks" || s.for === "requests") && m.nodes.some((n) => n.upos === "PROPN")) signs.push({ sign: "bare_name", for: "tells" });
   const saidOfSomething = m.arcs.some((a) => a.from === headKey && (a.karaka === "kartṛ" || String(a.rel ?? "").split(":")[0] === "nsubj"));
   if (follows != null && !saidOfSomething && !signs.some((s) => s.sign === "bare_sum" || s.sign === "commanding_mood")) signs.push({ sign: "nothing_of_its_own", about: follows });
   return signs;
