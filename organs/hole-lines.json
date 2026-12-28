@@ -1,0 +1,7 @@
+{
+  "about": "How a likeness of two holes reads as a share for 'same meaning', by language. share = 1 / (1 + exp(-(w * (likeness - mean) / sd + b))). One line a language, fitted on pairs people marked; a language with no line is undecided. Evidence: eval/hole/RESULT.md.",
+  "embedder": { "model": "nomic-embed-text:latest", "digest": "0a109f422b47", "prefix": "classification: " },
+  "lines": {
+    "eng": { "mean": 0.5321561098098755, "sd": 0.07845725864171982, "w": 1.3390839328439355, "b": 0.010151415167876123, "fitted_on": "550 English pairs of MCL-WiC training (CC BY-NC 4.0); four numbers, no text of it is kept here" }
+  }
+}

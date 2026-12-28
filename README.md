@@ -737,7 +737,11 @@ A reader that cannot tell which codec a sentence is in logs every reading. To ha
 
     PHAROS=<log folder> node organs/collapse.mjs
 
-Nothing runs this automatically.
+Whether a word means the same in two sentences can be asked of the hole: the sentences with that word taken out. It proposes and never rules, English only, and is off unless asked. How well it does, and what it cannot do, is in `eval/hole/RESULT.md`:
+
+    PHAROS_LIB=<log library> HOLE_EMBEDDER=<address> node organs/hole.mjs <log folder> <place a> <place b> --lang eng --bear 0.1
+
+Nothing runs either automatically.
 
 ## Licence
 
