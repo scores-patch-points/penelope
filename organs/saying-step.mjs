@@ -124,13 +124,14 @@ function weaveReason(h, saying) {
   }
 }
 
-/** lays what was gathered on the reply's own sentences: only one nothing else answered, and only where something was gathered. A sentence that asked nothing before (a command) takes the same shape */
+/** lays what was gathered on the reply's own sentences: only a command's account, and only where nothing else answered it. An asking is janus's answer (follows.mjs) and stays so: this step does not read who
+ *  only says a thing (assertion_unread), so it does not answer where she would not */
 export function gathered(sayings, S, reply) {
   const mine = new Set(S.observations().map((o) => o.body.doc));
   for (const s of sayings.filter((x) => mine.has(x.doc))) for (const item of reply.said) {
-    const parts = s.parts.filter((p) => p.for.includes(item.text)); if (!parts.length || item.answer || item.filled || item.count || item.clock || item.herself) continue;
-    const word = parts.flatMap((p) => p.fills.map((f) => f.word)).concat(parts.flatMap((p) => p.of))[0] ?? "";
-    delete item.unanswered; delete item.nothingRead; item.act = "request";
+    const parts = s.parts.filter((p) => p.for.includes(item.text)); if (!parts.length || parts.some((p) => p.fills.length) || item.unanswered || item.answer || item.filled || item.count || item.clock || item.herself) continue;
+    const word = parts.flatMap((p) => p.of)[0] ?? "";
+    delete item.nothingRead; item.act = "request";
     Object.assign(item, { filled: [{ who: word, words: word, rests: parts.map((p) => p.text), said: null }], place: "said" });
   }
 }
