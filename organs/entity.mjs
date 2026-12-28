@@ -28,6 +28,9 @@
 // TYPED GAPS, said here: an id holds within ONE read of ONE held text (a place carries the document's name, and the name changes when more is read): across reads
 // she must recognise afresh. Two unlike descriptions of one being are two referents; two beings under one noun are one. A subject its verb carries is not weighed
 // by the habit and stands open. Nothing here reads a spelling, a capital, a word list or a language's name.
+// ── tharp: who else touches what this file does (written by elinor/tharp.mjs; do not edit) ──
+// reads  khora.sentence; written by: khora/spine/record.mjs
+// ── /tharp ──
 import { createHash } from "node:crypto";
 
 export const WRITER = "penelope";
