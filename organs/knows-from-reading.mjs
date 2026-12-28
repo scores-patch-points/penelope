@@ -30,7 +30,8 @@ export function eventsOf(reading, { places = null, beingAt = null, sure = 2 } = 
     const say = (thing, place, by) => { if (thing === place) return; events.push(holder ? { n: i, kind: "claim", by: holder, to, thing, place } : { n: i, kind: "at", thing, place, ...(by ? { by } : {}) }); };
     if (c.stands && c.doer && kidsOf(rows, c.v.id).some((k) => base(k.deprel) === "case")) { for (const d of joined(rows, c.doer)) say(being(rows, d, i), nameOf(rows, c.stands), null); continue; }
     if (c.v.upos !== "VERB") continue;
-    const where = c.wheres.find((w) => kidsOf(rows, w.id).some((k) => base(k.deprel) === "case") || feat(w, "Case")) ?? null;
+    // an oblique ahead of the doer sets the ground the doing is on; where the thing goes is looked for after it first
+    const marked = c.wheres.filter((w) => kidsOf(rows, w.id).some((k) => base(k.deprel) === "case") || feat(w, "Case")), where = marked.find((w) => !c.doer || w.id > c.doer.id) ?? marked[0] ?? null;
     if (c.done && where) { const by = c.doer ? being(rows, c.doer, i) : null; if (!by) left.noDoer++; say(nameOf(rows, c.done), nameOf(rows, where), by); continue; }
     const goal = c.done && isPlace(rows, c.done, c.v) ? c.done : !c.done && where && isPlace(rows, where, c.v) ? where : null;
     if (goal && c.doer && !holder) for (const d of joined(rows, c.doer)) { const b = being(rows, d, i); if (b) events.push({ n: i, kind: "move", being: b, place: nameOf(rows, goal) }); }

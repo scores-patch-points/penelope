@@ -30,7 +30,7 @@ import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { beli
 import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs";
 import * as U from "../kernel/undecided.mjs"; import * as TR from "../kernel/trail-rules.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
-export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.to_sense": "DEF·Ground", "reason-reading": "EVA·Figure", "reason-collapse": "EVA·Figure", "reason-credit": "REC·Pattern", "reason-standing": "EVA·Pattern" });
+export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.present": "NUL·Figure", "penelope.to_sense": "DEF·Ground", "reason-reading": "EVA·Figure", "reason-collapse": "EVA·Figure", "reason-credit": "REC·Pattern", "reason-standing": "EVA·Pattern" });
 const reasonAt = (op, grain) => Object.freeze({ cell: `${op}·${grain}`, op, grain });
 const REASON_TESTED = reasonAt("EVA", "Figure"), REASON_TESTED_ALL = reasonAt("EVA", "Pattern"), REASON_LEARNED = reasonAt("REC", "Pattern"), REASON_MARKED = reasonAt("SIG", "Pattern");
 const declare = (h) => { for (const [name, cell] of Object.entries(KINDS)) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); };
@@ -57,7 +57,9 @@ function noteKnows(h, { saying, source, obs, befores, all }) {
   const { events, forms } = knowsOf({ records, count, tells, whomAt });
   // every telling keeps its place in the order, so an event's `n` names the words it rests on
   const told = obs.map((o, i) => ({ observation: o.id, text: befores[i]?.body.text ?? "", lemmas: tells(i) ? (o.body.records?.[0]?.meaning?.nodes ?? []).filter((n) => n.upos === "NOUN" || n.upos === "PROPN").map((n) => String(n.lemma ?? "").toLowerCase()) : null }));
-  declare(h); P.weave(h, { cell: KINDS["penelope.knows"], kind: "penelope.knows", addr: `knows:${saying}`, of: obs.map((o) => o.id), body: { saying, source, events, told, forms } });
+  declare(h); P.weave(h, { cell: KINDS["penelope.knows"], kind: "penelope.knows", addr: `knows:${saying}`, of: obs.map((o) => o.id), body: { saying, source, events: events.filter((e) => e.kind !== "present"), told, forms } });
+  // WHO IS STILL HERE is asserted, one entry for each being each sentence shows: nothing transformed, with what showed it. Nobody absent is written
+  for (const e of new Map(events.filter((x) => x.kind === "present").map((x) => [`${x.n}:${x.being}`, x])).values()) P.weave(h, { cell: KINDS["penelope.present"], kind: "penelope.present", addr: `present:${saying}:${e.n}:${e.being}`, of: [obs[e.n]?.id ?? obs[0].id], body: { saying, source, n: e.n, being: e.being, by: e.by, sure: e.sure } });
 }
 
 /** her own record as it was handed to this saying: the instance's entry, what she has met from the asker, and what the asker said last before this */

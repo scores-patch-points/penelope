@@ -3,9 +3,12 @@
 // (`janus.owed`), the person features, and whether it holds one clause or more. No word of any language is named; names are the reader's lemmas, compared with each other.
 //   knowsOf({ records, tells, beingAt })      → { events, told, forms } for one saying's records, with the whole talk read for what is a place
 //   answerFrom({ entries, saying, observation, asked }) → { place | who | told } or null (the record says nothing: whatever janus said stands)
-// DECLARED ASSUMPTION: whoever takes part in what is told was together with the others until said to have gone somewhere. who-knows.mjs sees only what happened where one was,
-// so each being is put in one unsaid place before anything else, and any move takes them out of it.
-// TYPED GAPS: coming back is not read; going toward and going from are not told apart by the reading; being there is not read off "while she watches";
+// PRESENCE IS SHOWN, NEVER ASSUMED (owner, 2026-12-27): a telling shows who is here (who does, is done to, is told, or is named beside the doing), each written as a
+// `penelope.present` entry, NUL: still here, with the mark that showed it. One unsaid place stands for "here"; a move takes a being out of it.
+// A NEW FRAME is read where a main clause sets its ground before its doer (an oblique or a clause ahead of the subject; adverbs were tried and opened one on a word that only joins sentences): the frame-setting position (Chafe
+// 1976), a new index of time or place opening a new situation (Zwaan, Langston & Graesser 1995). Position only; no word is named.
+// TYPED GAPS: a frame set after the doer, or by no mark at all, is missed; a frame set by an adverb alone is missed; who is asleep or
+// turned away is shown like anyone; coming back is not read; going toward and going from are not told apart by the reading;
 // a question's own doing is not matched to the doing told ("where did she put it" is answered as "where does she hold it to be"); only places, doers, tellers and the talk
 // itself are asked for; the askers of one instance do not share a record.
 import { eventsOf, rowsOf } from "./knows-from-reading.mjs"; import { recordOf, READER } from "./who-knows.mjs";
@@ -30,22 +33,45 @@ export function knowsOf({ records, count, tells, whomAt = () => null }) {
         return who.map((r) => (r.upos === "PRON" ? beingAt(i, r.id) : nameOf(all[i], r))).filter(Boolean).map((being) => ({ n: i, kind: "move", being, place: nameOf(all[i], place) })); });
     });
   });
+  // what each telling shows: a new ground, and who is on it
+  const frames = [], shown = [];
+  for (let i = offset; i < records.length; i++) {
+    if (!tells(i - offset)) continue; const rows = all[i], main = rows.find((r) => r.head === 0); if (!main) continue;
+    const base = (d) => d.split(":")[0], doer = rows.find((r) => r.head === main.id && base(r.deprel) === "nsubj");
+    if (rows.some((r) => r.head === main.id && ["obl", "advcl"].includes(base(r.deprel)) && r.id < (doer?.id ?? main.id))) frames.push({ n: i, kind: "frame" });
+    const inSaying = (r) => { const seen = new Set(); for (let u = r; u && u.head && !seen.has(u.id); u = rows.find((x) => x.id === u.head)) { seen.add(u.id); if (["ccomp", "parataxis"].includes(base(u.deprel))) return true; } return false; };
+    for (const r of rows) {
+      const v = rows.find((x) => x.id === r.head), d = base(r.deprel); if (!v || v.upos !== "VERB" || !["nsubj", "obj", "iobj", "obl"].includes(d) || inSaying(v) || feat(v, "Polarity") === "Neg") continue;
+      for (const m of [r, ...rows.filter((k) => k.head === r.id && base(k.deprel) === "conj")]) {
+        const being = m.upos === "PRON" ? beingAt(i, m.id) : NOMINAL.has(m.upos) ? nameOf(rows, m) : null;
+        if (being) shown.push({ n: i, kind: "present", being, by: d, sure: d === "nsubj" || m.upos === "PROPN" });
+      }
+    }
+  }
   const read = eventsOf({ eot: records }, { beingAt }).events.filter((e) => !(e.kind === "move" && left.some((l) => l.n === e.n && l.being === e.being)));
-  const events = [...read, ...left].sort((a, b) => a.n - b.n).filter((e) => e.n >= offset && tells(e.n - offset)).map((e) => ({ ...e, n: e.n - offset }));
+  const rank = { frame: 0, present: 1 }, events = [...frames, ...shown, ...read, ...left].sort((a, b) => a.n - b.n || (rank[a.kind] ?? 2) - (rank[b.kind] ?? 2)).filter((e) => e.n >= offset && tells(e.n - offset)).map((e) => ({ ...e, n: e.n - offset }));
   const forms = {}; for (const rows of all.slice(offset)) for (const r of rows) if (NOMINAL.has(r.upos)) forms[nameOf(rows, r)] ??= named(rows, r).map((x) => x.form).join(" ");
   return { events, forms };
 }
 
 /** the record of one asker's talk, off the log: every `penelope.knows` entry of theirs, in order */
 export function recordOfTalk(entries, source) {
-  const events = [], texts = [], forms = {};
+  const events = [], texts = [], forms = {}, baseOf = new Map(), nth = new Map(); // nth: the sentence each observation is
   for (const k of entries.filter((e) => e.kind === "penelope.knows" && e.body.source === source)) {
-    const base = texts.length; for (const t of k.body.told) texts.push(t); Object.assign(forms, k.body.forms);
+    const base = texts.length; baseOf.set(k.body.saying, base); for (const t of k.body.told) { nth.set(t.observation, texts.length); texts.push(t); } Object.assign(forms, k.body.forms);
     for (const e of k.body.events) events.push({ ...e, n: base + e.n });
   }
-  const beings = [...new Set(events.flatMap((e) => (e.kind === "claim" ? [e.by, ...(e.to ?? [])] : e.kind === "move" ? [e.being] : [e.by])).filter(Boolean))];
-  const record = recordOf([...beings.map((b) => ({ n: -1, kind: "move", being: b, place: HERE })), ...events]);
-  return { record, events, texts, forms, beings, things: new Set(events.map((e) => e.thing).filter(Boolean)), places: new Set(events.map((e) => e.place).filter((p) => p !== HERE)) };
+  for (const p of entries.filter((e) => e.kind === "penelope.present" && e.body.source === source && baseOf.has(e.body.saying))) events.push({ kind: "present", n: baseOf.get(p.body.saying) + p.body.n, being: p.body.being, by: p.body.by, sure: p.body.sure });
+  // a telling its teller took back (took-back.mjs writes a `retract`): the path was followed and then corrected
+  for (const r of entries.filter((e) => e.kind === "retract")) for (const o of r.of ?? []) if (nth.has(o) && nth.has(r.body.by)) events.push({ kind: "refute", n: nth.get(r.body.by), of: nth.get(o) });
+  const beings = [...new Set(events.flatMap((e) => (e.kind === "claim" ? [e.by, ...(e.to ?? [])] : e.kind === "move" ? [e.being] : e.kind === "at" ? [e.by] : [])).filter(Boolean))];
+  for (const e of events) if (e.kind === "present" && e.sure && !beings.includes(e.being)) beings.push(e.being);
+  // being told is being there
+  for (const e of events.filter((x) => x.kind === "claim")) for (const h of e.to ?? []) events.push({ kind: "present", n: e.n, being: h, by: "told", sure: true });
+  const rank = { frame: 0, present: 1, refute: 3 };
+  events.sort((a, b) => a.n - b.n || (rank[a.kind] ?? 2) - (rank[b.kind] ?? 2));
+  const record = recordOf(events.filter((e) => e.kind !== "present" || beings.includes(e.being)).map((e) => (e.kind === "present" ? { ...e, place: HERE } : e)));
+  return { record, events, texts, forms, beings, things: new Set(events.map((e) => e.thing).filter(Boolean)), places: new Set(events.map((e) => e.place).filter(Boolean)) };
 }
 
 /** answerFrom({ T, records, places }) — T: recordOfTalk; records: the question's; places: janus.owed's */
