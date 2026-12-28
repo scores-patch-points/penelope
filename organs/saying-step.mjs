@@ -24,7 +24,7 @@
 // env: PHAROS_LIB (the log library's module); KHORA_PRIORS_DIR (the priors folder, for the grammar file of the language
 // she writes in). No PENELOPE_KIT: nothing of another part's, nor of the library's, is used on this path.
 // HER OWN RECORD (asked "who are you") is the instance's, read off the log (`instance.record`: its name, id, start, parts and what its door can do).
-import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath, pathToFileURL } from "node:url";
+import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
 import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs";
@@ -105,7 +105,7 @@ export const STAGES = Object.freeze([
   { stage: "say", needs: ["penelope.weigh"], waits: Object.keys(HER_ASKS), gives: "penelope.said" },
 ]);
 async function watch() {
-  const at = process.env.PHAROS_LIB.startsWith("file:") ? process.env.PHAROS_LIB : pathToFileURL(path.resolve(process.env.PHAROS_LIB)).href, { tend } = await import(new URL("./tend.mjs", at).href);
+  const { tend } = P;
   let over = false; process.stdin.resume(); process.stdin.on("end", () => { over = true; });
   await tend({ P, dir: path.resolve(process.argv[3]), part: "penelope", stages: STAGES, answeredBy: HER_ASKS, fold, stop: () => over }); process.exit(0);
 }
