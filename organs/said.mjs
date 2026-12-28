@@ -68,7 +68,7 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
     const open = o && !x.nothingRead && x.act !== "statement" && !x.answer && !x.filled && !x.count && !x.clock;
     const a = open ? answerFrom({ T, records: entries.find((e) => e.id === o).body.records, places: owed }) : null;
     if (!a || (x.herself && !x.herself.gives?.gap && (!a.told || x.herself.asks === "told"))) { mindful.push(x); continue; } // asked of herself and her record answers: only "what was I told" is the talk's to give
-    if (a.told) { for (const text of a.told) mindful.push({ text, act: "statement", asserted: true, holds: null, gaps: [], cannot: [], tookBack: [] }); continue; }
+    if (a.told) { for (const text of a.told) mindful.push({ text, act: "statement", asserted: true, recalled: true, holds: null, gaps: [], cannot: [], tookBack: [] }); continue; }
     const base = { text: x.text, act: x.act, intent: x.intent, toHer: x.toHer, whom: x.whom };
     mindful.push(a.who ? { ...base, filled: a.who.map((w) => ({ who: a.say(w), words: null, rests: a.rests, said: null })), tried: a.tried.map(a.say), place: null } : { ...base, filled: [{ who: a.place, words: a.place, rests: a.rests, said: null }], tried: [], place: "said" });
   }

@@ -26,10 +26,10 @@
 // HER OWN RECORD (asked "who are you") is the instance's, read off the log (`instance.record`: its name, id, start, parts and what its door can do).
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
-import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
+import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself, namesField, ownedOfHers } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
 import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { knowsOf } from "./mind-in-talk.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
-export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure" });
+export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.to_sense": "DEF·Ground" });
 const declare = (h) => { for (const [name, cell] of Object.entries(KINDS)) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); };
 const blob = (h, hash, what) => { const b = P.getBlob(h, hash); if (!b) throw new Error(`${what} are not in the log`); return JSON.parse(b.toString("utf8")); };
 const taking = (rec) => { const t = believeHeard(rec); return t ? { took: t.took, text: t.text, meaning: t.meaning } : null; };
@@ -57,6 +57,25 @@ function noteKnows(h, { saying, source, obs, befores, all }) {
   declare(h); P.weave(h, { cell: KINDS["penelope.knows"], kind: "penelope.knows", addr: `knows:${saying}`, of: obs.map((o) => o.id), body: { saying, source, events, told, forms } });
 }
 
+/** her own record as it was handed to this saying: the instance's entry, what she has met from the asker, and what the asker said last before this */
+function ownRecord(h, S, saying) {
+  const source = S.s.body.source, own = S.all.findLast((e) => e.kind === "instance.record")?.body ?? null; if (!own) return null;
+  const met = P.entries(h).filter((e) => e.kind === "observation" && e.body.source === source).length, before = S.all.filter((e) => e.kind === "instance.saying" && e.body.source === source && e.id !== saying).at(-1)?.body.text ?? null;
+  return { name: own.name, id: own.id ?? null, started: own.started ?? null, parts: own.parts ?? {}, can: own.can ?? null, met, before };
+}
+
+/** asked in another language about something of hers: whether the noun names a field of her record is the dictionary's to say, asked of the reader on the log. -> true while it has not answered */
+function awaitsSense(h, S, { saying, language }) {
+  if (language === "eng" || language === "und") return false;
+  const obs = S.observations(), records = blob(h, S.whole.body.records, "the records of the saying"), words = [...new Set(obs.flatMap((o, n) => ownedOfHers(records[n])))].sort(); if (!words.length) return false;
+  const ask = S.all.find((e) => e.kind === "penelope.to_sense" && e.body.saying === saying), got = ask && S.all.find((e) => e.kind === "panini.senses" && e.body.ask === ask.id);
+  if (!got) { if (!ask) { declare(h); P.weave(h, { cell: KINDS["penelope.to_sense"], kind: "penelope.to_sense", addr: `to_sense:${saying}`, of: [saying], body: { saying, language, words } }); } return true; }
+  if (got.body.refused) return false;
+  const senses = blob(h, got.body.senses, "what the dictionary said"), all = (w) => [...(senses[w] ?? []), ...(senses[w] ?? []).flatMap((x) => x.of ?? []).flatMap((b) => senses[String(b).toLowerCase()] ?? [])];
+  obs.forEach((o, n) => noteHerself(P, h, { observation: o.id, record: records[n], own: ownRecord(h, S, saying), field: (lemma) => namesField(lemma, language, all(lemma)) }));
+  return false;
+}
+
 /** fold({ dir, stage, saying }): one stage on the log at `dir` */
 export async function fold({ dir, stage, saying }) {
   if (!dir) throw new Error("no log folder named"); if (!saying) throw new Error("which saying is to be folded was not named"); dir = path.resolve(dir);
@@ -73,9 +92,7 @@ export async function fold({ dir, stage, saying }) {
     const records = blob(h, S.whole.body.records, "the records of the saying"); for (const r of records) { const t = taking(r); if (t) r.taken = t; }
     obs.forEach((o, n) => noteIntent(P, h, { observation: o.id, belief: { ...S.befores[n].body.intent, text: S.befores[n].body.text } }));
     const mine = new Set(obs.map((o) => o.id)); for (const o of P.entries(h).filter((e) => mine.has(e.id))) o.body.records.forEach((rec, i) => { if (rec.taken) noteHeard(P, h, { observation: o.id, record: i, belief: rec.taken }); });
-    const met = P.entries(h).filter((e) => e.kind === "observation" && e.body.source === source).length, own = S.all.findLast((e) => e.kind === "instance.record")?.body ?? null;
-    const before = S.all.filter((e) => e.kind === "instance.saying" && e.body.source === source && e.id !== saying).at(-1)?.body.text ?? null; // what the asker said last before this
-    obs.forEach((o, n) => noteHerself(P, h, { observation: o.id, record: records[n], own: own ? { name: own.name, id: own.id ?? null, started: own.started ?? null, parts: own.parts ?? {}, can: own.can ?? null, met, before } : null }));
+    obs.forEach((o, n) => noteHerself(P, h, { observation: o.id, record: records[n], own: ownRecord(h, S, saying), field: (lemma) => namesField(lemma, language) }));
     const whom = S.all.find((e) => e.kind === "panini.whom" && e.body.saying === saying); // the reader says who is possible; she holds whom the word is taken for
     if (whom && !whom.body.gap) for (const x of whom.body.words) noteWhom(P, h, { observation: obs[x.n].id, record: 0, key: x.key, word: x.word, line: whom.body.line ?? null });
     obs.forEach((o, n) => noteSaidToHer(P, h, { observation: o.id, record: records[n] }));
@@ -94,6 +111,7 @@ export async function fold({ dir, stage, saying }) {
   if (stage === "weigh") { consider(h); weigh(h); stage = "say"; } // having weighed, she goes straight on to what she has to say: one line from the instance, not two
   if (stage === "say") {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
+    if (awaitsSense(h, S, { saying, language })) return;
     const waiting = askBy({ P, h, saying }); let reply;
     try { reply = await replyTo({ P, entries: P.entries(h), saying, language }); } catch (e) { if (e?.pending && waiting()) return; throw e; } finally { askBy(null); } // she has asked the reader; the stage is started again when it has answered
     // A TALK SHE HAS HAD BEFORE is shown by its own words, as they were kept, and when they were said: the words that brought it back the first time she knows it; and where
