@@ -20,7 +20,7 @@ const feat = (x, name) => x?.feats?.find((f) => f.name === name)?.value ?? null,
 export const FIELD = "name";
 const plain = (s) => String(s ?? "").toLowerCase(), opening = (g) => plain(g).split(/[^\p{L}]+/u).filter(Boolean)[0] ?? null; // regex-ok: splits a definition at whatever is not a letter, in any script
 /** does a noun name that field? In English its lemma is the key; in another language a noun sense the dictionary gives it opens with the key (as janus clock.mjs finds a field of a date) */
-export const namesField = (lemma, language, senses = []) => (language === "eng" ? plain(lemma) === FIELD : senses.some((s) => s.pos === "noun" && opening((s.glosses ?? []).at(-1)) === FIELD));
+export const namesField = (lemma, language, defined = []) => (language === "eng" ? plain(lemma) === FIELD : defined.some((s) => s.pos === "noun" && opening((s.glosses ?? []).at(-1)) === FIELD));
 /** the nouns a saying asks or orders about as belonging to the one spoken to (a possessive or genitive of the second person), as lemmas: what may name a field */
 export function ownedOfHers(record) {
   const m = record?.meaning ?? { nodes: [], arcs: [], markers: [] }, node = new Map((m.nodes ?? []).map((n) => [n.key, n])), words = [...(m.nodes ?? []), ...(m.markers ?? [])];
