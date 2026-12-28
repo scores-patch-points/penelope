@@ -1,0 +1,49 @@
+documents 207 linked things 3161 with a name 3053 with a slot 1306 | true pairs 2964 of 240 pages
+name: right 2044/2334 = 87.6%, by page 73.7% | found 69.0%, by page 76.3%
+name, no rival: right 1898/2126 = 89.3%, by page 76.6% | found 64.0%, by page 72.6%
+name, kind agrees: right 1996/2223 = 89.8%, by page 79.5% | found 67.3%, by page 73.5%
+name+block: right 1856/2033 = 91.3%, by page 82.4% | found 62.6%, by page 69.9%
+name+support: right 61/70 = 87.1%, by page 80.5% | found 2.1%, by page 2.7%
+all three: right 57/59 = 96.6%, by page 95.6% | found 1.9%, by page 2.3%
+control: right 175 / 195 = 89.7%
+wrong calls of name+block: 177 of 63 kinds
+   26 new york | New_York New_York_City
+   26 new york | New_York_%28state%29 New_York_City
+   15 america | America United_States
+   15 america | Americas United_States
+   9 england | England United_Kingdom
+   7 god | God God_in_Christianity
+   5 senate | Senate United_States_Senate
+   4 constitution | Constitution_of_India Constitution_of_the_United_States
+   4 new york | New_York New_York_%28state%29
+   2 mr. chief justice | John_Roberts Warren_E._Burger
+   2 court | Supreme_Court_of_Cassation_%28Italy%29 Supreme_Court_of_the_United_States
+   2 smith | Adam_Smith Michael_A._Smith
+   2 house | United_States_Congress United_States_House_of_Representatives
+   2 spanish | Spanish Spanish_language
+   2 d.c. | District_of_Columbia's_at%2Dlarge_congressional_district Washington%2C_D.C.
+   2 church | Catholic_Church Church_of_Scientology
+   2 president | Joe_Biden Mikhail_Gorbachev
+   2 trump | Donald_Trump Trump
+   2 president | Donald_Trump Joe_Biden
+   2 our nation | India United_States
+   2 president | Joe_Biden President_of_the_United_States
+   1 university | Pennsylvania_State_University Vrije_Universiteit_Amsterdam
+   1 dutch | Dutch_language Dutch_people
+   1 university | University_of_Paris Vrije_Universiteit_Amsterdam
+   1 university | University_of_Southern_Indiana Vrije_Universiteit_Amsterdam
+   1 regent | Regent Sophia_Alekseyevna
+   1 prince | Alfonso%2C_Duke_of_Anjou_and_Cádiz Prince_%28musician%29
+   1 johnson | Lyndon_B._Johnson Samuel_Johnson
+   1 bill | Bill_Nelson Regent
+   1 web | Internet World_Wide_Web
+   1 university | Pennsylvania_State_University University_of_Paris
+   1 university | Pennsylvania_State_University University_of_Southern_Indiana
+   1 president of unite state | Donald_Trump President_of_the_United_States
+   1 mr. president | Jimmy_Carter Shimon_Peres
+   1 mr. president | Jean_Ping Jimmy_Carter
+   1 mr. president | Jimmy_Carter Joe_Biden
+   1 assembly | Constituent_Assembly_of_India Ecclesia_%28ancient_Greece%29
+   1 energy | Conservation_of_energy Energy
+   1 google | Authors_Guild%2C_Inc._v._Google%2C_Inc. Google
+   1 christian | Christian_Rosenkreuz Eugene_Nida
