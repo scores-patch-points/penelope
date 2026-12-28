@@ -30,7 +30,7 @@ export function knowsOf({ records, count, tells, whomAt = () => null }) {
       if (arcs.some((b) => b.from === a.from && b.karaka === "karman")) return [];
       const doers = arcs.filter((b) => b.from === a.from && b.karaka === "kartṛ" && node.has(b.to)), place = all[i].find((r) => r.id === idOf(a.to)); if (!place) return [];
       return doers.flatMap((b) => { const d = all[i].find((r) => r.id === idOf(b.to)); if (!d) return []; const who = [d, ...all[i].filter((k) => k.head === d.id && k.deprel.split(":")[0] === "conj")];
-        return who.map((r) => (r.upos === "PRON" ? beingAt(i, r.id) : nameOf(all[i], r))).filter(Boolean).map((being) => ({ n: i, kind: "move", being, place: nameOf(all[i], place) })); });
+        return who.map((r) => (r.upos === "PRON" ? beingAt(i, r.id) : nameOf(all[i], r))).filter(Boolean).map((being) => ({ n: i, kind: "left", being, from: nameOf(all[i], place) })); });
     });
   });
   // what each telling shows: a new ground, and who is on it
@@ -38,7 +38,13 @@ export function knowsOf({ records, count, tells, whomAt = () => null }) {
   for (let i = offset; i < records.length; i++) {
     if (!tells(i - offset)) continue; const rows = all[i], main = rows.find((r) => r.head === 0); if (!main) continue;
     const base = (d) => d.split(":")[0], doer = rows.find((r) => r.head === main.id && base(r.deprel) === "nsubj");
-    if (rows.some((r) => r.head === main.id && ["obl", "advcl"].includes(base(r.deprel)) && r.id < (doer?.id ?? main.id))) frames.push({ n: i, kind: "frame" });
+    // THE GROUND A SCENE IS NAMED BY: what stands before the doer in the reader's own place (adhikaraṇa) or time (kāla) role. A clause there, or a word the reader gave no role, opens a ground with no name;
+    // a word read in any other role ("with a smile, ...") opens none, and what was here goes on fading until it is shown again
+    const roleOn = (r) => { const keys = records[i].surface.keyOfId ?? {}; return (records[i].meaning?.arcs ?? []).find((a) => a.from === keys[main.id] && a.to === keys[r.id])?.karaka ?? null; };
+    for (const r of rows.filter((x) => x.head === main.id && ["obl", "advcl"].includes(base(x.deprel)) && x.id < (doer?.id ?? main.id))) {
+      const role = base(r.deprel) === "obl" ? roleOn(r) : null; if (role && !["adhikaraṇa", "kāla"].includes(role)) continue;
+      frames.push({ n: i, kind: "frame", ...(role ? { ground: nameOf(rows, r), by: role } : {}) }); break;
+    }
     const inSaying = (r) => { const seen = new Set(); for (let u = r; u && u.head && !seen.has(u.id); u = rows.find((x) => x.id === u.head)) { seen.add(u.id); if (["ccomp", "parataxis"].includes(base(u.deprel))) return true; } return false; };
     for (const r of rows) {
       const v = rows.find((x) => x.id === r.head), d = base(r.deprel); if (!v || v.upos !== "VERB" || !["nsubj", "obj", "iobj", "obl"].includes(d) || inSaying(v) || feat(v, "Polarity") === "Neg") continue;
@@ -48,6 +54,7 @@ export function knowsOf({ records, count, tells, whomAt = () => null }) {
       }
     }
   }
+  // who left is not also read as going there
   const read = eventsOf({ eot: records }, { beingAt }).events.filter((e) => !(e.kind === "move" && left.some((l) => l.n === e.n && l.being === e.being)));
   const rank = { frame: 0, present: 1 }, events = [...frames, ...shown, ...read, ...left].sort((a, b) => a.n - b.n || (rank[a.kind] ?? 2) - (rank[b.kind] ?? 2)).filter((e) => e.n >= offset && tells(e.n - offset)).map((e) => ({ ...e, n: e.n - offset }));
   const forms = {}; for (const rows of all.slice(offset)) for (const r of rows) if (NOMINAL.has(r.upos)) forms[nameOf(rows, r)] ??= named(rows, r).map((x) => x.form).join(" ");
@@ -64,7 +71,7 @@ export function recordOfTalk(entries, source) {
   for (const p of entries.filter((e) => e.kind === "penelope.present" && e.body.source === source && baseOf.has(e.body.saying))) events.push({ kind: "present", n: baseOf.get(p.body.saying) + p.body.n, being: p.body.being, by: p.body.by, sure: p.body.sure });
   // a telling its teller took back (took-back.mjs writes a `retract`): the path was followed and then corrected
   for (const r of entries.filter((e) => e.kind === "retract")) for (const o of r.of ?? []) if (nth.has(o) && nth.has(r.body.by)) events.push({ kind: "refute", n: nth.get(r.body.by), of: nth.get(o) });
-  const beings = [...new Set(events.flatMap((e) => (e.kind === "claim" ? [e.by, ...(e.to ?? [])] : e.kind === "move" ? [e.being] : e.kind === "at" ? [e.by] : [])).filter(Boolean))];
+  const beings = [...new Set(events.flatMap((e) => (e.kind === "claim" ? [e.by, ...(e.to ?? [])] : e.kind === "move" || e.kind === "left" ? [e.being] : e.kind === "at" ? [e.by] : [])).filter(Boolean))];
   for (const e of events) if (e.kind === "present" && e.sure && !beings.includes(e.being)) beings.push(e.being);
   // being told is being there
   for (const e of events.filter((x) => x.kind === "claim")) for (const h of e.to ?? []) events.push({ kind: "present", n: e.n, being: h, by: "told", sure: true });

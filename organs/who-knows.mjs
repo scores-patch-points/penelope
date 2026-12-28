@@ -9,7 +9,9 @@
 //   at     { n, kind: "at", thing, place, by?, where? }   the thing is at a place; by: who did it (it is seen where that one is); where: the scene, if the caller knows it
 //   claim  { n, kind: "claim", by, to: [beings], thing, place }  somebody's saying or thinking. Never a fact of the text; whoever it is told to holds it, from the teller
 //   present { n, kind: "present", being, place, by? }     NUL: nothing has changed, the being is still here. It must be shown; `by` is what showed it (its ground)
-//   frame  { n, kind: "frame" }                           another ground: nobody is carried into it
+//   frame  { n, kind: "frame", ground?, by? }             a ground, named by the reader's place or time word (by: which). Another ground: nobody is carried into it. The one already stood on, or
+//                                                         one told to be inside it ("the fridge is in the kitchen"), is not another. With no name it is another
+//   left   { n, kind: "left", being, from }               a doing that ends the being's tie to the ground: its trace is renewed no more until it is shown again. Nothing is written of where it is not
 //   refute { n, kind: "refute", of: m }                   what sentence m told was corrected: a repellent mark on the places it gave
 // PRESENCE IS A TRACE, NOT A STATE (owner, 2026-12-27). A being sees a doing only while its scent is still sensed there: laid by being shown (present, move), broken by a
 // new frame, gone when it moves off, and faded out after a longer silence than this log has ever seen a being come back from (trace.mjs). Absence is never written.
@@ -24,7 +26,7 @@ export const BASIS = Object.freeze({ SAW: "saw", DID: "did", TOLD: "told", SAID_
 
 /** recordOf(events) → { entries, where(being, upTo), holds(holder, thing, upTo), thinks(holder, other, thing, upTo), outOfLoop(being, upTo), sensed(being, n) (on the last ground), recognised(upTo) } */
 export function recordOf(events) {
-  const entries = [], moves = [], things = new Map(), at = new Map(), trail = [], repel = [], refuted = []; let scene = null, ground = 0;
+  const entries = [], moves = [], things = new Map(), at = new Map(), trail = [], repel = [], refuted = []; let scene = null, ground = 0, stood = null;
   const put = (e) => entries.push(Object.freeze({ seq: entries.length, ...e }));
   const lay = (being, n, by) => trail.push(Object.freeze({ cell: "NUL·Figure", subject: being, n, ground, by }));
   // still sensed at sentence n: on this ground, not moved off (`at`), and not silent longer than anything here ever came back from
@@ -38,7 +40,8 @@ export function recordOf(events) {
   };
   for (const e of events) {
     now = e.n;
-    if (e.kind === "frame") { ground++; at.clear(); scene = null; }
+    if (e.kind === "frame") { const g = e.ground ?? null; if (g === null || (g !== stood && entries.findLast((x) => x.holder === READER && x.thing === g)?.place !== stood)) { ground++; at.clear(); scene = null; stood = g; } }
+    else if (e.kind === "left") { const was = at.get(e.being) ?? null; if (at.delete(e.being)) moves.push(Object.freeze({ n: e.n, being: e.being, place: null, from: was })); }
     else if (e.kind === "present") { if (!at.has(e.being)) at.set(e.being, e.place); scene ??= at.get(e.being); lay(e.being, e.n, e.by ?? "shown"); }
     else if (e.kind === "refute") {
       const laid = entries.filter((x) => x.n === e.of), holders = new Set(laid.filter((x) => x.holder !== READER).map((x) => x.holder));

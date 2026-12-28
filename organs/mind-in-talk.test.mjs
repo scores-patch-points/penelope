@@ -12,3 +12,13 @@ test("who left before it was moved is asked and holds what they last had", () =>
 test("the control: nobody leaves, so nobody is wrong", () => assert.deepEqual(ask([put("Sally", "puts"), put("Anne", "moves")]), { place: "box", rests: ["t1"] }));
 test("one asker's telling is not another's", () => assert.equal(answerFrom({ T: recordOfTalk(logOf([put("Sally", "puts")]), "b"), records: [look], places: [{ at: "n1", place: "adhikaraṇa" }] }), null));
 test("a question asking another role is left alone", () => assert.equal(answerFrom({ T: recordOfTalk(logOf([put("Sally", "puts")]), "a"), records: [look], places: [{ at: "n1", place: "kāla" }] }), null));
+// a ground is named by the reader's place or time word; the same one named again is the same ground, another one is not
+const moved = (when, who, to) => rec([["In", "in", "ADP", 3, "case"], ["the", "the", "DET", 3, "det"], [when, when, "NOUN", 5, "obl"], [who, who, "PROPN", 5, "nsubj"], ["moves", "move", "VERB", 0, "root"], ["ball", "ball", "NOUN", 5, "obj"], ["in", "in", "ADP", 8, "case"], [to, to, "NOUN", 5, "obl"]], [[5, "kāla", 3]]);
+test("a ground named again breaks nothing; another ground carries nobody into it", () => {
+  assert.equal(ask([moved("morning", "Sally", "basket"), moved("morning", "Anne", "box")]).place, "box");
+  assert.equal(ask([moved("morning", "Sally", "basket"), moved("evening", "Anne", "box")]).place, "basket");
+});
+test("leaving is written as leaving, never as being at the place left, nor as an entry of absence", () => {
+  const k = knowsOf({ records: [put("Sally", "puts"), out], count: 2, tells: () => true });
+  assert.deepEqual(k.events.filter((e) => e.kind === "left"), [{ n: 1, kind: "left", being: "sally", from: "room" }]); assert.ok(!k.events.some((e) => e.kind === "move" && e.being === "sally"));
+});
