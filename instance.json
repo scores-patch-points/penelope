@@ -1,0 +1,38 @@
+{
+ "config": {
+  "name": "Elinor"
+ },
+ "env": {
+  "PENELOPE_ORGANS": "{here}/organs"
+ },
+ "start": [
+  {
+   "name": "penelope",
+   "does": "believes",
+   "run": "instance/start.mjs",
+   "needs": [
+    "sentence"
+   ]
+  }
+ ],
+ "saying": {
+  "name": "penelope",
+  "file": "organs/saying-step.mjs",
+  "given": [
+   "KHORA_PRIORS_DIR"
+  ]
+ },
+ "door": {
+  "reply": {
+   "log": "penelope.phb",
+   "kind": "penelope.said"
+  }
+ },
+ "offers": {
+  "words": "instance/words.mjs",
+  "weigh.asked": "organs/asked-step.mjs"
+ },
+ "tests": [
+  "organs"
+ ]
+}
