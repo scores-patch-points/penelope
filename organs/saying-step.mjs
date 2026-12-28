@@ -27,7 +27,7 @@
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself, namesField, ownedOfHers } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
-import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs";
+import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs"; import { sayVoidSaid } from "./void-said.mjs";
 import * as U from "../kernel/undecided.mjs"; import * as TR from "../kernel/trail-rules.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
 export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.present": "NUL·Figure", "penelope.to_sense": "DEF·Ground", "reason-reading": "EVA·Figure", "reason-collapse": "EVA·Figure", "reason-credit": "REC·Pattern", "reason-standing": "EVA·Pattern" });
@@ -124,6 +124,17 @@ function weaveReason(h, saying) {
   }
 }
 
+/** lays what was gathered on the reply's own sentences: only one nothing else answered, and only where something was gathered. A sentence that asked nothing before (a command) takes the same shape */
+export function gathered(sayings, S, reply) {
+  const mine = new Set(S.observations().map((o) => o.body.doc));
+  for (const s of sayings.filter((x) => mine.has(x.doc))) for (const item of reply.said) {
+    const parts = s.parts.filter((p) => p.for.includes(item.text)); if (!parts.length || item.answer || item.filled || item.count || item.clock || item.herself) continue;
+    const word = parts.flatMap((p) => p.fills.map((f) => f.word)).concat(parts.flatMap((p) => p.of))[0] ?? "";
+    delete item.unanswered; delete item.nothingRead; item.act = "request";
+    Object.assign(item, { filled: [{ who: word, words: word, rests: parts.map((p) => p.text), said: null }], place: "said" });
+  }
+}
+
 /** fold({ dir, stage, saying }): one stage on the log at `dir` */
 export async function fold({ dir, stage, saying }) {
   if (!dir) throw new Error("no log folder named"); if (!saying) throw new Error("which saying is to be folded was not named"); dir = path.resolve(dir);
@@ -147,6 +158,7 @@ export async function fold({ dir, stage, saying }) {
     noteKnows(h, { saying, source, obs, befores: S.befores, all: S.all });
     return;
   }
+  if (stage === "referents") { const { holdEntities } = await import("./entity.mjs"); for (const doc of new Set(S.observations().map((o) => o.body.doc).filter(Boolean))) holdEntities({ P, dir, doc }); return; }
   if (stage === "languages") { holdLanguages({ P, h, saying }); return; }
   if (stage === "took-back") { for (const o of S.observations()) noteTookBack(P, h, { observation: o.id }); return; }
   if (stage === "earlier") {
@@ -170,6 +182,8 @@ export async function fold({ dir, stage, saying }) {
     if (same) { const byId = new Map(all.map((e) => [e.id, e])), mine = new Set(S.observations().map((o) => o.id));
       for (const i of all.filter((e) => e.kind === "inference" && mine.has(byId.get(e.body.asked)?.body.observation))) { const c = (i.body.rests ?? []).map((id) => byId.get(id)).find((x) => x?.body?.source && x.body.source !== source), o = c && byId.get(c.body.observation), text = o?.body.records?.[c.body.record]?.surface?.text ?? null;
         if (text) { recall = { text, at: o.at, source: c.body.source, whose: same.body.whose, saying: o.id }; break; } } }
+    // WHAT WAS GATHERED TOWARDS WHAT THIS SAYING LEAVES OPEN (void-said.mjs), where nothing else answered that sentence: the words asked of, with the sayings gathered, as kept
+    if (all.some((e) => e.kind === "janus.void")) gathered(sayVoidSaid({ P, dir }), S, reply);
     declare(h); P.weave(h, { cell: KINDS["penelope.said"], kind: "penelope.said", addr: `said:${saying}`, of: [saying, ...(recall ? [same.id] : [])], body: { saying, ...JSON.parse(JSON.stringify(reply)), ...(recall ? { recall } : {}) } });
     return;
   }
@@ -185,8 +199,9 @@ export const STAGES = Object.freeze([
   { stage: "took-back", needs: ["janus.segment"] },
   { stage: "languages", needs: ["reader.rivals"], optional: "a change of language is not noticed:" },
   { stage: "earlier", needs: ["penelope.took-back"], only: { flag: "earlier" }, optional: "she does not know a talk she has had before:" },
+  { stage: "referents", needs: ["khora.perceive"], optional: "what is left open is not generated towards:" }, // entity.mjs: each mention on a nameless referent, for janus's `develop`
   { stage: "weave", needs: ["janus.reason"], optional: "what this saying's reading teaches is not written:" },
-  { stage: "weigh", needs: ["janus.answer", "janus.left-open", "janus.rivals", "penelope.languages"] }, // left-open: where the saying asks (`janus.owed`), which her answer from who saw, did and was told what reads
+  { stage: "weigh", needs: ["janus.answer", "janus.left-open", "janus.rivals", "penelope.languages", "janus.develop"] }, // left-open: where the saying asks (`janus.owed`), which her answer from who saw, did and was told what reads
   { stage: "say", needs: ["penelope.weigh"], waits: Object.keys(HER_ASKS), gives: "penelope.said" },
 ]);
 async function watch() {
