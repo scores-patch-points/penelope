@@ -27,7 +27,7 @@
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself, namesField, ownedOfHers } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
-import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { knowsOf } from "./mind-in-talk.mjs";
+import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs";
 import * as U from "../kernel/undecided.mjs"; import * as TR from "../kernel/trail-rules.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
 export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.to_sense": "DEF·Ground", "reason-reading": "EVA·Figure", "reason-collapse": "EVA·Figure", "reason-credit": "REC·Pattern", "reason-standing": "EVA·Pattern" });
@@ -161,7 +161,7 @@ export async function fold({ dir, stage, saying }) {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
     if (awaitsSense(h, S, { saying, language })) return;
     const waiting = askBy({ P, h, saying }); let reply;
-    try { reply = await replyTo({ P, entries: P.entries(h), saying, language }); } catch (e) { if (e?.pending && waiting()) return; throw e; } finally { askBy(null); } // she has asked the reader; the stage is started again when it has answered
+    try { reply = await replyTo({ P, entries: underCall(P, h, saying), saying, language }); } catch (e) { if (e?.pending && waiting()) return; throw e; } finally { askBy(null); } // she has asked the reader; the stage is started again when it has answered
     // A TALK SHE HAS HAD BEFORE is shown by its own words, as they were kept, and when they were said: the words that brought it back the first time she knows it; and where
     // janus's answer to something asked in this saying rests on a telling of that talk, that telling's words instead. Nothing else is said of it; with no such talk, nothing.
     const all = P.entries(h), same = all.findLast((e) => e.kind === "penelope.same_talk" && e.body.saying === saying); let recall = same?.body.recalls ?? null;
@@ -184,7 +184,7 @@ export const STAGES = Object.freeze([
   { stage: "languages", needs: ["reader.rivals"], optional: "a change of language is not noticed:" },
   { stage: "earlier", needs: ["penelope.took-back"], only: { flag: "earlier" }, optional: "she does not know a talk she has had before:" },
   { stage: "weave", needs: ["janus.reason"], optional: "what this saying's reading teaches is not written:" },
-  { stage: "weigh", needs: ["janus.answer", "janus.left-open"] }, // left-open: where the saying asks (`janus.owed`), which her answer from who saw, did and was told what reads
+  { stage: "weigh", needs: ["janus.answer", "janus.left-open", "janus.rivals", "penelope.languages"] }, // left-open: where the saying asks (`janus.owed`), which her answer from who saw, did and was told what reads
   { stage: "say", needs: ["penelope.weigh"], waits: Object.keys(HER_ASKS), gives: "penelope.said" },
 ]);
 async function watch() {

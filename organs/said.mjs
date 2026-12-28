@@ -65,7 +65,7 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
   const T = recordOfTalk(entries, source), mindful = [];
   for (const x of out) {
     const o = [...mine].find((id) => believed.get(id)?.text === x.text), owed = entries.findLast((e) => e.kind === "janus.owed" && e.body.observation === o)?.body.places;
-    const open = o && !x.nothingRead && x.act !== "statement" && !x.answer && !x.filled && !x.count && !x.clock;
+    const open = o && !x.nothingRead && x.act !== "statement" && !x.answer && !x.filled && !x.count && !x.clock && !x.unanswered?.gaps?.some((g) => g.gap === "readings_differ"); // an answer that hangs on how a passage is read is not filled from one reading of it
     const a = open ? answerFrom({ T, records: entries.find((e) => e.id === o).body.records, places: owed }) : null;
     if (!a || (x.herself && !x.herself.gives?.gap && (!a.told || x.herself.asks === "told"))) { mindful.push(x); continue; } // asked of herself and her record answers: only "what was I told" is the talk's to give
     if (a.told) { for (const text of a.told) mindful.push({ text, act: "statement", asserted: true, recalled: true, holds: null, gaps: [], cannot: [], tookBack: [] }); continue; }

@@ -1,0 +1,42 @@
+// penelope/organs/rivals-called.mjs — SHE CALLS AMONG THE READINGS JANUS REASONED OVER (owner, 2026-12-27; "Janus firm, Penelope beyond reason"). Janus wrote what follows
+// under each reading of a startling passage (`janus.rivals`). Where the readings that lead anywhere answer alike, there is nothing to call. Where they differ, each answer
+// carries the weight of the readings that give it — the weight she holds for that language where she has weighed the passage (`penelope.language_held`), else the reader's —
+// and she takes an answer only when it has at least SETTLED of it. Otherwise it stays open, and what is said is that it depends on how the passage is read.
+//   penelope.rivals_called (EVA·Figure) { saying, rivals, asked, call: language | null, weights: [{ languages, weight }] }
+import { SETTLED } from "./language-held.mjs";
+const KIND = "penelope.rivals_called", CELL = "EVA·Figure";
+const gist = (a) => JSON.stringify(!a ? null : a.kind === "inference" ? [a.body.polarity, a.body.value ?? null, (a.body.fillers ?? []).map((f) => f.words ?? f.who)] : [a.body.verdict]);
+
+/** call({ branches, read_as }, asked, held) → null when the readings answer alike, else { call, answer, weights } */
+export function call({ branches, read_as }, asked, held = null) {
+  const open = branches.filter((b) => !b.stops).map((b) => ({ language: b.language, weight: held?.find((x) => x.language === b.language)?.weight ?? b.weight, answer: b.answers.find((a) => a.asked === asked) ?? null }));
+  const groups = new Map(); for (const b of open) { const k = gist(b.answer); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
+  if (groups.size < 2) return null;
+  const all = open.reduce((a, b) => a + b.weight, 0), ranked = [...groups.values()].map((g) => ({ g, weight: all ? g.reduce((a, b) => a + b.weight, 0) / all : 0 })).sort((a, b) => b.weight - a.weight), top = ranked[0];
+  const yes = top.weight >= SETTLED && !!top.g[0].answer;
+  return { call: yes ? (top.g.find((b) => b.language === read_as) ?? top.g[0]).language : null, answer: yes ? top.g[0].answer : null, weights: ranked.map((x) => ({ languages: x.g.map((b) => b.language), weight: +x.weight.toFixed(4) })) };
+}
+
+/** underCall(P, h, saying) → the entries of the log as she answers from them: where she called another reading's answer, that one stands for the question; where the
+ *  readings differ and she cannot call, the question stands unanswered for that reason. Nothing janus wrote is changed on the log; her call is written. */
+export function underCall(P, h, saying) {
+  let all = P.entries(h); const rivals = all.filter((e) => e.kind === "janus.rivals" && e.body.saying === saying && !e.body.agrees); if (!rivals.length) return all;
+  if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
+  const stands = new Map(); // question -> the entry that answers it now
+  for (const r of rivals) {
+    const held = all.findLast((e) => e.kind === "penelope.language_held" && e.body.startle === r.body.startle)?.body.weights ?? null;
+    for (const asked of new Set(r.body.branches.flatMap((b) => b.answers.map((a) => a.asked)))) {
+      const c = call(r.body, asked, held); if (!c) continue;
+      const { answer, ...said } = c, e = all.find((x) => x.kind === KIND && x.body.rivals === r.id && x.body.asked === asked) ?? P.weave(h, { cell: CELL, kind: KIND, addr: `rivals_called:${r.id}:${asked}`, of: [r.id], body: { saying, rivals: r.id, asked, ...said } });
+      if (c.call === r.body.read_as) continue;
+      const was = all.findLast((x) => (x.kind === "inference" || x.kind === "unanswered") && x.body.asked === asked);
+      // an open call is not overridden by a later passage's settled one
+      if (stands.get(asked)?.open && c.call) continue;
+      stands.set(asked, { open: !c.call, entry: c.call ? { ...was, id: e.id, of: [r.id], kind: answer.kind, body: answer.body }
+        : { ...was, id: e.id, of: [r.id], kind: "unanswered", body: { asked, source: r.body.source, key: was?.body.key, verdict: "open", gaps: [{ gap: "readings_differ", word: c.weights.map((w) => w.languages.join("+")).join(" / ") }], heard: was?.body.heard ?? 0 } } });
+    }
+  }
+  if (!stands.size) return all;
+  all = P.entries(h);
+  return [...all.filter((e) => !((e.kind === "inference" || e.kind === "unanswered") && stands.has(e.body.asked))), ...[...stands.values()].map((x) => x.entry)];
+}
