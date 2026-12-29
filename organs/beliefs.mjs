@@ -188,6 +188,8 @@ export function movement(before, after, polarity) {
 }
 
 /** consider(h, { read }) -> the entries written. Every observation not yet tested is proposed, tested and landed, in the order heard. Safe to call again: it writes nothing twice. */
+// every reading of the log in this file goes through this: in commercial mode what is non-commercial is not there, whenever it was written (a log made in non-commercial mode and read in
+// commercial mode gives only what may be used); in non-commercial mode, the default, the list is as it is
 const usableNow = (list) => { const m = typeof P.mode === "function" ? P.mode() : process.env.PHAROS_MODE === "commercial" ? "commercial" : "noncommercial"; if (m !== "commercial") return list; if (typeof P.usable !== "function") throw new Error("commercial mode: this log library cannot tell what is non-commercial (no usable()); nothing is weighed"); return P.usable(list, "commercial"); };
 export function consider(h, { read = null } = {}) {
   // ONE PASS READS ONCE AND REMEMBERS. The entries (the whole log, or only what bears on what changed: salient.mjs) are read at the start; what stands in
@@ -244,7 +246,7 @@ export function consider(h, { read = null } = {}) {
 
 /** experience(h, { key, upTo }) -> what has happened to her, in order: each saying she met and what it did to what she believed, and each event of anything else she met (organs/meets.mjs). Of one claim, or of all. Nothing a text tells of is in here as hers. */
 export function experience(h, { key = null, upTo = null } = {}) {
-  const entries = upTo == null ? P.entries(h) : P.entries(h).slice(0, upTo), was = new Map(), heard = new Map(), of = (e) => e.body.of;
+  const entries = usableNow(upTo == null ? P.entries(h) : P.entries(h).slice(0, upTo)), was = new Map(), heard = new Map(), of = (e) => e.body.of;
   // the events of one hearing are written at once, so the log keeps no order among them: they are given in their own
   for (const e of entries) if (e.kind === "met") (heard.get(of(e)) ?? heard.set(of(e), []).get(of(e))).push(e); for (const l of heard.values()) l.sort((a, b) => b.body.i - a.body.i);
   return entries.map((e) => (e.kind === "met" ? heard.get(of(e)).pop() : e)).filter((e) => (e.kind === "belief_test" && (key == null || e.body.key === key)) || (e.kind === "met" && key == null)).map((e) => {
@@ -257,7 +259,7 @@ export function experience(h, { key = null, upTo = null } = {}) {
 /** belief(h, key, { upTo }) -> the state of one claim as the fold of the log up to a cursor (number of entries). */
 export function belief(h, key, { upTo = null } = {}) {
   if (typeof key !== "string" || !key) throw new TypeError("belief: a claim key is needed; an unread saying has none");
-  const entries = upTo == null ? worded(P.entries(h)) : worded(P.entries(h)).slice(0, upTo);
+  const entries = usableNow(upTo == null ? worded(P.entries(h)) : worded(P.entries(h)).slice(0, upTo));
   const memory = remembered(entries), list = testimony(memory.heard(key), memory.tellerOf), unattributed = memory.standing.filter((e) => speaks(e) && !named(e) && e.body.key === key).length;
   const history = entries.filter((e) => e.kind === "belief_state" && e.body.key === key).map((e) => e.body.to);
   const c = counts(list);
@@ -266,7 +268,7 @@ export function belief(h, key, { upTo = null } = {}) {
 
 /** content(h, key, polarity) -> the stored EOT meaning of the latest clause said that way */
 export function content(h, key, polarity = null) {
-  const c = heard(worded(P.entries(h)), key).filter((e) => !polarity || e.body.polarity === polarity).at(-1);
+  const c = heard(usableNow(worded(P.entries(h))), key).filter((e) => !polarity || e.body.polarity === polarity).at(-1);
   return c ? { meaning: c.body.meaning, language: c.body.language, clause: c.id } : null;
 }
 
@@ -323,7 +325,7 @@ const canonical = (x) => JSON.stringify(x, (_, v) => (v && typeof v === "object"
 /** weigh(h) -> entries written. Each of janus's inferences is weighed against the testimony; a standing is written only when it changes. */
 export function weigh(h) {
   for (const [kind, cell] of Object.entries(STANDING_KINDS)) if (!P.hasKind(h, kind)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
-  const entries = worded(P.entries(h)), wrote = [];
+  const entries = usableNow(worded(P.entries(h))), wrote = [];
   const against = conflicted(entries);
   const latest = new Map(entries.filter((e) => e.kind === "inference").map((e) => [e.addr, e]));
   for (const [addr, inf] of latest) {
@@ -348,7 +350,7 @@ export function weigh(h) {
 }
 /** standingOf(h, key, polarity, { upTo }) -> { standing, toldAgainst, history } | null — the fold of the log up to a cursor */
 export function standingOf(h, key, polarity, { upTo = null } = {}) {
-  const entries = upTo == null ? worded(P.entries(h)) : worded(P.entries(h)).slice(0, upTo);
+  const entries = usableNow(upTo == null ? worded(P.entries(h)) : worded(P.entries(h)).slice(0, upTo));
   const list = entries.filter((e) => e.kind === "standing" && e.addr === `inference:${polarity}|${key}`);
   if (!list.length) return null;
   const last = list.at(-1).body;

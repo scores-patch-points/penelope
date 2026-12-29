@@ -16,3 +16,8 @@ test("non-commercial mode, the default: she weighs both, and the log says which 
   const { h } = planted(), w = consider(h); assert.deepEqual(keys(w), ["claim-sleep", "claim-wake"]); const T = P.tainted(P.entries(h)), of = (k) => w.find((e) => e.kind === "belief_state" && e.body.key === k);
   assert.equal(T.has(of("claim-sleep").id), false); assert.equal(T.get(of("claim-wake").id)?.[0].what, NC[0].what);
 }));
+test("a log she weighed in non-commercial mode, asked in commercial mode: the belief that rests on something non-commercial is not there; the clean one is", can, async () => {
+  const { belief } = await import("./beliefs.mjs"), { h } = inMode(null, () => { const x = planted(); consider(x.h); return x; });
+  assert.ok(inMode(null, () => belief(h, "claim-wake").state)); const clean = inMode("commercial", () => belief(h, "claim-sleep")), gone = inMode("commercial", () => belief(h, "claim-wake"));
+  assert.ok(clean.state); assert.notEqual(JSON.stringify(gone), JSON.stringify(inMode(null, () => belief(h, "claim-wake"))), "in commercial mode it is not what it was"); assert.ok(!gone.heard?.length && !gone.said?.length, JSON.stringify(gone).slice(0, 300));
+});
