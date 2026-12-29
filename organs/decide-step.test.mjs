@@ -96,3 +96,76 @@ test("she decides nothing about a pair she was never told of", needs, () => {
   const w = world(); w.say("a", "b", "janus");
   assert.deepEqual(S.pairsOn(w.entries()), [["a", "b"]]);
 });
+
+// ── HER OWN JOINS, MADE CONTESTABLE. talk-referents decides a word points back; until now nothing could argue with it.
+const talkRef = (h, { saying, referents, held }) => {
+  if (!P.hasKind(h, "penelope.talk_referents")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:penelope.talk_referents", body: { name: "penelope.talk_referents", cell: "REC·Figure" } });
+  return P.weave(h, { cell: "REC·Figure", kind: "penelope.talk_referents", addr: `talk_referents:${saying}`, body: { source: "ada", saying, referents, held } });
+};
+
+test("a weighed join becomes a saying by penelope-points-back, carrying its share in the body not its name", needs, () => {
+  const w = world();
+  talkRef(w.p, { saying: "s1", referents: { m1: "ref_a" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { m2: "ref_a" }, held: [{ mention: "m2", referent: "ref_a", share: 0.9792 }] });
+  const said = S.joinsSaid(w.entries()).filter((e) => e.body.a === "m2" || e.body.b === "m2");
+  assert.equal(said.length, 1, "one pair per decision she made, not every pair under a referent");
+  assert.equal(said[0].body.by, S.POINTS_BACK);
+  assert.equal(said[0].body.from, 0.9792, "the share goes in the body: in the name, .9792 and .9793 would be two different givers");
+  assert.deepEqual([said[0].body.a, said[0].body.b].sort(), ["m1", "m2"], "joined to the first mention that referent was ever on");
+});
+
+test("a speaker join carries NO share: share 1 means not weighed, never certain", needs, () => {
+  const w = world();
+  talkRef(w.p, { saying: "s1", referents: { i1: "ref_i" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { i2: "ref_i" }, held: [{ mention: "i2", referent: "ref_i", share: 1, by: "speaker" }] });
+  const said = S.joinsSaid(w.entries()).find((e) => e.body.a === "i2");
+  assert.equal(said.body.by, S.SPEAKER);
+  assert.equal(said.body.from, undefined, "a share of 1 dressed as a belief would outrank every weighed join by construction");
+  assert.equal(said.body.rests, "who said it");
+});
+
+test("nothing is written: her joins reach the ruling without an entry in janus's cell", needs, () => {
+  const w = world();
+  const before = w.entries().length;
+  talkRef(w.p, { saying: "s1", referents: { m1: "ref_a" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { m2: "ref_a" }, held: [{ mention: "m2", referent: "ref_a", share: 0.8 }] });
+  S.joinsSaid(w.entries()); S.pairsOn(w.entries());
+  const after = P.entries(w.p).filter((e) => e.kind === "same_referent");
+  assert.equal(after.filter((e) => String(e.body.by).startsWith("penelope-")).length, 0,
+    "same_referent is CON·Figure and janus's: she may hold a join, not file one there");
+  assert.ok(w.entries().length > before);
+});
+
+test("her join is a pair she can be asked about, and it is NOT trusted by default", needs, () => {
+  const w = world();
+  talkRef(w.p, { saying: "s1", referents: { m1: "ref_a" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { m2: "ref_a" }, held: [{ mention: "m2", referent: "ref_a", share: 0.8 }] });
+  const es = w.entries();
+  assert.ok(S.pairsOn(es).some(([a, b]) => [a, b].sort().join("~") === "m1~m2"), "the pair is now hers to be asked about");
+  const stranger = S.callOne(es, { a: "m1", b: "m2", person: me(es, []) });
+  assert.equal(stranger.state, "unsaid", "nobody trusts her points-back by default");
+  const trusting = S.callOne(es, { a: "m1", b: "m2", person: me(es, [S.POINTS_BACK]) });
+  assert.equal(trusting.state, "held", "and for one who does trust it, reason settles it and she writes no call");
+  assert.equal(trusting.called, null);
+});
+
+test("a join nobody contested is never a call, so publishing adds nothing to a reply by itself", needs, () => {
+  const w = world();
+  talkRef(w.p, { saying: "s1", referents: { m1: "ref_a" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { m2: "ref_a" }, held: [{ mention: "m2", referent: "ref_a", share: 0.9 }] });
+  const es = w.entries();
+  assert.deepEqual(S.decide(P, w.p, { entries: es, person: me(es, [S.POINTS_BACK]) }).filter((e) => e.body.pair.join("~") === "m1~m2"), []);
+});
+
+test("a WRONG join can now be denied: a note on each thing alone contests what she pointed back to", needs, () => {
+  const w = world();
+  w.say("a", "b", `${NS.DENIER}:Number`, "deny");            // janus: a note on each thing alone, and they clash on Number
+  NS.standFrom(P, w.p, { property: "Number", admitted: true, measured: MEASURED });
+  talkRef(w.p, { saying: "s1", referents: { a: "ref_d" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { b: "ref_d" }, held: [{ mention: "b", referent: "ref_d", share: 0.979 }] });
+  const es = w.entries();
+  const c = S.callOne(es, { a: "a", b: "b", person: { who: "ada", trusted: ["ada", S.POINTS_BACK, `${NS.DENIER}:Number`] } });
+  assert.equal(c.state, "contested", "her join and a note on each thing alone now disagree, which is the point of publishing it");
+  assert.equal(c.called, "other");
+  assert.deepEqual(c.set_aside.map((x) => x.by), [S.POINTS_BACK], "what she did not follow is named: her own earlier join");
+});

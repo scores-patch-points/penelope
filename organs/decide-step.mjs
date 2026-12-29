@@ -41,11 +41,45 @@ export const CALL_KINDS = Object.freeze({ "penelope.same_call": "EVA·Figure" })
 const declare = (h) => { for (const [name, cell] of Object.entries(CALL_KINDS))
   if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); };
 
+// HER OWN JOINS, READ AS SAYINGS SO THEY CAN BE CONTESTED. talk-referents.mjs decides that a new word points back to a referent of this talk; that decision sat in
+// `penelope.talk_referents` and nothing could argue with it, because only a `same_referent` saying can be denied, held or called, and that kind is CON·Figure — janus's
+// by the writer partition. So nothing is written here. Her joins are PROJECTED into the shape of a saying, in memory, and handed to `sameFor` beside the log's own
+// entries. The log is untouched and nothing of hers is filed in another part's cell.
+//
+// TWO GIVERS, because they do not rest on the same thing:
+//   penelope-points-back   a weighed join: the reader offered every earlier mention and one referent held more than half. `from` carries that share.
+//   penelope-speaker       a join that rests on WHO SAID IT: outside a quotation, a speaker's "I" is the one their earlier "I" is on. It carries no share. Its `share: 1`
+//                          in `held` means NOT WEIGHED, never certain, so it is not dressed as a belief of 1 — that would outrank every weighed join by construction.
+// Neither is trusted by default (as with janus-own-note). Measured 2026-12-28 by a peer session on GUM dev, by kind of word: names 200 right / 36 wrong, nouns 165/59,
+// he-she-it 121/52, his-her 83/21 — so a trust set should hold { by, from } and measure its line PER KIND. One line over all of them would hide that spread.
+//
+// ONE PAIR PER DECISION SHE MADE, not every pair under a referent: the new mention and the first mention that referent was ever on. That is the act — "this word points
+// back to that one" — and pairing everything under a referent would invent decisions she never took and bury the ones she did.
+export const POINTS_BACK = "penelope-points-back", SPEAKER = "penelope-speaker";
+export function joinsSaid(entries) {
+  const first = new Map(), out = [];
+  const seen = (place, ref) => { if (ref && place && !first.has(ref)) first.set(ref, place); };
+  for (const e of entries ?? []) {
+    if (e?.kind !== "penelope.talk_referents") continue;
+    const held = (e.body?.held ?? []).filter((h) => h?.mention && h?.referent);
+    const byMention = new Map(held.map((h) => [h.mention, h]));
+    for (const [place, ref] of Object.entries(e.body?.referents ?? {})) {
+      const h = byMention.get(place), was = first.get(ref);
+      if (h && was && was !== place) out.push({ id: `${e.id}:${place}`, kind: "same_referent", addr: `same:${[place, was].sort().join("~")}:${h.by === "speaker" ? SPEAKER : POINTS_BACK}`,
+        by: "penelope", of: [e.id], body: { a: place, b: was, by: h.by === "speaker" ? SPEAKER : POINTS_BACK, polarity: "affirm",
+          ...(h.by === "speaker" ? { rests: "who said it" } : { from: h.share ?? null }) } });
+      seen(place, ref);
+    }
+    for (const h of held) seen(h.mention, h.referent);
+  }
+  return out;
+}
+
 /** pairsOn(entries) -> every pair anyone has said anything about. Nothing is invented: a pair she was never
  *  told of is not hers to decide. */
 export function pairsOn(entries) {
   const out = new Map();
-  for (const e of entries ?? []) if (e?.kind === "same_referent" && e.body?.a && e.body?.b) {
+  for (const e of [...(entries ?? []), ...joinsSaid(entries)]) if (e?.kind === "same_referent" && e.body?.a && e.body?.b) {
     const k = [e.body.a, e.body.b].sort().join("~"); if (!out.has(k)) out.set(k, k.split("~"));
   }
   return [...out.values()];
@@ -55,8 +89,9 @@ export function pairsOn(entries) {
  *  The rule is NAMED, never implicit: whoever reads the call can see what it was called under. */
 export function callOne(entries, { a, b, person }) {
   const trusting = [...(person?.trusted ?? []), ...[...admitted(entries)].map((p) => `${DENIER}:${p}`)];
-  const p = sameFor(entries, { trusting }).pair(a, b);
-  const said = (entries ?? []).filter((e) => e.kind === "same_referent"
+  const withHers = [...(entries ?? []), ...joinsSaid(entries)];
+  const p = sameFor(withHers, { trusting }).pair(a, b);
+  const said = withHers.filter((e) => e.kind === "same_referent"
     && [e.body?.a, e.body?.b].sort().join("~") === [a, b].sort().join("~"));
   const mine = said.filter((e) => trusting.includes(e.body.by));
   const yes = mine.filter((e) => e.body.polarity !== "deny"), no = mine.filter((e) => e.body.polarity === "deny");
