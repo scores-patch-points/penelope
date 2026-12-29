@@ -14,9 +14,16 @@ export function worth(b, startle, pairs) {
   const least = Math.min(...ids.map((id) => pairs.find((p) => p.startle === startle && p.other === id && p.language === b.language)?.weight ?? 0)); return b.along ? least : 1 - least;
 }
 
+/** left(branch, startle, pairs, ask) → what the passage that asks leaves of a theory. ask: { startle, language }, that passage and the language it is held to be in. Were it so, a passage that is then as good
+ *  as surely in the same language cannot be in another: "Diego duerme." is no German once "¿Duerme Diego?" is Spanish, and a theory that has it so is worth what is left */
+export function left(b, startle, pairs, ask) {
+  if (!ask || ask.language === b.language || ask.startle === startle) return 1;
+  return Math.min(...[startle, ...(b.along ?? [])].filter((id) => id !== ask.startle).map((id) => 1 - (pairs.find((p) => p.startle === ask.startle && p.other === id && p.language === ask.language)?.weight ?? 0)), 1);
+}
+
 /** call({ branches, read_as }, asked, held) → null when the readings answer alike, else { call, answer, weights } */
-export function call({ branches, read_as, startle }, asked, held = null, pairs = []) {
-  const open = branches.filter((b) => !b.stops).map((b) => ({ language: b.language, weight: (held?.find((x) => x.language === b.language)?.weight ?? b.weight) * worth(b, startle, pairs), answer: b.answers.find((a) => a.asked === asked) ?? null }));
+export function call({ branches, read_as, startle }, asked, held = null, pairs = [], ask = null) {
+  const open = branches.filter((b) => !b.stops).map((b) => ({ language: b.language, weight: (held?.find((x) => x.language === b.language)?.weight ?? b.weight) * worth(b, startle, pairs) * left(b, startle, pairs, ask), answer: b.answers.find((a) => a.asked === asked) ?? null }));
   const groups = new Map(); for (const b of open) { const k = gist(b.answer); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
   if (groups.size < 2) return null;
   const all = open.reduce((a, b) => a + b.weight, 0), ranked = [...groups.values()].map((g) => ({ g, weight: all ? g.reduce((a, b) => a + b.weight, 0) / all : 0 })).sort((a, b) => b.weight - a.weight), top = ranked[0];
@@ -31,14 +38,13 @@ export function underCall(P, h, saying) {
   if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
   const pairs = all.findLast((e) => e.kind === "penelope.languages_together" && e.body.saying === saying)?.body.pairs ?? [];
   const stands = new Map(); // question -> the entry that answers it now
-  // WHERE THE PASSAGE THAT ASKS IS CALLED, a passage that is no longer in doubt once it is called so has nothing more to say: "Luis corre." alone may be Italian; with "¿Corre Luis?" Spanish it is Spanish
-  const heldOf = (id) => all.findLast((e) => e.kind === "penelope.language_held" && e.body.startle === id)?.body.weights ?? null, asks = rivals.flatMap((r) => (all.find((e) => e.id === r.body.startle)?.body.saying === saying ? r.body.branches.flatMap((b) => b.answers.map((a) => a.asked)).filter((x, i, l) => l.indexOf(x) === i).map((asked) => ({ r, asked, c: call(r.body, asked, heldOf(r.body.startle), pairs) })) : []));
-  const settledBy = (startle, asked) => asks.some((x) => x.asked === asked && x.c?.call && x.r.body.startle !== startle && (pairs.find((p) => p.startle === x.r.body.startle && p.other === startle && p.language === x.c.call)?.weight ?? 0) >= SETTLED);
+  // the passage that asks, and what it is: held for one language, or called
+  const heldOf = (id) => all.findLast((e) => e.kind === "penelope.language_held" && e.body.startle === id)?.body ?? null, own = all.filter((e) => e.kind === "khora.startle" && e.body.saying === saying && !e.body.back), asks = own.length === 1 ? own[0] : null;
+  const calledIn = asks && (heldOf(asks.id)?.chosen ?? rivals.filter((r) => r.body.startle === asks.id).flatMap((r) => r.body.branches.flatMap((b) => b.answers.map((a) => call(r.body, a.asked, heldOf(asks.id)?.weights ?? null, pairs)?.call))).find(Boolean)), ask = calledIn ? { startle: asks.id, language: calledIn } : null;
   for (const r of rivals) {
     const held = all.findLast((e) => e.kind === "penelope.language_held" && e.body.startle === r.body.startle)?.body.weights ?? null;
     for (const asked of new Set(r.body.branches.flatMap((b) => b.answers.map((a) => a.asked)))) {
-      if (settledBy(r.body.startle, asked)) continue;
-      const c = call(r.body, asked, held, pairs); if (!c) continue;
+      const c = call(r.body, asked, held, pairs, ask); if (!c) continue;
       const { answer, ...said } = c, e = all.find((x) => x.kind === KIND && x.body.rivals === r.id && x.body.asked === asked) ?? P.weave(h, { cell: CELL, kind: KIND, addr: `rivals_called:${r.id}:${asked}`, of: [r.id], body: { saying, rivals: r.id, asked, ...said } });
       const was = all.findLast((x) => (x.kind === "inference" || x.kind === "unanswered") && x.body.asked === asked);
       if (c.call && gist(answer) === gist(was ?? null)) continue; // what is on the log already says it; the same language with another passage taken along may not
