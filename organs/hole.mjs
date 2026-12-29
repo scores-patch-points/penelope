@@ -7,9 +7,10 @@
 // Nothing here writes `same_referent`, and nothing reads this kind yet: two uses with one meaning are not one referent.
 //   lean      "same" or "other" only where the doubt is no more than the asker can bear (--bear: the doubt that would make no difference to what is done next, so it is the asker's to say);
 //             "undecided" otherwise, when no bound is given, and wherever a gap is named. Not looked at is never "same".
-//   gaps      no_line_for_language, not_the_same_word (measured only on two uses of one lemma and part of speech), place_not_read
-// MEASURED (English, eval/hole/RESULT.md): right on 70.2% of 1,000 held-back pairs; on the 29% it was surest of, 88.9%. In Arabic, Chinese, French and Russian the signal is weaker and
-// this line does not carry, so they have none. TYPED GAP: the line was fitted for one embedder, and only that one may be asked.
+//   gaps      doubt_does_not_carry (the share is given, not to be relied on), no_line_for_language, not_the_same_word (measured only on two uses of one lemma and part of speech), place_not_read
+// SHE DOES NOT LEAN YET. MEASURED (English, eval/hole/RESULT.md): on the test set the line was fitted beside, right on 70.2% of 1,000 held-back pairs with an honest doubt. ON OTHER TEXT IT DOES NOT CARRY:
+// on 1,593 pairs of SemCor, 53.4% right, and what it called 87% was 60%. So a line leans only where its `carries` is true, and none is; the share is written, with the gap doubt_does_not_carry.
+// In Arabic, Chinese, French and Russian there is no line. TYPED GAP: the line was fitted for one embedder, and only that one may be asked.
 import { existsSync, readFileSync, realpathSync } from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 import { whereOf } from "./entity.mjs";
 export const WRITER = "penelope", KIND = "penelope.hole", CELL = "SIG·Figure", TABLE = JSON.parse(readFileSync(new URL("./hole-lines.json", import.meta.url), "utf8"));
@@ -33,8 +34,8 @@ export async function readHole(a, b, { lang, embed, bear = null, table = TABLE }
   const of = (u) => (u.rows ?? []).find((r) => written(r) && String(r.id) === String(u.id)), x = of(a), y = of(b); if (!x || !y) return stop("place_not_read");
   if (!x.lemma || x.lemma.toLowerCase() !== y.lemma?.toLowerCase() || x.upos !== y.upos) return stop("not_the_same_word");
   const H = [holeOf(a.rows, a.id), holeOf(b.rows, b.id)]; if (H.some((h) => !h)) return stop("nothing_around_the_word");
-  const [u, v] = await embed(H.map((h) => table.embedder.prefix + h)), like = Number(likeness(u, v).toFixed(6)), share = Number(shareOf(like, line).toFixed(4)), { doubt, lean } = leanOf(share, bear);
-  return { share, likeness: like, doubt: Number(doubt.toFixed(4)), lean, bear, gap: null };
+  const [u, v] = await embed(H.map((h) => table.embedder.prefix + h)), like = Number(likeness(u, v).toFixed(6)), share = Number(shareOf(like, line).toFixed(4)), { doubt, lean } = leanOf(share, line.carries === true ? bear : null);
+  return { share, likeness: like, doubt: Number(doubt.toFixed(4)), lean, bear, gap: line.carries === true ? null : "doubt_does_not_carry" };
 }
 
 /** embedderAt(url) -> embed; refuses any embedder but the one the lines were fitted with */

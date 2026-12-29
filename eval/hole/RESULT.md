@@ -10,7 +10,15 @@ Take the word out of both sentences, embed what is left, compare. Data: [MCL-WiC
 
 Half are "same", so guessing gives about 50%. Gain on DEV: 6.8 ± 3.7 points over nearby words. Embedder: nomic-embed-text, digest 0a109f422b47.
 
-**Its doubt is honest.** DEV, looked at after scoring: said 13% on average, 18% were the same; said 45%, 53%; said 75%, 72%; said 90%, 92%. Speaking only when surest: 55% of pairs, 79.8% right; 29%, 88.9%; 14%, 92.8%.
+**CORRECTION, same day: it does not carry to other text.** SemCor 3.0 (texts whose word meanings people marked), 200 words by seed, 1,593 pairs from different texts, same word and part of speech: a same pair scores above a different one 54.5% of the time (51 to 58; 50 is chance), 53.4% right with the line, and the doubt is false:
+
+| it said | 12% | 30% | 49% | 70% | 87% |
+|---|---|---|---|---|---|
+| truly the same | 44% | 51% | 46% | 58% | 60% |
+
+WordNet's fine distinctions do not explain it: leaving out different meanings of one WordNet class, 54.6%. As an order for a library search (rule written first: 10 points over chance, and better than ordinary sentence search), the right meaning came first 51.5% of the time with a short, question-like asking; chance 50.3%, ordinary sentence search 56.5%, nearby words 63.0%. FAILED, not wired. Why the two sets differ is not known. So everything below and above holds for MCL-WiC only, and the organ does not lean.
+
+**On MCL-WiC its doubt is honest.** DEV, looked at after scoring: said 13% on average, 18% were the same; said 45%, 53%; said 75%, 72%; said 90%, 92%. Speaking only when surest: 55% of pairs, 79.8% right; 29%, 88.9%; 14%, 92.8%.
 
 **From the log.** The reader's word forms joined by spaces, in place of the raw text: 69.6% on 749 practice pairs (REUSED), the same as raw text on those pairs.
 
