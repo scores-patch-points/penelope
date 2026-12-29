@@ -28,12 +28,17 @@ test("a pair only one trusted source affirms is HELD: she writes no call, becaus
   assert.equal(w.entries().filter((e) => e.kind === "penelope.same_call").length, 0);
 });
 
-test("a pair nobody she trusts has spoken of is UNSAID: she calls none, and says what she would need", needs, () => {
+test("a pair nobody she trusts has spoken of is UNSAID: she writes NO call, and says what she would need", needs, () => {
   const w = world(); w.say("a", "b", "a-stranger");
   const c = S.callOne(w.entries(), { a: "a", b: "b", person: me(w.entries(), ["janus"]) });
-  assert.equal(c.state, "unsaid"); assert.equal(c.called, "none");
-  assert.match(c.rule, /none is never no/);
-  assert.match(c.reopens_if, /a-stranger/);
+  assert.equal(c.state, "unsaid"); assert.equal(c.called, null, "nothing was open, so there is nothing to decide among");
+  assert.match(c.reopens_if, /a-stranger/, "what she would need is still said, for whoever asks");
+});
+
+test("silence reaches NO reply: a log where nobody she trusts has spoken gets no entry at all", needs, () => {
+  const w = world(); w.say("a", "b", "a-stranger");
+  const wrote = S.decide(P, w.p, { entries: w.entries(), person: me(w.entries(), ["janus"]) });
+  assert.deepEqual(wrote, [], "a `none` on every pair the log has mentioned would say the same thing about each, and would carry a mention address into a reply");
 });
 
 test("CONTESTED with no reading of each thing alone: she DECLINES rather than guess", needs, () => {

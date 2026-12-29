@@ -22,8 +22,9 @@
 //                    overwriting janus, not deciding beyond him.
 //   contested        those she trusts disagree. She calls, names the rule she called under, and records what
 //                    she SET ASIDE (the sayings she did not follow) and what would REOPEN it.
-//   unsaid           nobody she trusts has spoken. She calls `none` — an open world, so none is never no
-//                    (converse.mjs conv-eva) — and names what she would need.
+//   unsaid           nobody she trusts has spoken. She writes NO call: nothing was open, so there is nothing to
+//                    decide among, and an open world means silence is not hers to answer (converse.mjs conv-eva).
+//                    `callOne` still says what she would need, for whoever asks it directly.
 //
 // SHE MAY ALWAYS DECLINE. `none` is a real outcome, not a failure to decide: a call with no ground is a guess
 // wearing a verdict's clothes. Nothing is overwritten; a later call is a new entry that supersedes (rule 11).
@@ -64,8 +65,12 @@ export function callOne(entries, { a, b, person }) {
     return { state: p.state, called: null, rule: "reason settled it; a call here would overwrite what follows, not decide beyond it",
       under: p.under, set_aside: [], reopens_if: null };
 
+  // NOBODY SHE TRUSTS HAS SPOKEN, so there is nothing to decide AMONG and she writes no call. An open world means none is never no (converse.mjs conv-eva), and that is
+  // exactly why silence is not hers to answer: a `none` here would be a verdict on every pair the log has ever mentioned, and would say the same thing about each. The
+  // first version did write one, and the instance's own test caught it: 279 test files, the two that failed were "a talk gets the same replies whether or not the door
+  // was opened afresh" and the one for an earlier talk, because every call in those replies was this one and each carried a mention address that is not the same twice.
   if (p.state === "unsaid")
-    return { state: "unsaid", called: "none", rule: "an open world: nobody she trusts has spoken, so none is never no",
+    return { state: "unsaid", called: null, rule: "nobody she trusts has spoken, so nothing was open and there is nothing to decide among",
       under: [], set_aside: [], reopens_if: said.length ? `she comes to trust one of ${[...new Set(said.map((e) => e.body.by))].sort().join(", ")}` : "anyone she trusts says something about this pair" };
 
   // contested: those she trusts disagree. A note denier reads each thing ALONE and needs nothing shared, so
