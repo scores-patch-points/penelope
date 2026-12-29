@@ -11,3 +11,7 @@ test("the call stands for the saying in the reply, which is then no telling; wha
   const told = { said: [{ act: "statement", asserted: true, text: "abc" }], read: [], gaps: [] }, called = { body: { saying: "s", signal: "g", call: "nothing", save: -3 } }, r = intoReply(told, called, "abc");
   assert.deepEqual(r.said, [{ text: "abc", act: "data", asserted: false, signal: { call: "nothing", save: -3 } }]); assert.equal(told.said[0].asserted, true);
   assert.equal(intoReply(told, { body: { call: "open" } }, "abc"), told); assert.equal(intoReply(told, null, "abc"), told); const sum = { said: [{ act: "request", text: "1 + 1", answer: { value: "2" } }] }; assert.equal(intoReply(sum, called, "1 + 1"), sum); });
+test("nearly all of a text read in places is the text read whole; where much of it is noise the part stands", () => {
+  const part = { ...lang(95, "the money is under·e bridge", "in places"), whole: false }, whole = lang(80, "the money is under the bridge"); assert.equal(callSignal({ guesses: [part, whole], words, looked: 60 }).read, whole.read); assert.equal(callSignal({ guesses: [part, whole], words, looked: 60 }).save, 95);
+  const half = { ...lang(95, "the money is un·", "in places"), whole: false }; assert.equal(callSignal({ guesses: [half, whole], words, looked: 60 }).read, half.read);
+});
