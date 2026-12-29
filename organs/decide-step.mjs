@@ -50,14 +50,14 @@ const declare = (h) => { for (const [name, cell] of Object.entries(CALL_KINDS))
 //   penelope-points-back   a weighed join: the reader offered every earlier mention and one referent held more than half. `from` carries that share.
 //   penelope-speaker       a join that rests on WHO SAID IT: outside a quotation, a speaker's "I" is the one their earlier "I" is on. It carries no share. Its `share: 1`
 //                          in `held` means NOT WEIGHED, never certain, so it is not dressed as a belief of 1 — that would outrank every weighed join by construction.
-// Neither is trusted by default (as with janus-own-note). Measured 2026-12-28 by a peer session on GUM dev, by kind of word: names 200 right / 36 wrong, nouns 165/59,
-// he-she-it 121/52, his-her 83/21 — so a trust set should hold { by, from } and measure its line PER KIND. One line over all of them would hide that spread.
+// Neither is trusted by default (as with janus-own-note). A trust set should hold { by, from } and measure its line PER KIND of word (names,
+// nouns, he-she-it, his-her): one line over all of them would hide any spread. TYPED GAP: the counts by kind once given here used a wrong answer key and are not yet redone.
 //
 // ONE PAIR PER DECISION SHE MADE, not every pair under a referent: pairing everything would invent decisions she never took and bury the ones she did.
 //
 // WHICH MENTION THE NEW WORD IS PAIRED WITH. Her decision was about a REFERENT, not a mention, so any single partner is a projection and the choice of it matters. The
 // first version took the referent's FIRST mention, and a peer session showed that is unfair: once a group is spoiled, that pair reads as wrong even where the word sits
-// with its right partner — 52 of 166 remaining mistakes in their run had the right one elsewhere in the group. So the partner is now the mention THE READER WEIGHED
+// with its right partner (their count of how often used a wrong answer key and is withdrawn; the reason stands without it). So the partner is now the mention THE READER WEIGHED
 // HIGHEST inside that referent (`panini.talk_links`, a word's `possible`), which is the one she actually leaned on. The first mention is the fallback where the reader
 // offered nothing, and a speaker join has no weights at all, so it keeps the first — that is the rule: a speaker's earlier "I" is the one theirs is on.
 //
@@ -73,9 +73,9 @@ export function joinsSaid(entries) {
   const first = new Map(), all = new Map(), out = [];
   const seen = (place, ref) => { if (!ref || !place) return; if (!first.has(ref)) first.set(ref, place);
     if (!all.has(ref)) all.set(ref, new Set()); all.get(ref).add(place); };
-  // WHICH SET SHE PUBLISHES. talk-referents keeps two: her guesses, which carry the reader's lean towards joining, and a `firmer` set joined without it (unopened English texts: 78.0% right against 85.8%, a fifth of the right
-// joins lost). A saying of sameness is contestable and the deniers run after it, so the firmer set is published where the reader said enough to build one, and her guesses only where it did not. The body says which.
-// what the reader offered each word, and with how much belief: the highest inside the referent she joined to is the partner she leaned on
+  // WHICH SET SHE PUBLISHES. talk-referents keeps two: her guesses, which carry the reader's lean towards joining, and a `firmer` set joined without it (unopened English texts, corrected key: 80.5% right against 87.5%, a fifth
+  // of the right joins lost; Turkish, nine texts, went the other way, 88.8 against 84.6). A saying of sameness is contestable and the deniers run after it, so the firmer set is published where the reader said enough to build one, and her guesses only where it did not. The body says which.
+  // what the reader offered each word, and with how much belief: the highest inside the referent she joined to is the partner she leaned on
   const offered = new Map();
   for (const e of entries ?? []) if (e?.kind === "panini.talk_links") for (const w of e.body?.words ?? [])
     if (w?.at) offered.set(placeOf(w.at), (w.possible ?? []).filter((c) => c && c.belief != null).map((c) => ({ place: placeOf(c), belief: c.belief })));
