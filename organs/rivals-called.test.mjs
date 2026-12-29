@@ -11,3 +11,7 @@ test("she takes an answer only with nearly all the weight, else it stays open", 
   assert.equal(call(r, "q").call, null);
   assert.equal(call(r, "q", [{ language: "b", weight: 0.99 }, { language: "a", weight: 0.01 }]).call, "b");
 });
+test("a language tried in two ways weighs what each way is worth", () => {
+  const pairs = [{ startle: "1", other: "2", language: "b", weight: 0.98 }], r = { read_as: "b", startle: "1", branches: [b("a", 0.02, open), { ...b("b", 0.98, ans("affirm")), along: ["2"] }, { ...b("b", 0.98, open), without: ["2"] }] };
+  const c = call(r, "q", null, pairs); assert.equal(c.call, "b"); assert.equal(c.weights[0].weight, 0.9604);
+});
