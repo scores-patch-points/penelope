@@ -45,3 +45,7 @@ test("an order that asks in this language asks with no mark; the same order wher
   for (const a of [{ order: "AUX", asks: 2, of: 49 }, { order: "AUX", asks: 20, of: 40 }, null]) assert.equal(believeIntent(signsOf(said(a))).intent, "tells");
   assert.equal(believeIntent(signsOf({ ...said({ order: "AUX", asks: 237, of: 257 }), surface: { text: "was the bridge built ?" } })).state, "held", "the order and the mark together");
 });
+test("asked and requested alike, she is wanted to answer: a tie of the two is no contest, one with telling still is; a figure inside a sign is a number", () => {
+  const sum = believeIntent(signsOf(rec("12 + 5 = ?", [{ key: "a", lemma: "12", upos: "NUM", feats: [] }]))); assert.equal(sum.intent, "asks"); assert.equal(sum.state, "held");
+  assert.equal(believeIntent(signsOf(rec("12+5", [{ key: "a", lemma: "12+5", upos: "SYM", feats: [] }]))).intent, "requests"); assert.equal(believeIntent([{ sign: "a", for: "asks" }, { sign: "b", for: "tells" }]).state, "contested");
+});

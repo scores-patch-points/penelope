@@ -8,7 +8,7 @@
 //   asking_order         the finite word of its main clause stands before the subject, and the reader's count says that order asks more often than not in this language
 //                        (record.asking { order, asks, of }, from trees; a language it was not counted in has none, and one that tells by that order never gives this sign) -> asks
 //   commanding_mood      its predicate carries Mood=Imp                                             -> requests
-//   bare_sum             it holds a number and nothing finite (a sum said bare)                     -> requests
+//   bare_sum             it holds a number (or a sign with a figure in it, "12+5") and nothing finite -> requests
 //   closing_stop         the saying ends with a mark that closes a statement                        -> tells
 //   declarative_predicate a finite indicative predicate with a subject, and nothing in the saying asks or commands -> tells
 //   bare_name            a name said with no finite predicate (a fragment), and nothing in the saying asks or commands -> tells
@@ -19,6 +19,7 @@
 //   waiting    one intent leads, on a single sign: she acts on it and says it rests on one sign
 //   contested  signs for two intents, none leading
 //   unread     no sign speaks for any intent: she does not know what the saying is for, and says so
+// Asking and requesting are alike in this: she is wanted to give something back. Where the two tie and telling trails ("12 + 5 = ?"), the belief is that she is asked, not a contest.
 // It is REVISABLE: what the other does next (answers, or goes on) is evidence too. NOT DONE: that later evidence (it needs turns of talk on the log); a sign's weight is one
 // count, not measured, so an asking order closed by a full stop is CONTESTED, and is still taken in as told; a question written as a statement with nothing on it ("Really tho") stays unread until that later evidence exists.
 export const INTENTS = Object.freeze(["asks", "tells", "requests"]);
@@ -35,7 +36,7 @@ export function signsOf(record, { follows = null } = {}) {
   if (all.some((x) => feat(x, "PronType") === "Int" || feat(x, "PartType") === "Int")) signs.push({ sign: "asking_feature", for: "asks" });
   const order = record?.asking; if (order && order.asks * 2 > order.of) signs.push({ sign: "asking_order", for: "asks" });
   if (head && feat(head, "Mood") === "Imp") signs.push({ sign: "commanding_mood", for: "requests" });
-  if (all.some((x) => x.upos === "NUM") && !all.some((x) => feat(x, "VerbForm") === "Fin")) signs.push({ sign: "bare_sum", for: "requests" });
+  if (all.some((x) => x.upos === "NUM" || (x.upos === "SYM" && /\p{Nd}/u.test(x.lemma ?? ""))) && !all.some((x) => feat(x, "VerbForm") === "Fin")) signs.push({ sign: "bare_sum", for: "requests" });
   if (last && STOP_MARKS.has(last)) signs.push({ sign: "closing_stop", for: "tells" });
   const hasSubject = (k) => m.arcs.some((a) => a.from === k && a.to != null && (a.karaka === "kartṛ" || String(a.rel ?? "").split(":")[0] === "nsubj"));
   const declares = all.some((n) => feat(n, "VerbForm") === "Fin" && feat(n, "Mood") === "Ind" && (hasSubject(n.key) || (n.attachedTo != null && hasSubject(n.attachedTo))));
@@ -50,12 +51,12 @@ export function signsOf(record, { follows = null } = {}) {
 /** believeIntent(signs) -> { intent, state, counts, signs, about }: the belief and whether it survives removing any one sign. */
 export function believeIntent(signs) {
   const voting = signs.filter((s) => s.for), tally = (list) => { const c = Object.fromEntries(INTENTS.map((i) => [i, 1])); for (const s of list) c[s.for] += 1; return c; };
-  const lead = (c) => { const top = Math.max(...Object.values(c)), who = INTENTS.filter((i) => c[i] === top); return who.length === 1 ? who[0] : null; };
+  const lead = (c) => { const top = Math.max(...Object.values(c)), who = INTENTS.filter((i) => c[i] === top); return who.length === 1 ? who[0] : who.includes("tells") ? null : "asks"; }, wanted = (i) => (i === "requests" ? "asks" : i);
   const counts = tally(voting), intent = lead(counts), about = signs.find((s) => s.about != null)?.about ?? null;
   let state;
   if (!voting.length) state = "unread";
   else if (!intent) state = "contested";
-  else state = voting.every((_, i) => lead(tally(voting.filter((__, j) => j !== i))) === intent) ? "held" : "waiting";
+  else { const tied = counts.asks === counts.requests && intent === "asks", as = tied ? wanted : (i) => i; state = voting.every((_, i) => as(lead(tally(voting.filter((__, j) => j !== i)))) === as(intent)) ? "held" : "waiting"; }
   return { intent, state, counts, signs, about };
 }
 
