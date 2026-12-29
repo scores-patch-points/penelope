@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// places-held.mjs: WHAT SHE BELIEVED AT A POINT, FOR EVERY WORD: A SNAPSHOT OF A FOLD. Nothing is weighed here: believe.mjs weighs one word when asked, and this asks it of each and writes the answers down. Asked again of the same
+// places-held.mjs: WHAT SHE TOOK EACH WORD TO MEAN, AT A POINT: A SNAPSHOT OF A FOLD. THIS IS HOW SHE READS, NOT WHAT SHE HOLDS OF THE WORLD (the owner, 2026-12-29): it says which thing a word names, never what a text claims or whether it is so. Nothing is weighed here: believe.mjs weighs one word when asked, and this asks it of each and writes the answers down. Asked again of the same
 // places it gives the same; with more places it gives a new snapshot resting on the old, and both stay. How a belief is made, and which cuts were chosen by hand, is said in believe.mjs.
 // Read from the log: one penelope.referents_held, one janus.place_totals, and the panini.word_places it rests on. Written: one penelope.places_held (EVA·Pattern).
 //   WHAT IS WRITTEN is the difference that makes a difference: what each word commonly is, and only those clues where it is held to be something ELSE.
@@ -8,16 +8,22 @@
 //     share: how much of its places bore it out, in the weaker voice (how likely it is right). sure: tens of odds against chance (how unlikely it is nothing), null for what a word commonly is
 //   meaningOf(beliefs, signs) reads a snapshot back: a word and its clues in, a referent out. Spelling is used at that door only.
 //   node organs/places-held.mjs <logdir>       env PHAROS_LIB
-import { existsSync, realpathSync } from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { mind, nameClue } from "./believe.mjs"; export { nameClue };
+import { brotliCompressSync, brotliDecompressSync } from "node:zlib"; import { existsSync, realpathSync } from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { mind, nameClue } from "./believe.mjs"; export { nameClue };
 export const WRITER = "penelope", KIND = "penelope.places_held", CELL = "EVA·Pattern";
 const MODES = { commercial: ["open"], noncommercial: ["open", "noncommercial"] }, cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** weighPlaces(files, refOf) -> { signs, beliefs, contested, ... }: pure. files: [{ voice, text, rows }]; refOf(original, w) -> referent or null */
-export function weighPlaces(files, refOf = (is) => is) {
-  const m = mind({ layers: [{ name: "baseline", files }], refOf }), out = { held: 0, elsewhere: 0, same: 0, folded: 0, chance: 0, contests: 0, waiting: 0 }, signs = {}, beliefs = [], contested = [];
+export const weighPlaces = (files, refOf = (is) => is) => snapshotOf(mind({ layers: [{ name: "baseline", files }], refOf }));
+/** snapshotOf(mind) -> the same, of a mind already made: every word asked once and the answers written down */
+export function snapshotOf(m) {
+  const out = { held: 0, elsewhere: 0, same: 0, folded: 0, chance: 0, contests: 0, waiting: 0 }, signs = {}, beliefs = [], contested = [];
   for (const w of m.words()) { const b = m.believe(w); for (const k of ["same", "folded", "chance", "waiting"]) out[k] += b[k]; out.contests += b.contested.length; out.elsewhere += b.elsewhere.length; if (b.common || b.elsewhere.length || b.contested.length) signs[b.sign] = w; if (b.common) { out.held++; beliefs.push([b.sign, null, b.common.ref, b.common.places, b.common.share, null]); } for (const e of b.elsewhere) beliefs.push([b.sign, e.clue, e.ref, e.places, e.share, e.sure]); for (const [c, s] of b.contested) contested.push([b.sign, c, s]); }
   return { signs, beliefs, contested, ...out };
 }
+/** laySenses(G, name, snapshot) lays it on the one stack (pharos lib/ground.mjs): it lies on the readings it was made from, down to the Declaration, and cannot be opened without them. openSenses(G, name) gives it back with `meaning`.
+ *  A newer one goes on top under its own name; the older stays, and says what she held then. What is met on a device is not laid: it is a layer (believe.mjs) */
+export const laySenses = (G, name, s) => G.lay(`senses:${name}`, brotliCompressSync(Buffer.from(JSON.stringify(s))), { made_from: G.list.at(-1)?.id ?? null, held: s.held, elsewhere: s.elsewhere });
+export function openSenses(G, name) { const s = JSON.parse(brotliDecompressSync(G.open(`senses:${name}`)).toString("utf8")); return { ...s, meaning: meaningOf(s.beliefs, s.signs) }; }
 /** meaningOf(beliefs, signs) -> (w, clues) => { ref, share, sure, clue } or null: the surest clue that speaks, else what the word commonly is */
 export function meaningOf(beliefs, signs) { const at = new Map(Object.entries(signs).map(([s, w]) => [w, s])), base = new Map(), own = new Map(), by = new Map(), word = new Map(Object.entries(signs)); for (const b of beliefs) if (b[1] === null) { base.set(word.get(b[0]), b[2]); own.set(b[0], b); } else by.set(`${b[0]} ${b[1]}`, b);
   return (w, clues = []) => { const s = at.get(w); let best = null; for (const c of clues) { const b = by.get(`${s} ${nameClue(c, base)}`); if (b && (!best || b[5] > best[5] || (b[5] === best[5] && cmp(b[1], best[1]) < 0))) best = b; } const b = best ?? own.get(s); return b ? { ref: b[2], share: b[4], sure: b[5], clue: b[1] } : null; }; }

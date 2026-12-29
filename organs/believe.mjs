@@ -1,4 +1,4 @@
-// believe.mjs: ONE WORD, WEIGHED WHEN SHE IS ASKED. A belief is not kept and looked up: it is folded from the places it rests on, now, for whoever is trusted now. What is saved anywhere (places-held.mjs) is this same fold run over every word.
+// believe.mjs: ONE WORD, WEIGHED WHEN SHE IS ASKED. (A belief here is about what a word names: reading, not a view of the world.) A belief is not kept and looked up: it is folded from the places it rests on, now, for whoever is trusted now. What is saved anywhere (places-held.mjs) is this same fold run over every word.
 //   mind({ layers, swapsOf, trusting, deals }) -> { believe(w), meaning(w, clues), referentsOf(original), signOf(w) }
 //     layers    [{ name, files: [{ voice, text, sources, rows }] }], the oldest first: "baseline" (the library, pinned, the same for everyone), then what was met on this device. Read as one and never mixed: nothing here writes to either, and every
 //               belief says how many places it has from each (`from`). Leave a layer out and it is as if never met.

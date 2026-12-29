@@ -1,5 +1,5 @@
 // what a word is, she believes only where no one voice and no one text makes it so; and she writes down only where place changes it
-import test from "node:test"; import assert from "node:assert/strict"; import { weighPlaces, holdPlaces, meaningOf, nameClue } from "./places-held.mjs"; import { stands, unlikely } from "./believe.mjs"; import { mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path";
+import test from "node:test"; import assert from "node:assert/strict"; import { laySenses, openSenses, weighPlaces, holdPlaces, meaningOf, nameClue } from "./places-held.mjs"; import { stands, unlikely } from "./believe.mjs"; import { mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path";
 const P = process.env.PHAROS_LIB ? await import(process.env.PHAROS_LIB) : null, needs = { skip: P ? false : "PHAROS_LIB was not given" };
 const M = (o) => new Map(Object.entries(o).map(([k, v]) => [k, new Map(Object.entries(v))])), rows = (o) => Object.entries(o).flatMap(([k, n]) => { const [w, is, by] = k.split(" "); return Array.from({ length: n }, () => ({ w, is, at: String(++z).padStart(6, "0"), by: by ? by.split("+") : [] })); }); let z = 0;
 test("one text cannot make it, nor a draw", () => { assert.equal(stands(M({ a: { x: 3 }, b: { x: 2, y: 1 } })), "x"); assert.equal(stands(M({ a: { x: 9 }, b: { x: 1, y: 2 } })), null); assert.equal(stands(M({ a: { x: 5 } })), null); assert.equal(stands(M({ a: { x: 1, y: 1 } })), null); });
@@ -21,5 +21,12 @@ test("on the log: used only where every source of both voices may be, and a text
     const put = (kind, addr, body, of) => P.weave(h, { cell: kinds[kind], kind, addr, body, ...(of ? { of } : {}) }).id; for (const [id, status] of [["s", "open"], ["one", "open"], ["two", "noncommercial"]]) put("panini.marks_source", `s:${id}`, { id, status });
     const ids = both({ "k x p": 25, "k y q": 13, "k x": 24 }).map((f, i) => put("panini.word_places", `p:${i}`, { voice: f.voice, text: f.text, sources: ["s", f.voice], rows: P.putBlob(h, Buffer.from(JSON.stringify(f.rows))) })); put("janus.place_totals", "t", {}, ids); assert.throws(() => holdPlaces({ P, dir }), /form them first/); const g = P.open("reading", { dir, writer: "penelope", members: false }); P.weave(g, { cell: "EVA·Pattern", kind: "penelope.referents_held", addr: "g", body: { referents: P.putBlob(g, Buffer.from(JSON.stringify([{ id: "ref:1", original: "x", names: { k: 1 } }, { id: "ref:2", original: "y", names: { k: 1 } }]))) } });
     const out = holdPlaces({ P, dir }); assert.deepEqual([out.held, out.elsewhere], [1, 1]); assert.equal(out.modes.noncommercial.held, 1); assert.deepEqual([out.modes.commercial.voices, out.modes.commercial.held], [["one"], 0]); assert.equal(holdPlaces({ P, dir }).added, 0);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("beliefs lie on what they were made from: take out the Declaration and there are none", { skip: process.env.PHAROS_LIB ? false : "PHAROS_LIB was not given" }, async () => {
+  const P = await import(process.env.PHAROS_LIB), G0 = await import(new URL("./ground.mjs", process.env.PHAROS_LIB).href).catch(() => null); if (!G0) return; const dir = mkdtempSync(path.join(tmpdir(), "laid-")); try {
+    const h = P.open("reading", { dir, writer: "penelope" }), G = G0.groundOf(P, h), s = weighPlaces(both({ "k x": 30, "k y q": 13 })); assert.throws(() => laySenses(G, "one", s), /nothing is laid before/); const d = G.lay("udhr", G0.FIRST.bytes()); laySenses(G, "one", s);
+    assert.equal(openSenses(G0.groundOf(P, h), "one").meaning("k", ["q"]).ref, "y"); P.weave(h, { cell: "NUL·Figure", kind: "retract", addr: `retract:${d.id}`, body: { why: "a test" }, of: [d.id] }); assert.throws(() => openSenses(G0.groundOf(P, h), "one"), /something under it is missing/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
