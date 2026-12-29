@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict";
-import { joinNew } from "./talk-referents.mjs";
+import { joinNew, unleaned } from "./talk-referents.mjs";
 test("a new mention joins an earlier referent only over a half; earlier ones are not returned", () => {
   const first = joinNew({ mentions: ["a", "b"], weights: new Map(), held: new Map() });
   const next = joinNew({ mentions: ["c", "d"], weights: new Map([["c", [{ to: "a", belief: 0.8 }, { to: "b", belief: 0.1 }]], ["d", [{ to: "a", belief: 0.3 }, { to: "b", belief: 0.3 }]]]), held: new Map(Object.entries(first.referents)) });
@@ -20,4 +20,10 @@ test("you is never the one saying it; what is left is weighed again", () => {
 test("a quoted I, a word with nothing said of it, and a talk with no speaker go by the weights", () => {
   const held = new Map([["lena", "R:lena"]]), weights = new Map([["q", [{ to: "lena", belief: 0.74 }]]]);
   for (const x of [{ says: new Map([["q", { ...I, quoted: true }]]), speaker: "asker" }, { speaker: "asker" }, { says: new Map([["q", I]]) }]) assert.equal(joinNew({ mentions: ["q"], weights, held, ...x }).referents.q, "R:lena");
+});
+
+test("with the reader's lean taken out a weak join is a guess only; the proportions among the others stay", () => {
+  const w = { nothing: 0.3, undared: (0.3 * Math.E) / (0.3 * Math.E + 0.7), possible: [{ to: "a", belief: 0.6 }, { to: "b", belief: 0.1 }] }, u = unleaned(w), sum = u.reduce((s, c) => s + c.belief, w.undared), held = new Map([["a", "R:a"], ["b", "R:b"]]);
+  assert.ok(Math.abs(sum - 1) < 1e-9); assert.ok(Math.abs(u[0].belief / u[1].belief - 6) < 1e-9);
+  assert.equal(joinNew({ mentions: ["m"], weights: new Map([["m", w.possible]]), held }).referents.m, "R:a"); assert.notEqual(joinNew({ mentions: ["m"], weights: new Map([["m", u]]), held }).referents.m, "R:a");
 });
