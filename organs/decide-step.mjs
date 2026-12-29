@@ -53,21 +53,47 @@ const declare = (h) => { for (const [name, cell] of Object.entries(CALL_KINDS))
 // Neither is trusted by default (as with janus-own-note). Measured 2026-12-28 by a peer session on GUM dev, by kind of word: names 200 right / 36 wrong, nouns 165/59,
 // he-she-it 121/52, his-her 83/21 — so a trust set should hold { by, from } and measure its line PER KIND. One line over all of them would hide that spread.
 //
-// ONE PAIR PER DECISION SHE MADE, not every pair under a referent: the new mention and the first mention that referent was ever on. That is the act — "this word points
-// back to that one" — and pairing everything under a referent would invent decisions she never took and bury the ones she did.
+// ONE PAIR PER DECISION SHE MADE, not every pair under a referent: pairing everything would invent decisions she never took and bury the ones she did.
+//
+// WHICH MENTION THE NEW WORD IS PAIRED WITH. Her decision was about a REFERENT, not a mention, so any single partner is a projection and the choice of it matters. The
+// first version took the referent's FIRST mention, and a peer session showed that is unfair: once a group is spoiled, that pair reads as wrong even where the word sits
+// with its right partner — 52 of 166 remaining mistakes in their run had the right one elsewhere in the group. So the partner is now the mention THE READER WEIGHED
+// HIGHEST inside that referent (`panini.talk_links`, a word's `possible`), which is the one she actually leaned on. The first mention is the fallback where the reader
+// offered nothing, and a speaker join has no weights at all, so it keeps the first — that is the rule: a speaker's earlier "I" is the one theirs is on.
+//
+// `from` IS NOT A CALIBRATED BELIEF, and a trust line set on it inherits a lean. Checked in Panini, not taken on report: `tables/points-back.json` carries `"dare": -1`
+// and `reader/adapters/text/points-back.js:112` applies it as `const none = z(alone) + (table.dare ?? 0)`, so "nobody yet" is scored e times lower before Penelope sees
+// anything. That is deliberate there — the table's own words are "how much more a wrong tie costs than one left open was settled where it was learned" — but it means
+// `from` is a leaned score, not a probability. A line on it is still honest while it is MEASURED against outcomes, which rule 13 requires anyway; reading it as a
+// belief is not.
 export const POINTS_BACK = "penelope-points-back", SPEAKER = "penelope-speaker";
+const placeOf = (x) => `sha256:${x.doc}#s${x.order}t${x.row}:${x.kind}`;   // as talk-referents.mjs spells it; the same word must name the same place in both
+
 export function joinsSaid(entries) {
-  const first = new Map(), out = [];
-  const seen = (place, ref) => { if (ref && place && !first.has(ref)) first.set(ref, place); };
+  const first = new Map(), all = new Map(), out = [];
+  const seen = (place, ref) => { if (!ref || !place) return; if (!first.has(ref)) first.set(ref, place);
+    if (!all.has(ref)) all.set(ref, new Set()); all.get(ref).add(place); };
+  // what the reader offered each word, and with how much belief: the highest inside the referent she joined to is the partner she leaned on
+  const offered = new Map();
+  for (const e of entries ?? []) if (e?.kind === "panini.talk_links") for (const w of e.body?.words ?? [])
+    if (w?.at) offered.set(placeOf(w.at), (w.possible ?? []).filter((c) => c && c.belief != null).map((c) => ({ place: placeOf(c), belief: c.belief })));
   for (const e of entries ?? []) {
     if (e?.kind !== "penelope.talk_referents") continue;
     const held = (e.body?.held ?? []).filter((h) => h?.mention && h?.referent);
     const byMention = new Map(held.map((h) => [h.mention, h]));
+    const under = new Map();                               // referent -> every place known to be on it, so a candidate can be tested for being inside it
+    for (const [r, places] of all) under.set(r, [...places]);
+    for (const [pl, r] of Object.entries(e.body?.referents ?? {})) { if (!under.has(r)) under.set(r, []); if (!under.get(r).includes(pl)) under.get(r).push(pl); }
     for (const [place, ref] of Object.entries(e.body?.referents ?? {})) {
       const h = byMention.get(place), was = first.get(ref);
-      if (h && was && was !== place) out.push({ id: `${e.id}:${place}`, kind: "same_referent", addr: `same:${[place, was].sort().join("~")}:${h.by === "speaker" ? SPEAKER : POINTS_BACK}`,
-        by: "penelope", of: [e.id], body: { a: place, b: was, by: h.by === "speaker" ? SPEAKER : POINTS_BACK, polarity: "affirm",
-          ...(h.by === "speaker" ? { rests: "who said it" } : { from: h.share ?? null }) } });
+      if (h && was && was !== place) {
+        const inRef = new Set((under.get(ref) ?? []).filter((x) => x !== place));
+        const leaned = h.by === "speaker" ? null : (offered.get(place) ?? []).filter((c) => inRef.has(c.place)).sort((a, b) => b.belief - a.belief)[0];
+        const b = leaned?.place ?? was, by = h.by === "speaker" ? SPEAKER : POINTS_BACK;
+        out.push({ id: `${e.id}:${place}`, kind: "same_referent", addr: `same:${[place, b].sort().join("~")}:${by}`,
+          by: "penelope", of: [e.id], body: { a: place, b, by, polarity: "affirm",
+            ...(by === SPEAKER ? { rests: "who said it" } : { from: h.share ?? null, partner: leaned ? "the mention the reader weighed highest in this referent" : "the referent's first mention; the reader offered none inside it" }) } });
+      }
       seen(place, ref);
     }
     for (const h of held) seen(h.mention, h.referent);

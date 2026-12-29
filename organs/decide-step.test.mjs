@@ -169,3 +169,47 @@ test("a WRONG join can now be denied: a note on each thing alone contests what s
   assert.equal(c.called, "other");
   assert.deepEqual(c.set_aside.map((x) => x.by), [S.POINTS_BACK], "what she did not follow is named: her own earlier join");
 });
+
+// ── WHICH MENTION SHE IS PAIRED WITH. Her decision was about a referent; the partner is a projection, so it must be the one she leaned on.
+const PL = (doc, order, row, kind = "name") => `sha256:${doc}#s${order}t${row}:${kind}`;
+const links = (h, { saying, words }) => {
+  if (!P.hasKind(h, "panini.talk_links")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:panini.talk_links", body: { name: "panini.talk_links", cell: "CON·Ground" } });
+  return P.weave(h, { cell: "CON·Ground", kind: "panini.talk_links", addr: `talk_links:${saying}`, body: { saying, words } });
+};
+
+test("the partner is the mention THE READER WEIGHED HIGHEST in that referent, not the referent's first", needs, () => {
+  const w = world();
+  const a = PL("d", 0, 1), b = PL("d", 1, 1), c = PL("d", 2, 1);
+  talkRef(w.p, { saying: "s1", referents: { [a]: "ref_a" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { [b]: "ref_a" }, held: [{ mention: b, referent: "ref_a", share: 0.8 }] });
+  links(w.p, { saying: "s3", words: [{ at: { doc: "d", order: 2, row: 1, kind: "name" },
+    possible: [{ doc: "d", order: 0, row: 1, kind: "name", belief: 0.2 }, { doc: "d", order: 1, row: 1, kind: "name", belief: 0.7 }] }] });
+  talkRef(w.p, { saying: "s3", referents: { [c]: "ref_a" }, held: [{ mention: c, referent: "ref_a", share: 0.9 }] });
+  const said = S.joinsSaid(w.entries()).find((e) => e.body.a === c);
+  assert.equal(said.body.b, b, "once a group is spoiled, pairing with the first mention reads as wrong even where the word sits with its right partner");
+  assert.match(said.body.partner, /weighed highest/);
+});
+
+test("with nothing offered inside the referent, the first mention is the fallback and says so", needs, () => {
+  const w = world();
+  const a = PL("d", 0, 1), b = PL("d", 1, 1);
+  talkRef(w.p, { saying: "s1", referents: { [a]: "ref_a" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { [b]: "ref_a" }, held: [{ mention: b, referent: "ref_a", share: 0.8 }] });
+  const said = S.joinsSaid(w.entries()).find((e) => e.body.a === b);
+  assert.equal(said.body.b, a);
+  assert.match(said.body.partner, /first mention/);
+});
+
+test("a speaker join keeps the first: a speaker's earlier I is the one theirs is on, and no weight says otherwise", needs, () => {
+  const w = world();
+  const i1 = PL("d", 0, 1, "pronoun"), i2 = PL("d", 1, 1, "pronoun"), i3 = PL("d", 2, 1, "pronoun");
+  talkRef(w.p, { saying: "s1", referents: { [i1]: "ref_i" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { [i2]: "ref_i" }, held: [{ mention: i2, referent: "ref_i", share: 1, by: "speaker" }] });
+  links(w.p, { saying: "s3", words: [{ at: { doc: "d", order: 2, row: 1, kind: "pronoun" },
+    possible: [{ doc: "d", order: 1, row: 1, kind: "pronoun", belief: 0.9 }] }] });
+  talkRef(w.p, { saying: "s3", referents: { [i3]: "ref_i" }, held: [{ mention: i3, referent: "ref_i", share: 1, by: "speaker" }] });
+  const said = S.joinsSaid(w.entries()).find((e) => e.body.a === i3);
+  assert.equal(said.body.b, i1, "it rests on who said it, not on a weight");
+  assert.equal(said.body.partner, undefined);
+  assert.equal(said.body.from, undefined);
+});
