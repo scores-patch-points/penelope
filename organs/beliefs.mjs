@@ -188,10 +188,13 @@ export function movement(before, after, polarity) {
 }
 
 /** consider(h, { read }) -> the entries written. Every observation not yet tested is proposed, tested and landed, in the order heard. Safe to call again: it writes nothing twice. */
+const usableNow = (list) => { const m = typeof P.mode === "function" ? P.mode() : process.env.PHAROS_MODE === "commercial" ? "commercial" : "noncommercial"; if (m !== "commercial") return list; if (typeof P.usable !== "function") throw new Error("commercial mode: this log library cannot tell what is non-commercial (no usable()); nothing is weighed"); return P.usable(list, "commercial"); };
 export function consider(h, { read = null } = {}) {
   // ONE PASS READS ONCE AND REMEMBERS. The entries (the whole log, or only what bears on what changed: salient.mjs) are read at the start; what stands in
   // them is worked out once; what she herself writes during the pass is kept as she writes it. Another writer's entries are for the next pass.
-  const all = worded((read ?? (() => P.entries(h)))()), memory = remembered(all), wrote = [], standingAt = new Map();
+  // THE FRUIT OF THE POISON TREE (pharos taint; the owner, 2026-12-29): in commercial mode she weighs nothing that is non-commercial, by its own word or by what it rests on; in non-commercial
+  // mode (the default) she weighs everything, and each belief rests on what it was made of, so the log itself says which of her beliefs are non-commercial. A log library that cannot tell is refused.
+  const all = worded(usableNow((read ?? (() => P.entries(h)))())), memory = remembered(all), wrote = [], standingAt = new Map();
   for (const e of all) if (e.kind === "belief_state") standingAt.set(e.body.key, e);
   const keep = (entry) => { const e = P.weave(h, entry); wrote.push(e); if (e.kind === "belief_state") standingAt.set(e.body.key, e); return e; };
   const land = (key, of, body) => keep({ cell: KINDS.belief_state, kind: "belief_state", addr: `claim:${key}`, of, body: { key, holder: PENELOPE, ...body } });
