@@ -98,9 +98,9 @@ test("she decides nothing about a pair she was never told of", needs, () => {
 });
 
 // ── HER OWN JOINS, MADE CONTESTABLE. talk-referents decides a word points back; until now nothing could argue with it.
-const talkRef = (h, { saying, referents, held }) => {
+const talkRef = (h, { saying, referents, held, firmer }) => {
   if (!P.hasKind(h, "penelope.talk_referents")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:penelope.talk_referents", body: { name: "penelope.talk_referents", cell: "REC·Figure" } });
-  return P.weave(h, { cell: "REC·Figure", kind: "penelope.talk_referents", addr: `talk_referents:${saying}`, body: { source: "ada", saying, referents, held } });
+  return P.weave(h, { cell: "REC·Figure", kind: "penelope.talk_referents", addr: `talk_referents:${saying}`, body: { source: "ada", saying, referents, held, ...(firmer ? { firmer } : {}) } });
 };
 
 test("a weighed join becomes a saying by penelope-points-back, carrying its share in the body not its name", needs, () => {
@@ -212,4 +212,27 @@ test("a speaker join keeps the first: a speaker's earlier I is the one theirs is
   assert.equal(said.body.b, i1, "it rests on who said it, not on a weight");
   assert.equal(said.body.partner, undefined);
   assert.equal(said.body.from, undefined);
+});
+
+test("where the reader said enough for a firmer set, that is what she publishes, and the body says so", needs, () => {
+  const w = world();
+  const a = PL("d", 0, 1), b = PL("d", 1, 1), c = PL("d", 2, 1);
+  talkRef(w.p, { saying: "s1", referents: { [a]: "ref_a" }, held: [],
+    firmer: { referents: { [a]: "ref_a" }, held: [] } });
+  talkRef(w.p, { saying: "s2", referents: { [b]: "ref_a", [c]: "ref_a" }, held: [{ mention: b, referent: "ref_a", share: 0.8 }, { mention: c, referent: "ref_a", share: 0.55 }],
+    firmer: { referents: { [b]: "ref_a" }, held: [{ mention: b, referent: "ref_a", share: 0.6 }] } });
+  const said = S.joinsSaid(w.entries());
+  assert.deepEqual(said.map((e) => e.body.a), [b], "the leaned-on join c is not published: without the lean the reader left it open");
+  assert.equal(said[0].body.from, 0.6);
+  assert.match(said[0].body.set, /without the reader's lean/);
+});
+
+test("with no firmer set she publishes her guesses and says they are guesses", needs, () => {
+  const w = world();
+  const a = PL("d", 0, 1), b = PL("d", 1, 1);
+  talkRef(w.p, { saying: "s1", referents: { [a]: "ref_a" }, held: [] });
+  talkRef(w.p, { saying: "s2", referents: { [b]: "ref_a" }, held: [{ mention: b, referent: "ref_a", share: 0.8 }] });
+  const said = S.joinsSaid(w.entries());
+  assert.equal(said.length, 1);
+  assert.match(said[0].body.set, /guesses/);
 });
