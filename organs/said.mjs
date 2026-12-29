@@ -12,6 +12,29 @@ import * as SAY from "./say-eot.mjs";
 import { answerFrom, recordOfTalk } from "./mind-in-talk.mjs";
 
 const ACT = { asks: "question", tells: "statement", requests: "request" };
+
+// HER CALL, CARRIED INTO WHAT SHE SAYS (decide-step.mjs `penelope.same_call`). janus settles what follows and says where it stops; where his ruling came back contested she
+// calls among what is left, FOR SOMEONE. Until now that call stayed on the log and never reached a reply, so nothing she decided beyond reason could be argued with. A clause
+// carries the calls that bear on a referent ITS OWN READING USES: the pair, whose view it is, the state reason left it in, what she called, the rule she called under, whom
+// she did not follow, and what would reopen it. Newest at an address wins and nothing is overwritten (rule 11).
+//
+// WHOSE CALL GOES IN. Hers (`penelope`) and this asker's. A third person's view of the same pair is not carried into an answer to someone else: there is no view from nowhere
+// (decide-step.mjs), so a call made for one perspective is not evidence in another's reply.
+//
+// A TYPED GAP SITS UPSTREAM OF THIS, and this does not hide it: nothing on a turn's path yet proposes that two mentions are one referent, so on a live turn `calls` is empty.
+// Checked, not reasoned: in a real read (`read-suite/last-read.json`) the reader's cast holds 43 referents over 109 mentions, 25 of them with more than one mention, while the
+// EOT nodes handed on carry no `referent` at all — so janus's writeClause finds nothing to link and writes no `same_referent`. The earliest stage that goes wrong is the
+// reader's: the cast knows which mentions are one and the node it hands on does not say so. That is Panini's to fix (rule 9), not a patch here.
+/** callsFor({ entries, clause, source }) -> the calls a clause carries, as the reply states them. Reads only; no entry is made. */
+export function callsFor({ entries, clause, source }) {
+  const refs = new Set([...(clause?.body?.meaning?.nodes ?? []), ...(clause?.body?.meaning?.markers ?? [])].map((n) => n?.referent).filter(Boolean));
+  if (!refs.size) return [];
+  const by = new Map(); for (const e of entries ?? []) if (e?.kind === "penelope.same_call") by.set(e.addr, e); // newest at an address supersedes
+  return [...by.values()]
+    .filter((e) => (e.body?.pair ?? []).some((r) => refs.has(r)) && (e.body?.for === source || e.body?.for === "penelope"))
+    .map((e) => ({ pair: e.body.pair, for: e.body.for, state: e.body.state, called: e.body.called, rule: e.body.rule,
+      setAside: (e.body.set_aside ?? []).map((x) => x?.by).filter(Boolean), reopensIf: e.body.reopens_if ?? null }));
+}
 const feat = (x, n) => x?.feats?.find((f) => f.name === n)?.value ?? null;
 
 /** replyTo({ P, entries, saying, language }) → { said, read, gaps }: what `hear` gives back for that saying. `entries`: the log as it stands. Throws Pending (say-eot.mjs) while an ask waits. */
@@ -35,11 +58,13 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
   // the reply, read off the log. off(entries) says what a clause's reply is from those entries alone: the log as it stands now, for this turn; the log as it stood before this turn (`then`), for what she last answered
   const off = (list) => { const all = worded(list), byId = new Map(all.map((e) => [e.id, e])), textOf = (c) => byId.get(c?.body.observation)?.body.records?.[c.body.record]?.surface.text ?? null;
     const recOf = (c) => byId.get(c?.body.observation)?.body.records?.[c.body.record] ?? null;
+    const callsOn = (c) => callsFor({ entries: all, clause: c, source });
     // what she believed a saying was for: this turn's belief as she formed it (penelope.before), an earlier turn's as she wrote it on the log (kinds intent and intent_test)
     const beliefOf = (o) => { if (believed.has(o)) return believed.get(o); const i = all.findLast((e) => e.kind === "intent" && e.body.observation === o)?.body; return i ? { intent: i.intent, state: i.state, about: i.about ?? null, signs: all.findLast((e) => e.kind === "intent_test" && e.body.observation === o)?.body.signs ?? [] } : null; };
     const intentOf = (o) => { const b = beliefOf(o); return b ? { intent: b.intent, state: b.state, signs: b.signs.map((x) => x.sign), about: b.about ? byId.get(b.about)?.body.records?.[0]?.surface.text ?? null : null } : null; }, toHerOf = (o) => all.findLast((e) => e.kind === "said_to_her" && e.body.observation === o)?.body.signs ?? null;
     const sayOf = async (c) => {
       const said = { text: textOf(c), act: c.body.act ?? "statement", intent: intentOf(c.body.observation), toHer: toHerOf(c.body.observation) }, tk = recOf(c)?.taken; if (tk) said.took = tk.took.map(({ from, to, state }) => ({ from, to, state }));
+      const calls = callsOn(c); if (calls.length) said.calls = calls;
       const ofHer = all.findLast((e) => e.kind === "of_herself" && e.body.observation === c.body.observation)?.body ?? null; // she takes it as asked of her, whatever its purpose was taken to be ("tell me about yourself" has an order's mood and a statement's stop)
       const herWords = ofHer && ofHer.asks === "being" && !ofHer.gives?.gap ? await sayHerself(ofHer.gives, { language }).catch((e) => { if (e?.pending) throw e; return null; }) : null; // her record, said from its meaning (herself.mjs sayHerself)
       if (said.act === "statement" && ofHer && !c.body.asserted) { return { ...said, herself: ofHer, herWords }; }
@@ -55,7 +80,7 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
       if (inf) { const st = all.filter((e) => e.kind === "standing" && e.addr === inf.addr).at(-1); if (!["computation", "counterfactual"].includes(inf.body.method) && ["affirm", "deny"].includes(inf.body.polarity)) said.concluded = await conclude((inf.body.rests ?? []).map((id) => recOf(byId.get(id))), recOf(c), null, inf.body.polarity === "deny");
         return { ...said, answer: inf.body.method === "computation" ? { value: inf.body.value, expression: inf.body.expression, by: inf.body.by, givers: inf.body.givers, worked: inf.body.worked ?? [], tried: inf.body.tried ?? [] } : { follows: inf.body.polarity === "affirm", rests: (inf.body.rests ?? []).map((id) => textOf(byId.get(id))), proof: inf.body.proof, by: inf.body.by, method: inf.body.method, path: inf.body.path ?? null, sign: inf.body.sign ?? null, overridden: (inf.body.overridden ?? []).map((id) => textOf(byId.get(id))), asRule: !!inf.body.asRule, setAside: (inf.body.setAside ?? []).map((id) => textOf(byId.get(id))), computed: inf.body.computed ?? [], ...(inf.body.dictionary ? { dictionary: inf.body.dictionary } : {}) }, row: inf.body.row, standing: st?.body.standing ?? null, toldAgainst: st?.body.toldAgainst ?? [] }; }
       return { ...said, herself: ofHer, herWords, alone: (c.body.meaning?.nodes ?? []).length === 1, about: no?.body.about ?? null, asksWho: [...(c.body.meaning?.nodes ?? [])].some((x) => ["Int", "Rel"].includes(feat(x, "PronType"))), unanswered: no ? { verdict: no.body.verdict, method: no.body.method ?? null, gaps: no.body.gaps ?? [], heard: no.body.heard ?? 0, because: (no.body.because ?? []).map((id) => textOf(byId.get(id))), unread: (no.body.unread ?? []).map((u) => ({ text: textOf(byId.get(u.clause)), gap: u.gap, word: u.word })), clash: (no.body.clash ?? []).map((id) => textOf(byId.get(id))), bears: no.body.bears ?? null } : { verdict: "janus wrote nothing" } };
-    }; return { all, byId, intentOf, toHerOf, sayOf }; };
+    }; return { all, byId, intentOf, toHerOf, sayOf, callsOn }; };
   const now = off(entries), { all, intentOf, toHerOf } = now, answered = new Set(), out = [];
   for (const c of standing(all).filter((e) => mine.has(e.body.observation) && e.body.relation === "root")) { answered.add(c.body.observation); out.push(await tryFor(() => now.sayOf(c))); }
   for (const o of mine) if (!answered.has(o) && believed.has(o)) out.push({ text: believed.get(o).text, act: ACT[believed.get(o).intent] ?? null, intent: intentOf(o), toHer: toHerOf(o), nothingRead: true }); // a saying with no clause of its own ("Huh?")
