@@ -1,0 +1,34 @@
+// penelope/organs/signal-called.mjs — IS THERE ANYTHING IN IT? SHE CALLS (owner, 2026-12-29; "Janus firm, Penelope beyond reason"). Janus wrote what a string that is no language's words may be, each guess with the
+// bits it saves over noise (`janus.signal`). She takes one of four, and the entry says which and by how much:
+//   reads      a language, and what it says: it saves more than MATTERS over noise, over its own words as they stand, and over every guess that reads otherwise
+//   something  a guess saves more than MATTERS, but which it is is not settled, or it is an order and no language
+//   nothing    no guess saves anything, on a string long enough to have shown it (ENOUGH)
+//   open       between the two: not enough to say. Then nothing is written into the reply, which stands as it was
+// DECLARED: MATTERS, 10 bits, a thousand to one, for the asker who would act on it; ENOUGH, 20 symbols. A string that reads as it stands is ordinary talk and is not called at all.
+//   penelope.signal_called (EVA·Figure) { saying, signal, call, what, language, read, whole, save, lead, runner }
+export const MATTERS = 10, ENOUGH = 20, KIND = "penelope.signal_called", CELL = "EVA·Figure", PLAIN = "as it stands";
+const runs = (t) => { const s = new Set(); for (let i = 0; i + 4 <= t.length; i++) { const r = t.slice(i, i + 4); if (!r.includes("·")) s.add(r); } return s; }; // "·" stands where janus read nothing
+/** two guesses say the same where at least half the runs of four letters of the one that reads less are in the other: a text read whole and the same text read in part are no rivals */
+export function saysTheSame(a, b) { if (!a.read || !b.read) return (a.read ?? a.what) === (b.read ?? b.what); const [x, y] = [runs(a.read), runs(b.read)].sort((p, q) => p.size - q.size); if (!x.size) return a.read === b.read; let n = 0; for (const r of x) if (y.has(r)) n++; return n * 2 >= x.size; }
+/** callSignal(body of janus.signal) → { call, what, language, read, whole, save, lead, runner } | null for ordinary talk */
+export function callSignal({ guesses = [], words = { save: 0 }, looked = 0 }) {
+  const top = guesses[0]; if (!top || top.how === PLAIN) return null;
+  const over = top.save - Math.max(0, words.save ?? 0), base = { what: top.what, kind: top.kind, language: top.language ?? null, how: top.how ?? null, read: top.read ?? null, whole: top.whole === true, save: top.save };
+  // guesses that read the same are one: what is said is settled though how it was hidden may be told two ways
+  const other = guesses.find((g) => g !== top && !saysTheSame(g, top)) ?? null, lead = +(top.save - Math.max(0, other?.save ?? 0)).toFixed(1), runner = other ? other.what : null;
+  if (over > MATTERS) return { call: top.kind === "language" && lead > MATTERS ? "reads" : "something", ...base, lead, runner };
+  if (looked >= ENOUGH && top.save <= 0 && words.save < -MATTERS) return { call: "nothing", ...base, what: null, language: null, how: null, read: null, lead: null, runner: null };
+  return { call: "open", ...base, lead, runner };
+}
+/** noteSignal(P, h, saying) → her call on the log, or null where janus wrote no signal. Run again it adds nothing */
+export function noteSignal(P, h, saying) {
+  const all = P.entries(h), was = all.find((e) => e.kind === KIND && e.body.saying === saying); if (was) return was;
+  const s = all.find((e) => e.kind === "janus.signal" && e.body.saying === saying), c = s && callSignal(s.body); if (!c) return null;
+  if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
+  return P.weave(h, { cell: CELL, kind: KIND, addr: `signal_called:${saying}`, of: [s.id], body: { saying, signal: s.id, ...c } });
+}
+/** intoReply(reply, called, text) → the reply with her call standing for what was said, unless something in it was answered: a string that is no telling is not held as one */
+export function intoReply(reply, called, text) {
+  if (!called || called.body.call === "open" || reply.said.some((s) => s.answer || s.filled || s.count || s.clock || s.herself)) return reply;
+  const { saying, signal, ...x } = called.body; return { ...reply, said: [{ text, act: "data", asserted: false, signal: x }] };
+}
