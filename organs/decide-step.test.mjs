@@ -1,0 +1,93 @@
+// decide-step.test.mjs — she calls only where something was open, names the rule, and may decline.
+// janus's sayings are PLANTED BY HAND (she never imports him, rule 15). Needs PHAROS_LIB (no default).
+import test from "node:test"; import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path";
+
+const P = process.env.PHAROS_LIB ? await import(process.env.PHAROS_LIB) : null, needs = { skip: P ? false : "PHAROS_LIB was not given" };
+const S = P ? await import("./decide-step.mjs") : null;
+const NS = P ? await import("./note-standing.mjs") : null;
+const MEASURED = { on: "CD2CR train, 20,551 pairs", split: "reused", stamp: "55fcf126bc3e844d5a76" };
+
+function world() {
+  const dir = mkdtempSync(join(tmpdir(), "decide-"));
+  const j = P.open("beliefs", { dir, writer: "janus", members: false });
+  const p = P.open("beliefs", { dir, writer: "penelope", members: false });
+  for (const [k, c] of [["same_referent", "CON·Figure"], ["own_note", "SEG·Figure"]])
+    P.weave(j, { cell: "DEF·Figure", kind: "kind", addr: `kind:${k}`, body: { name: k, cell: c } });
+  const say = (a, b, by, polarity = "affirm") => P.weave(j, { cell: "CON·Figure", kind: "same_referent",
+    addr: `same:${a}~${b}:${by}`, body: { a, b, by, polarity } });
+  return { dir, j, p, say, entries: () => P.entries(p) };
+}
+const me = (entries, trusted) => ({ who: "penelope", trusted });
+
+test("a pair only one trusted source affirms is HELD: she writes no call, because reason settled it", needs, () => {
+  const w = world(); w.say("a", "b", "janus");
+  const c = S.callOne(w.entries(), { a: "a", b: "b", person: me(w.entries(), ["janus"]) });
+  assert.equal(c.state, "held"); assert.equal(c.called, null);
+  assert.equal(S.decide(P, w.p, { entries: w.entries(), person: me(w.entries(), ["janus"]) }).length, 0);
+  assert.equal(w.entries().filter((e) => e.kind === "penelope.same_call").length, 0);
+});
+
+test("a pair nobody she trusts has spoken of is UNSAID: she calls none, and says what she would need", needs, () => {
+  const w = world(); w.say("a", "b", "a-stranger");
+  const c = S.callOne(w.entries(), { a: "a", b: "b", person: me(w.entries(), ["janus"]) });
+  assert.equal(c.state, "unsaid"); assert.equal(c.called, "none");
+  assert.match(c.rule, /none is never no/);
+  assert.match(c.reopens_if, /a-stranger/);
+});
+
+test("CONTESTED with no reading of each thing alone: she DECLINES rather than guess", needs, () => {
+  const w = world(); w.say("a", "b", "janus"); w.say("a", "b", "another", "deny");
+  const person = me(w.entries(), ["janus", "another"]);
+  const c = S.callOne(w.entries(), { a: "a", b: "b", person });
+  assert.equal(c.state, "contested"); assert.equal(c.called, "none");
+  assert.match(c.rule, /declines rather than guess/);
+});
+
+test("CONTESTED where an admitted note stands against it: she calls other and says what she set aside", needs, () => {
+  const w = world();
+  w.say("a", "b", "a-proposer");
+  w.say("a", "b", `${NS.DENIER}:Number`, "deny");
+  NS.standFrom(P, w.p, { property: "Number", admitted: true, measured: MEASURED });
+  const person = me(w.entries(), ["a-proposer"]);
+  const c = S.callOne(w.entries(), { a: "a", b: "b", person });
+  assert.equal(c.state, "contested"); assert.equal(c.called, "other");
+  assert.match(c.rule, /needs nothing shared/);
+  assert.deepEqual(c.set_aside.map((x) => x.by), ["a-proposer"]);
+  assert.match(c.reopens_if, /standing is withdrawn/);
+});
+
+test("an UNADMITTED note does not decide anything: without a standing the pair is simply held", needs, () => {
+  const w = world();
+  w.say("a", "b", "a-proposer");
+  w.say("a", "b", `${NS.DENIER}:Number`, "deny");
+  const c = S.callOne(w.entries(), { a: "a", b: "b", person: me(w.entries(), ["a-proposer"]) });
+  assert.equal(c.state, "held"); assert.equal(c.called, null);
+});
+
+test("the call lands at EVA·Figure, rests on what it weighed, and a second run adds nothing", needs, () => {
+  const w = world(); w.say("a", "b", "janus"); w.say("a", "b", "another", "deny");
+  const person = me(w.entries(), ["janus", "another"]);
+  const first = S.decide(P, w.p, { entries: w.entries(), person });
+  assert.equal(first.length, 1);
+  assert.equal(first[0].cell, "EVA·Figure");
+  assert.ok(first[0].of.length, "a call rests on the sayings it weighed");
+  assert.equal(S.decide(P, w.p, { entries: w.entries(), person }).length, 0, "run again and nothing is added");
+});
+
+test("two perspectives reading ONE log may call differently, and neither is averaged away", needs, () => {
+  const w = world();
+  w.say("a", "b", "janus"); w.say("a", "b", "another", "deny");
+  const trustsBoth = S.callOne(w.entries(), { a: "a", b: "b", person: { who: "both", trusted: ["janus", "another"] } });
+  const trustsOne = S.callOne(w.entries(), { a: "a", b: "b", person: { who: "one", trusted: ["janus"] } });
+  assert.equal(trustsBoth.state, "contested");
+  assert.equal(trustsOne.state, "held");
+  const wrote = [S.decide(P, w.p, { entries: w.entries(), person: { who: "both", trusted: ["janus", "another"] } })];
+  assert.equal(wrote[0].length, 1);
+  assert.equal(wrote[0][0].body.for, "both", "a call carries whose it is");
+});
+
+test("she decides nothing about a pair she was never told of", needs, () => {
+  const w = world(); w.say("a", "b", "janus");
+  assert.deepEqual(S.pairsOn(w.entries()), [["a", "b"]]);
+});

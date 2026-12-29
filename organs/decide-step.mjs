@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// penelope/organs/decide-step.mjs — HER STEP ON THE LOG FOR A DECISION. janus settles what follows and says
+// where it stops; she calls among what is left (the owner, 2026-12-25). A turn already RULES — saying-step
+// reaches referent-beliefs through beliefs.mjs — but nothing on a turn's path makes a CALL where the ruling
+// comes back contested, and nothing supplies a perspective, so `asker.mjs` and its `cares` go unused. This is
+// that step.
+//
+//   node organs/decide-step.mjs <logdir> [--for <name>] [--log <log>]
+//   node organs/decide-step.mjs --stay        one call for every line { "dir", "for", "log" } on stdin
+//
+// env: PHAROS_LIB (the log library's module). Nothing of another part's is used: janus's sayings and the
+// reader's reach her as their entries on the shared log (rule 15).
+//
+// THERE IS NO VIEW FROM NOWHERE. A pair is held, contested or refused FOR SOMEONE, and that someone is only
+// what the log holds for them (asker.mjs personOf: whom they trust, which slots count, what they care about).
+// Two perspectives reading one log may differ, and that is not a fault to be averaged away.
+//
+//   penelope.same_call   EVA·Figure   { pair, for, state, called, rule, under, set_aside, reopens_if }
+//
+// WHAT SHE MAY CALL, and what she may not:
+//   held / refused   reason settled it. She writes NO call: a call where nothing was open would be her
+//                    overwriting janus, not deciding beyond him.
+//   contested        those she trusts disagree. She calls, names the rule she called under, and records what
+//                    she SET ASIDE (the sayings she did not follow) and what would REOPEN it.
+//   unsaid           nobody she trusts has spoken. She calls `none` — an open world, so none is never no
+//                    (converse.mjs conv-eva) — and names what she would need.
+//
+// SHE MAY ALWAYS DECLINE. `none` is a real outcome, not a failure to decide: a call with no ground is a guess
+// wearing a verdict's clothes. Nothing is overwritten; a later call is a new entry that supersedes (rule 11).
+import path from "node:path"; import readline from "node:readline"; import { pathToFileURL } from "node:url";
+import { personOf } from "./asker.mjs";
+import { sameFor } from "./referent-beliefs.mjs";
+import { admitted, DENIER } from "./note-standing.mjs";
+
+const lib = process.env.PHAROS_LIB;
+if (!lib) { console.error("penelope refused: PHAROS_LIB (the log library's module) was not handed in"); process.exit(2); }
+const P = await import(lib.startsWith("file:") ? lib : pathToFileURL(path.resolve(lib)).href);
+
+export const CALL_KINDS = Object.freeze({ "penelope.same_call": "EVA·Figure" });
+const declare = (h) => { for (const [name, cell] of Object.entries(CALL_KINDS))
+  if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); };
+
+/** pairsOn(entries) -> every pair anyone has said anything about. Nothing is invented: a pair she was never
+ *  told of is not hers to decide. */
+export function pairsOn(entries) {
+  const out = new Map();
+  for (const e of entries ?? []) if (e?.kind === "same_referent" && e.body?.a && e.body?.b) {
+    const k = [e.body.a, e.body.b].sort().join("~"); if (!out.has(k)) out.set(k, k.split("~"));
+  }
+  return [...out.values()];
+}
+
+/** callOne(entries, { a, b, person }) -> what she would call for this perspective, and why. Reads only.
+ *  The rule is NAMED, never implicit: whoever reads the call can see what it was called under. */
+export function callOne(entries, { a, b, person }) {
+  const trusting = [...(person?.trusted ?? []), ...[...admitted(entries)].map((p) => `${DENIER}:${p}`)];
+  const p = sameFor(entries, { trusting }).pair(a, b);
+  const said = (entries ?? []).filter((e) => e.kind === "same_referent"
+    && [e.body?.a, e.body?.b].sort().join("~") === [a, b].sort().join("~"));
+  const mine = said.filter((e) => trusting.includes(e.body.by));
+  const yes = mine.filter((e) => e.body.polarity !== "deny"), no = mine.filter((e) => e.body.polarity === "deny");
+
+  if (p.state === "held" || p.state === "refused")
+    return { state: p.state, called: null, rule: "reason settled it; a call here would overwrite what follows, not decide beyond it",
+      under: p.under, set_aside: [], reopens_if: null };
+
+  if (p.state === "unsaid")
+    return { state: "unsaid", called: "none", rule: "an open world: nobody she trusts has spoken, so none is never no",
+      under: [], set_aside: [], reopens_if: said.length ? `she comes to trust one of ${[...new Set(said.map((e) => e.body.by))].sort().join(", ")}` : "anyone she trusts says something about this pair" };
+
+  // contested: those she trusts disagree. A note denier reads each thing ALONE and needs nothing shared, so
+  // where one stands against the pair she follows it and sets the affirmers aside — and says so.
+  const notes = no.filter((e) => String(e.body.by).startsWith(`${DENIER}:`));
+  if (notes.length)
+    return { state: "contested", called: "other",
+      rule: `a note on each thing alone stands against it (${notes.map((e) => String(e.body.by).slice(DENIER.length + 1)).sort().join(", ")}), and a note needs nothing shared to apply`,
+      under: p.under, set_aside: yes.map((e) => ({ by: e.body.by, id: e.id })),
+      reopens_if: "a standing is withdrawn from that property, or a witness names the two as one" };
+
+  return { state: "contested", called: "none",
+    rule: "those she trusts disagree and no reading of each thing alone decides it; she declines rather than guess",
+    under: p.under, set_aside: [],
+    reopens_if: `a property's standing admits one of ${[...new Set(no.map((e) => e.body.by))].sort().join(", ") || "the deniers"}, or one side stops saying it` };
+}
+
+/** decide(P, h, { entries, person }) -> her calls, written. Only where something was open: a held or refused
+ *  pair gets no entry at all. Run again on the same log and nothing is added. */
+export function decide(Pl, h, { entries, person }) {
+  const out = [];
+  const have = new Set((entries ?? []).filter((e) => e.kind === "penelope.same_call").map((e) => e.addr));
+  for (const [a, b] of pairsOn(entries)) {
+    const c = callOne(entries, { a, b, person });
+    if (c.called === null) continue;                       // reason settled it: she says nothing
+    const addr = `same_call:${[a, b].sort().join("~")}:${person?.who ?? "penelope"}`;
+    if (have.has(addr)) continue;
+    declare(h);
+    const rests = (c.under ?? []).map((u) => u.id).filter(Boolean);
+    out.push(Pl.weave(h, { cell: CALL_KINDS["penelope.same_call"], kind: "penelope.same_call", addr, of: rests,
+      body: { pair: [a, b].sort(), for: person?.who ?? "penelope", state: c.state, called: c.called, rule: c.rule,
+        under: c.under, set_aside: c.set_aside, reopens_if: c.reopens_if } }));
+  }
+  return out;
+}
+
+const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; };
+async function run(dir, forWhom, log) {
+  const h = P.open(log, { dir: path.resolve(dir), writer: "penelope", members: false });
+  const entries = P.entries(h);
+  const person = personOf(entries, forWhom) ?? { who: forWhom, trusted: [] };
+  const wrote = decide(P, h, { entries, person });
+  return { for: person.who ?? forWhom, log, pairs: pairsOn(entries).length, called: wrote.length,
+    by: Object.fromEntries(Object.entries(wrote.reduce((m, e) => ((m[e.body.called] = (m[e.body.called] ?? 0) + 1), m), {}))) };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  if (process.argv.includes("--stay")) {
+    const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+    for await (const line of rl) { if (!line.trim()) continue;
+      try { const j = JSON.parse(line); console.log(JSON.stringify(await run(j.dir, j.for ?? "penelope", j.log ?? "beliefs"))); }
+      catch (e) { console.log(JSON.stringify({ refused: true, why: String(e.message) })); } }
+  } else {
+    const dir = process.argv[2];
+    if (!dir) { console.error("penelope refused: name the log's folder"); process.exit(2); }
+    console.log(JSON.stringify(await run(dir, arg("for", "penelope"), arg("log", "beliefs"))));
+  }
+}
