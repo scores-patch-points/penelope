@@ -5,6 +5,8 @@
 // language, so the same signs serve every language that is read. A sign speaks for one intent, or only says what the saying is about:
 //   closing_mark         the saying ends with a mark that closes a question in some script          -> asks
 //   asking_feature       a word in it carries the reader's PronType=Int or PartType=Int             -> asks
+//   asking_order         the finite word of its main clause stands before the subject, and the reader's count says that order asks more often than not in this language
+//                        (record.asking { order, asks, of }, from trees; a language it was not counted in has none, and one that tells by that order never gives this sign) -> asks
 //   commanding_mood      its predicate carries Mood=Imp                                             -> requests
 //   bare_sum             it holds a number and nothing finite (a sum said bare)                     -> requests
 //   closing_stop         the saying ends with a mark that closes a statement                        -> tells
@@ -18,7 +20,7 @@
 //   contested  signs for two intents, none leading
 //   unread     no sign speaks for any intent: she does not know what the saying is for, and says so
 // It is REVISABLE: what the other does next (answers, or goes on) is evidence too. NOT DONE: that later evidence (it needs turns of talk on the log); a sign's weight is one
-// count, not measured; a question written as a statement with nothing on it ("Really tho") stays unread until that later evidence exists.
+// count, not measured, so an asking order closed by a full stop is CONTESTED, and is still taken in as told; a question written as a statement with nothing on it ("Really tho") stays unread until that later evidence exists.
 export const INTENTS = Object.freeze(["asks", "tells", "requests"]);
 export const INTENT_KINDS = Object.freeze({ intent_test: "EVA·Figure", intent: "REC·Figure" });
 const ASK_MARKS = new Set(["?", "？", "؟", "՞", "⸮"]), STOP_MARKS = new Set([".", "。", "।", "۔", "።", "։", "෴"]); // closing characters across scripts: characters, not words of a language
@@ -31,6 +33,7 @@ export function signsOf(record, { follows = null } = {}) {
   const headKey = m.nodes.find((n) => !m.arcs.some((a) => a.to === n.key && a.from != null && m.nodes.some((x) => x.key === a.from)))?.key ?? null, head = m.nodes.find((n) => n.key === headKey) ?? null;
   if (last && ASK_MARKS.has(last)) signs.push({ sign: "closing_mark", for: "asks" });
   if (all.some((x) => feat(x, "PronType") === "Int" || feat(x, "PartType") === "Int")) signs.push({ sign: "asking_feature", for: "asks" });
+  const order = record?.asking; if (order && order.asks * 2 > order.of) signs.push({ sign: "asking_order", for: "asks" });
   if (head && feat(head, "Mood") === "Imp") signs.push({ sign: "commanding_mood", for: "requests" });
   if (all.some((x) => x.upos === "NUM") && !all.some((x) => feat(x, "VerbForm") === "Fin")) signs.push({ sign: "bare_sum", for: "requests" });
   if (last && STOP_MARKS.has(last)) signs.push({ sign: "closing_stop", for: "tells" });

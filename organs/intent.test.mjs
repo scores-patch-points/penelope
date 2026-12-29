@@ -39,3 +39,9 @@ test("nothing of its own after another's saying is about that saying, and with n
   const huh = believeIntent(signsOf(rec("huh?", [{ key: "h", lemma: "h", upos: "INTJ", feats: [] }]), { follows: "obs:7" }));
   assert.equal(huh.intent, "asks"); assert.equal(huh.state, "waiting"); assert.equal(huh.about, "obs:7");
 });
+test("an order that asks in this language asks with no mark; the same order where it tells does not, and an uncounted language says nothing", () => {
+  const said = (asking) => ({ ...rec("was the bridge built", [pred("built"), noun("bridge")], [{ from: "built", to: "bridge", rel: "nsubj", karaka: "karman" }], [{ key: "m1", lemma: "be", upos: "AUX", rel: "aux", attachedTo: "built", feats: f({ VerbForm: "Fin", Mood: "Ind" }) }]), ...(asking ? { asking } : {}) });
+  const asks = believeIntent(signsOf(said({ order: "AUX", asks: 237, of: 257 }))); assert.equal(asks.intent, "asks"); assert.equal(asks.state, "waiting"); assert.equal(asks.signs.some((s) => s.sign === "declarative_predicate"), false);
+  for (const a of [{ order: "AUX", asks: 2, of: 49 }, { order: "AUX", asks: 20, of: 40 }, null]) assert.equal(believeIntent(signsOf(said(a))).intent, "tells");
+  assert.equal(believeIntent(signsOf({ ...said({ order: "AUX", asks: 237, of: 257 }), surface: { text: "was the bridge built ?" } })).state, "held", "the order and the mark together");
+});
