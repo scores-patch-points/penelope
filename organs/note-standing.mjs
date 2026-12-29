@@ -12,6 +12,20 @@
 // 0.9796):
 //     Number    6,646 denials,  59 wrong, 0.9911   | upos 7,324 / 63, 0.9914 | Degree 5 / 0, 1.0000
 //     Person       12 denials,   2 wrong, 0.8333   | PronType 10 / 2, 0.8000   <- BELOW the base rate
+//
+// HELD DATA KILLED ONE OF THOSE (prereg 5037af6fea80900cf873: CorefUD 1.4's Dutch-OpenBoek,
+// English-FantasyCoref, French-LitBankFr and Latin-CorefLat, none opened before, notes unchanged, nothing
+// retuned). `Degree` reads **0.8667 on FantasyCoref against that corpus's base of 0.9820 — BELOW it**: 45
+// denials, 6 wrong. Its CD2CR 1.0000 rested on FIVE denials, too few to judge, and it is asserted for 0-5%
+// of referents. **Degree does not earn its place.** Number (coverage 0.886-0.992) and upos (1.000) hold on
+// all four, and upos stayed ABOVE the base rate on every one — the exposure named in that prereg did not
+// materialise. Identities lost beat the dealt null on three of four (Latin has 4 identities and carries
+// nothing). Only FantasyCoref is comparable to CD2CR by base rate (0.0180 vs 0.0204); its lift on base is
+// 1.36x against CD2CR's 1.80x.
+//
+// So a property that scored perfectly on a handful of denials is exactly the one held data refused. Whoever
+// hands in a standing should count the DENIALS behind a number, not read the number alone. Those four
+// collections are spent for this question: they are no longer unseen, so the next check needs new data.
 //   Number+Degree+upos together denied 12,180 of 20,551, losing 111 of 419 identities, against a dealt null
 //   (20 deals, seed `notes-2026-12-28`) of 248 lost (232-271) and survivor precision 0.0205 (0.0177-0.0223)
 //   against its own 0.0368: fewer identities lost than every deal, precision above every deal.
