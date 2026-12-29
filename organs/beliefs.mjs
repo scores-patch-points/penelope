@@ -37,7 +37,8 @@ export function openPenelope(dir, name = "beliefs") {
 // a claim is what janus marked off in EOT and found asserted; its key is that meaning, written canonically. Nothing here reads words.
 // a chosen meaning is testimony too: a source saying what a word means here (kind `meaning_choice`), weighed exactly as a told claim is
 const speaks = (e) => (e.kind === "clause" && e.body.asserted) || e.kind === "meaning_choice";
-const named = (e) => typeof e.body.source === "string" && e.body.source.trim() !== "";
+// SHE IS NO WITNESS FOR HERSELF: what is given as said by her is nobody's telling
+const named = (e) => typeof e.body.source === "string" && e.body.source.trim() !== "" && e.body.source !== PENELOPE;
 const testifies = (e) => speaks(e) && named(e);
 /** what still stands in these entries: not what the log took back (pharos `retract`), nor a clause cut from a saying that was */
 export function unretracted(entries) {
@@ -62,7 +63,21 @@ const takenBack = (entries) => {
   const gone = new Set(entries.filter((e) => e.kind === "retraction").map((e) => `${e.body.observation}:${e.body.record}`)), newest = new Map(entries.filter((e) => e.kind === "clause").map((e) => [e.addr, e]));
   return (e) => !kept.has(e) || e.kind === "clause" && (newest.get(e.addr) !== e || gone.has(`${e.body.observation}:${e.body.record}`));
 };
-const standingEntries = (entries) => { const gone = takenBack(entries); return entries.filter((e) => !gone(e)); };
+/** AN ECHO: she answered this asker that something follows, and they say it back. It came from her, so it is no voice for it; it stays on the log as their saying. The same thing
+ *  told before she said it, or the opposite told after, is their own. Matched on the claim's key and polarity, never on words. TYPED GAP: what she said as a filled place
+ *  ("Ann.") and got back as a whole sentence has another key, and is not caught. -> the ids of the clauses that echo */
+export function echoes(entries) {
+  const out = new Set(); if (!entries.some((e) => e.kind === "penelope.said")) return out;
+  const byId = new Map(entries.map((e) => [e.id, e])), sayingOf = (c) => { for (const id of byId.get(byId.get(c?.body.observation)?.body.held)?.of ?? []) { const r = byId.get(id); if (r?.kind === "panini.sentence_read") return r.body.saying; } return null; };
+  const found = new Map(), own = new Set(), hers = new Set(), k = (s, key, polarity) => `${s}\n${polarity}\n${key}`;
+  for (const e of entries) {
+    if (e.kind === "inference" && e.body.asked && e.body.source && ["affirm", "deny"].includes(e.body.polarity)) { const s = sayingOf(byId.get(e.body.asked)); if (s) (found.get(s) ?? found.set(s, []).get(s)).push(k(e.body.source, e.body.key, e.body.polarity)); }
+    else if (e.kind === "penelope.said") for (const x of found.get(e.body.saying) ?? []) { if (!own.has(x)) hers.add(x); }
+    else if (e.kind === "clause" && e.body.asserted && e.body.source) { const x = k(e.body.source, e.body.key, e.body.polarity); if (hers.has(x)) out.add(e.id); else own.add(x); }
+  }
+  return out;
+}
+const standingEntries = (entries) => { const gone = takenBack(entries), echo = echoes(entries); return entries.filter((e) => !gone(e) && !echo.has(e.id)); };
 // the sayings that bear on one claim. A split clause has a key of its own; another saying bears on it when their referents are held one, role by role, under
 // the same-referent sayings standing in these entries (so a merge told later reaches back). Clauses written whole, and meanings, still meet on their key.
 // FOR WHOM, AT WHAT LEVEL: the merge is read FLAT, the way a plain "same" is meant, at the person level: a saying about two roles or two mentions does not pool into it and

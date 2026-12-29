@@ -108,19 +108,19 @@ function weaveReason(h, saying) {
     if (!have("reason-collapse", colAddr)) { const ce = P.weave(h, { cell: KINDS["reason-collapse"], kind: "reason-collapse", addr: colAddr, of: [s.id], body: { saying, ...JSON.parse(JSON.stringify(col)), status: REASON_TESTED } }); colId = ce?.id ?? null; }
     const of = colId ? [colId] : [];
     rec.candidates.forEach((c, i) => {
-      const caddr = `reason-credit:${b.statement}:${b.cue}#${c.value}`; if (have("reason-credit", caddr)) return;
+      const caddr = `reason-credit:${b.statement}:${b.cue}#${c.value}`; if (have("reason-credit", caddr)) return; // `settled_by`: whoever's word settled it. Nobody's here, so it is kept and teaches nothing
       const body = c.value === "idle" ? { saying, statement: b.statement, cue: b.cueKind, idle: i === idx } : { saying, statement: b.statement, shape: c.features.shape, ok: i === idx };
-      P.weave(h, { cell: KINDS["reason-credit"], kind: "reason-credit", addr: caddr, of, body: { ...body, status: REASON_LEARNED } });
+      P.weave(h, { cell: KINDS["reason-credit"], kind: "reason-credit", addr: caddr, of, body: { ...body, settled_by: null, status: REASON_LEARNED } });
     });
   }
-  const fresh = P.entries(h), credits = fresh.filter((e) => e.kind === "reason-credit" && typeof e.body?.shape === "string");
+  const fresh = P.entries(h), credits = fresh.filter((e) => e.kind === "reason-credit" && typeof e.body?.shape === "string" && e.body.settled_by);
   const deposits = credits.map((e, i) => { const sh = e.body.shape, k = sh.indexOf("|"); return { head: sh.slice(k + 1), route: sh.slice(0, k), ok: !!e.body.ok, at: i, id: e.id }; });
   const last = new Map(); for (const e of fresh.filter((x) => x.kind === "reason-standing")) last.set(`${e.body.head}|${e.body.route}`, e.body.status?.cell);
   for (const head of [...new Set(deposits.map((d) => d.head))]) for (const r of TR.promoteHead(deposits, head)) {
     const status = r.state === "promoted" ? REASON_TESTED_ALL : REASON_MARKED, saddr = `reason-standing:${r.route}|${head}`;
-    if (last.get(`${head}|${r.route}`) === status.cell || fresh.some((e) => e.kind === "reason-standing" && e.addr === saddr && e.body?.status?.cell === status.cell)) continue;
+    if (last.get(`${head}|${r.route}`) === status.cell) continue; // written whenever it changes, down as well as up: the newest stands
     P.weave(h, { cell: KINDS["reason-standing"], kind: "reason-standing", addr: saddr, of: deposits.filter((d) => d.head === head).map((d) => d.id),
-      body: { saying, head, route: r.route, status, heldOut: { obs: r.obs, nullMax: r.nullMax }, nullN: r.nullN, train: r.train, test: r.test, rule: "trail-rules M4" } });
+      body: { saying, head, route: r.route, settled: true, status, heldOut: { obs: r.obs, nullMax: r.nullMax }, nullN: r.nullN, train: r.train, test: r.test, rule: "trail-rules M4" } });
   }
 }
 
