@@ -1,0 +1,16 @@
+// one thing under several names, several under one; and none of it hangs on how a name is spelled
+import test from "node:test"; import assert from "node:assert/strict"; import { groupNames, formReferents } from "./referents-held.mjs";
+const T = (n) => ({ a: Math.ceil(n / 2), b: Math.floor(n / 2) }), swaps = [["x", "son", "son", T(40)], ["x", "son", "child", T(20)], ["x", "child", "son", T(6)], ["x", "old", "old", T(30)], ["x", "son", "old", { a: 1 }], ["x", "calf", "calf", { a: 1 }]];
+let k = 0; const rows = (o, w, n) => Array.from({ length: n }, () => ({ is: o, w, p: String(++k).padStart(5, "0"), o: `t${k}` })), files = [{ rows: [...rows("x", "son", 60), ...rows("x", "child", 20), ...rows("x", "old", 30), ...rows("x", "calf", 1)] }], at = new Map(files[0].rows.map((r) => [r.w, r.p]));
+test("names that change places are one, names that never do are two, and what was met once waits", () => { const f = formReferents(files, swaps); assert.deepEqual(f.referents.map((r) => Object.keys(r.names).sort()).sort(), [["child", "son"], ["old"]]); assert.deepEqual([f.held, f.waiting, f.denied > 0], [2, 1, true]); });
+test("with every name spelled otherwise the referents are the same, and each walks back to a place", () => {
+  const other = { son: "zz", child: "aa", old: "mm", calf: "qq", x: "Q" }, r1 = formReferents(files, swaps).referents, r2 = formReferents([{ rows: files[0].rows.map((r) => ({ ...r, w: other[r.w], is: other[r.is] })) }], swaps.map(([o, a, b, t]) => [other[o], other[a], other[b], t]).reverse()).referents;
+  assert.deepEqual(r1.map((r) => [r.id, r.at, r.places]), r2.map((r) => [r.id, r.at, r.places])); assert.ok(r1.every((r) => files[0].rows.some((x) => x.p === r.at[0] && x.o === r.at[1])));
+});
+test("a join never crosses a denial", () => { const g = groupNames([["x", "a", "a", T(100)], ["x", "b", "b", T(100)], ["x", "c", "a", T(6)], ["x", "c", "b", T(6)]], (o, w) => w).groups.get("x"); assert.ok(!g.some((x) => x.names.includes("a") && x.names.includes("b"))); });
+test("where one hand does not say which very word it stands on, the place is taken from the one that does; where neither does, it waits", () => {
+  const S = [["x", "a", "a", T(9)], ["y", "b", "b", T(9)]], loose = [{ w: "a", is: "x", p: "1", at: "1a" }, { w: "b", is: "y", p: "1", at: "1b" }], placed = [{ w: "a", is: "x", p: "2", o: "t1", at: "2a" }, { w: "b", is: "y", p: "2", o: "t2", at: "2b" }];
+  assert.deepEqual(formReferents([{ rows: loose }, { rows: placed }], S).referents.map((r) => r.at).sort(), [["2", "t1"], ["2", "t2"]]); assert.deepEqual([formReferents([{ rows: loose }], S).held, formReferents([{ rows: loose }], S).waiting], [0, 2]);
+});
+test("a few slips between two names both common are no join", () => { const g = groupNames([["x", "a", "a", T(60)], ["x", "b", "b", T(9)], ["x", "a", "b", { a: 1, b: 1 }]], (o, w) => w); assert.equal(g.groups.get("x").length, 2); assert.equal(g.joined, 0); });
+test("a third name that goes with both does not join two that hardly meet", () => { const g = groupNames([["x", "a", "a", T(60)], ["x", "b", "b", T(9)], ["x", "a", "c", T(4)], ["x", "b", "c", T(2)]], (o, w) => w).groups.get("x"); assert.ok(!g.some((x) => x.names.includes("a") && x.names.includes("b")), JSON.stringify(g)); });
