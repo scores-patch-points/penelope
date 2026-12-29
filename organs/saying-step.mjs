@@ -171,6 +171,17 @@ export async function fold({ dir, stage, saying }) {
     return;
   }
   if (stage === "weave") { weaveReason(h, saying); return; }
+  // HER CALL AMONG WHAT REASON LEFT OPEN, before she says anything (decide-step.mjs). janus settles what follows and says where it stops; where his ruling comes back
+  // CONTESTED she calls, for this asker, and said.mjs carries that call into the reply. Where it comes back held or refused she writes nothing, so a log with nothing
+  // contested on it is untouched by this and the reply is exactly what it was. Nothing is trusted here that she does not already trust: `personOf` reads this asker off
+  // the log, and a property rules only where a standing admits it, which is a measurement and not a constant (note-standing.mjs).
+  if (stage === "decide") {
+    const { decide: callSame } = await import("./decide-step.mjs");
+    const { personOf } = await import("./asker.mjs");
+    const entries = P.entries(h);
+    callSame(P, h, { entries, person: personOf(entries, source) ?? { who: source, trusted: [source] } });
+    return;
+  }
   if (stage === "weigh") { consider(h); weigh(h); stage = "say"; } // having weighed, she goes straight on to what she has to say: one line from the instance, not two
   if (stage === "say") {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
@@ -203,7 +214,9 @@ export const STAGES = Object.freeze([
   { stage: "referents", needs: ["khora.perceive", "reader.joins"], optional: "what is left open is not generated towards:" }, // entity.mjs for each sentence, talk-referents.mjs for the talk as one work
   { stage: "weave", needs: ["janus.reason"], optional: "what this saying's reading teaches is not written:" },
   { stage: "weigh", needs: ["janus.answer", "janus.left-open", "janus.rivals", "penelope.languages", "janus.develop"] }, // left-open: where the saying asks (`janus.owed`), which her answer from who saw, did and was told what reads
-  { stage: "say", needs: ["penelope.weigh"], waits: Object.keys(HER_ASKS), gives: "penelope.said" },
+  // she calls before she speaks, and only where something was open: with nothing contested on the log this writes nothing and costs the turn nothing
+  { stage: "decide", needs: ["janus.segment"], optional: "a contested identity is not called, and no call reaches the reply:" },
+  { stage: "say", needs: ["penelope.weigh", "penelope.decide"], waits: Object.keys(HER_ASKS), gives: "penelope.said" },
 ]);
 async function watch() {
   const { tend } = P;
