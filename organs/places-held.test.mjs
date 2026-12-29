@@ -1,16 +1,17 @@
 // what a word is, she believes only where no one voice and no one text makes it so; and she writes down only where place changes it
-import test from "node:test"; import assert from "node:assert/strict"; import { stands, weighPlaces, holdPlaces, meaningOf, nameClue, unlikely } from "./places-held.mjs"; import { mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path";
+import test from "node:test"; import assert from "node:assert/strict"; import { weighPlaces, holdPlaces, meaningOf, nameClue } from "./places-held.mjs"; import { stands, unlikely } from "./believe.mjs"; import { mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path";
 const P = process.env.PHAROS_LIB ? await import(process.env.PHAROS_LIB) : null, needs = { skip: P ? false : "PHAROS_LIB was not given" };
 const M = (o) => new Map(Object.entries(o).map(([k, v]) => [k, new Map(Object.entries(v))])), rows = (o) => Object.entries(o).flatMap(([k, n]) => { const [w, is, by] = k.split(" "); return Array.from({ length: n }, () => ({ w, is, at: String(++z).padStart(6, "0"), by: by ? by.split("+") : [] })); }); let z = 0;
 test("one text cannot make it, nor a draw", () => { assert.equal(stands(M({ a: { x: 3 }, b: { x: 2, y: 1 } })), "x"); assert.equal(stands(M({ a: { x: 9 }, b: { x: 1, y: 2 } })), null); assert.equal(stands(M({ a: { x: 5 } })), null); assert.equal(stands(M({ a: { x: 1, y: 1 } })), null); });
 const both = (o, voices = ["one", "two"]) => voices.flatMap((voice) => ["a", "b"].map((text) => ({ voice, text, rows: rows(o) })));
+const named = (w) => ({ beliefs: w.beliefs.map(([s, ...b]) => [w.signs[s], ...b]), contested: w.contested.map(([s, ...b]) => [w.signs[s], ...b]) });
 test("held by two voices; the clue that changes it is written, with how sure, and the one that does not is only counted; one voice twice waits; voices that part are kept", () => {
-  const w = weighPlaces(both({ "k x p": 25, "k y q": 13, "k x": 24 })); assert.deepEqual(w.beliefs.map((b) => b.slice(0, 5)), [["k", null, "x", 196, 0.79], ["k", "q", "y", 52, 1]]); assert.ok(w.beliefs[1][5] > 10); assert.deepEqual([w.held, w.elsewhere, w.same], [1, 1, 1]);
-  assert.deepEqual(weighPlaces(both({ "k x": 5 }, ["one"])).beliefs, []); assert.deepEqual(weighPlaces([...both({ "k x": 5 }, ["one"]), ...both({ "k y": 5 }, ["two"])]).contested, [["k", null, ["x", "y"]]]);
+  const w = weighPlaces(both({ "k x p": 25, "k y q": 13, "k x": 24 })), b = named(w).beliefs; assert.deepEqual(b.map((b) => b.slice(0, 5)), [["k", null, "x", 196, 0.79], ["k", "q", "y", 52, 1]]); assert.ok(b[1][5] > 10); assert.ok(Object.keys(w.signs).every((s) => s.startsWith("sign:"))); assert.deepEqual([w.held, w.elsewhere, w.same], [1, 1, 1]);
+  assert.deepEqual(weighPlaces(both({ "k x": 5 }, ["one"])).beliefs, []); assert.deepEqual(named(weighPlaces([...both({ "k x": 5 }, ["one"]), ...both({ "k y": 5 }, ["two"])])).contested, [["k", null, ["x", "y"]]]);
 });
-test("two clues that speak of the same places are one; its company is named by what it is; and what she holds can be asked for", () => {
-  const w = weighPlaces(both({ "k x": 30, "k y q+n:lord": 13, "lord L": 20 })); assert.equal(w.elsewhere, 1); assert.equal(w.folded, 1); const b = w.beliefs.find((x) => x[1]); assert.equal(b[1], "n:L"); assert.equal(nameClue("f:nmod:poss:lord", new Map([["lord", "L"]])), "f:nmod:poss:L");
-  const say = meaningOf(w.beliefs); assert.equal(say("k", ["n:lord"]).ref, "y"); assert.equal(say("k", ["n:ox"]).ref, "x"); assert.equal(say("never"), null);
+test("a snapshot can be asked as she can: two clues of the same places are one, and company goes by what it is", () => {
+  const w = weighPlaces(both({ "k x": 30, "k y q+n:lord": 13, "lord L": 20 })); assert.deepEqual([w.elsewhere, w.folded], [1, 1]); assert.equal(w.beliefs.find((x) => x[1])[1], "n:L"); assert.equal(nameClue("f:nmod:poss:lord", new Map([["lord", "L"]])), "f:nmod:poss:L");
+  const say = meaningOf(w.beliefs, w.signs); assert.equal(say("k", ["n:lord"]).ref, "y"); assert.equal(say("k", ["n:ox"]).ref, "x"); assert.equal(say("never"), null);
 });
 test("where the clues say nothing, chance makes beliefs and the bar keeps them out", () => {
   let s = 5; const die = (n) => (s = (s * 48271) % 2147483647) % n, noise = both({}).map((f) => ({ ...f, rows: Array.from({ length: 1500 }, (_, i) => ({ w: `w${i % 6}`, is: die(40) < 21 ? "x" : "y", at: `${f.text}${i}`, p: `${f.voice}${f.text}${i}`, by: Array.from({ length: 6 }, () => `c${die(400)}`) })) })), w = weighPlaces(noise); assert.ok(w.chance > 20, String(w.chance)); assert.ok(w.elsewhere <= 2, String(w.elsewhere)); assert.ok(Math.abs(unlikely(5, 5, 0.1) - 5) < 1e-9);

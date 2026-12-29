@@ -1,0 +1,17 @@
+// a belief is folded when asked: more places change it, what is learned here is told apart from the baseline, and her own beliefs never count
+import test from "node:test"; import assert from "node:assert/strict"; import { mind } from "./believe.mjs";
+const swapsOf = (files, [a, b]) => { const at = files.map((f) => { const m = new Map(); for (const r of f.rows) { const k = `${r.p} ${r.is}`; m.set(k, m.has(k) ? null : r); } return m; }), S = new Map(); for (const [k, x] of at[0]) { const y = at[1].get(k); if (!x || !y) continue; const key = JSON.stringify([x.is, x.w, y.w]); if (!S.has(key)) S.set(key, {}); const t = x.p.split(".")[0]; S.get(key)[t] = (S.get(key)[t] ?? 0) + 1; } return { swaps: [...S].map(([k, t]) => [...JSON.parse(k), t]) }; };
+// texts t1.. of two hands over the same passages: [word, original, clues, how many a text]
+const texts = (names, spec, voices = ["one", "two"]) => voices.flatMap((voice) => names.map((text) => { let i = 0; return { voice, text: `${voice}/${text}`, sources: [voice], rows: spec.flatMap(([w, is, by, n]) => Array.from({ length: n }, () => { i++; return { w, is, by, p: `${text}.${i}`, at: `${text}.${i}`, ...(voice === "one" ? { o: `${text}.${i}o` } : {}) }; })) }; }));
+const SPEC = [["k", "x", [], 25], ["k", "y", ["n:lord", "q"], 12], ["lord", "L", [], 20]], base = { name: "baseline", files: texts(["a", "b"], SPEC) };
+test("asked for one word: what it commonly is, and where it is another, its company named by what that is", () => {
+  const m = mind({ layers: [base], swapsOf }), b = m.believe("k"), L = m.referentsOf("L")[0].id; assert.equal(b.common.places, 100); assert.deepEqual(b.common.from, { baseline: 100 }); assert.equal(b.elsewhere.length, 1); assert.equal(b.elsewhere[0].clue, `n:${L}`); assert.equal(b.folded, 1); assert.equal(m.meaning("k", ["n:lord"]).ref, m.referentsOf("y")[0].id); assert.equal(m.meaning("k").ref, b.common.ref); assert.equal(m.meaning("never"), null); assert.match(b.sign, /^sign:/);
+});
+test("more lines change the figures and no id; what came from this device is said; without it all is as before", () => {
+  const device = { name: "device", files: texts(["0"], [["k", "x", [], 10], ["k", "y", ["n:lord"], 5], ["lord", "L", [], 3]]) }, was = mind({ layers: [base], swapsOf }), now = mind({ layers: [base, device], swapsOf }), a = was.believe("k"), b = now.believe("k");
+  assert.equal(b.common.places, 120); assert.deepEqual(b.common.from, { baseline: 100, device: 20 }); assert.deepEqual([b.sign, b.common.ref, b.elsewhere[0].ref], [a.sign, a.common.ref, a.elsewhere[0].ref]); assert.deepEqual(mind({ layers: [base, { ...device, files: [] }], swapsOf }).believe("k"), a);
+});
+test("enough met here changes the belief here, and the baseline still says what it said", () => { const device = { name: "device", files: texts(["c", "d", "e"], [["k", "y", [], 60]]) }; const a = mind({ layers: [base], swapsOf }), b = mind({ layers: [base, device], swapsOf }); assert.notEqual(b.believe("k").common.ref, a.believe("k").common.ref); assert.equal(b.believe("k").common.ref, a.referentsOf("y")[0].id); });
+test("for whom: one voice trusted alone makes no belief; a third that hardly has the word unmakes none", () => {
+  assert.equal(mind({ layers: [base], swapsOf, trusting: (s) => s !== "two" }).believe("k").common, null); const third = { name: "device", files: texts(["a"], [["k", "x", [], 1]], ["three"]) }; assert.equal(mind({ layers: [base, third], swapsOf }).believe("k").common.places, 101);
+});
