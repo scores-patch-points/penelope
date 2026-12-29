@@ -4,11 +4,12 @@
 // compared with a word here. Referents of different works are not touched: that is penelope.standing's.
 // WHO IS SPEAKING is the sign no other referent can give: the saying names its speaker, and the reader says of each word its person and number and whether it is quoted. Outside a quotation, a word for one speaker
 // ("I") is the one that speaker's earlier such words are on; their first stands on its own, whoever the weights liked; and "you" is never the one saying it. A word that says no number of the one meant ("my") goes by
-// the weights. Measured on marked texts never learned from (English GUM, 79 documents): joins right 63.3 to 74.8%, 70.0 to 76.8% and, one voice only, 82.6 to 85.6%, with more right ones each time. Tried and refused:
+// the weights. Measured on marked texts never learned from (English GUM, 79 documents): joins right 66.1 to 77.6%, 74.0 to 80.1% and, one voice only, 84.6 to 87.4%, with more right ones each time. Tried and refused:
 // taking the winner away to see whether the word would settle on somebody else, and refusing every clash of person, gender or number.
 //   penelope.talk_referents (REC·Figure)  { source, saying, table, speaker, voices: { speaker: referent of their "I" }, referents: { new place: referent id }, held: [{ mention, referent, share, by? }], firmer, gaps }   resting on the earlier ones it joins to
 // GUESSES, AND A FIRMER SET. The reader's weights lean towards joining (`dare`). `referents` are her guesses and keep that lean. `firmer` { voices, referents, held } is a second set, kept beside them and joined
-// only among itself, over the same beliefs with the lean taken out (the reader's `undared`): nearer the truth and still wrong about one time in seven (unopened English texts: guesses 78.0% right, firmer 85.8%, a fifth of the right ones lost; German, never learned from: 68.3 and 77.5%), so not a certainty. Null where the reader did not say what it is without the lean, or did not for an earlier saying.
+// only among itself, over the same beliefs with the lean taken out (the reader's `undared`): nearer the truth in most texts and still wrong about one time in eight (unopened English texts: guesses 80.5% right, firmer 87.5%, a fifth of the right ones lost; German, never learned from: 74.2 and 82.0%;
+// Turkish, nine texts: 88.8 and 84.6%, worse), so not a certainty. Null where the reader did not say what it is without the lean, or did not for an earlier saying.
 // TYPED GAPS: a speaker who was named before they first say "I" is not tied to that name; a talk where one asker's door is used by two people is heard as one speaker; an earlier join is not revised by what is said later. What is offered to a word is what the reader listed. With no weights on the log, each mention stands on its own.
 import { idOf, layerIn } from "./entity.mjs";
 export const KIND = "penelope.talk_referents", CELL = "REC·Figure", NO_WEIGHTS = "what_the_new_words_point_back_to_was_not_weighed";
