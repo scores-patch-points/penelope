@@ -103,7 +103,7 @@ export async function turned(rows, W) {
   const out = rows.map((r) => ({ ...r })); (await kernel()).Z.turnPersons(out, W.constructions); return { rows: out, gaps: [] };
 }
 /** standsFor(language, said, held) -> what a saying stands for by the dictionary's explanations, as nameless nodes (panini reader/organs/stands-for.mjs), looked for among what is handed in (stands-against.mjs); null where it is no entry */
-export const standsFor = (language, said, held) => { if (!ASK || !held.against.length) return null; const { P, h } = ASK; return ask("penelope.to_sense", { language, said, words: [], stands: P.putBlob(h, Buffer.from(JSON.stringify(held))) }).stands ?? null; };
+export const standsFor = (language, said, held, dative = []) => { if (!ASK || !held.against.length) return null; const { P, h } = ASK; return ask("penelope.to_sense", { language, said, words: [], ...(dative.length ? { dative } : {}), stands: P.putBlob(h, Buffer.from(JSON.stringify(held))) }).stands ?? null; };
 /** wordFor(language, said) -> what the reader's dictionary says the saying is, and the words this language has for a move of hers. Off the log only */
 export const wordFor = (language, said) => (ASK ? ask("penelope.to_word_for", { language, said }) : { gap: "no_reply_words", language });
 

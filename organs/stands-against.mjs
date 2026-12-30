@@ -24,6 +24,8 @@ export function standsAgainst(clauses, { forbids = [], articleOf = (id) => id } 
   const order = new Map(clauses.map((c, i) => [c.id, i])); return gather([...kept, ...also.filter((h) => words.has(h.word))].sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9)), { slot: "against" });
 }
 export const given = (clauses) => gather(clauses.filter((c) => c.polarity === "affirm" && c.made?.who.length).flatMap((c) => c.made.with.filter((p) => !p.by && p.pos === "ADJ").flatMap((p) => p.any.map((x) => ({ word: x.word, id: c.id })))), { slot: "given" });
+/** WHAT EVERYBODY HAS A RIGHT TO, by the texts' own clauses ("everyone has the right to life"): given too, and `right` on it, for whoever looks for what is wished gone from somebody ("death to ...": the cessation of life) */
+export const rights = (clauses) => gather(clauses.filter((c) => c.polarity === "affirm" && c.made).flatMap((c) => c.made.with.flatMap((p) => p.any).filter((x) => x.word === "right").flatMap((x) => x.of.filter((o) => o.by === "to").flatMap((o) => o.any.filter((y) => y.pos === "NOUN" && !y.of.length).map((y) => ({ word: y.word, id: c.id }))))), { slot: "right" }).map((n) => ({ ...n, right: true }));
 /** every clause of every text learnt here, read in English, each under its demand's id */
 export function clausesHeld(entries) {
   const gone = P.takenBack(entries), last = new Map(); for (const e of entries) if (["core_read", "demands_read"].includes(e.kind) && e.by === "penelope" && (e.body.language ?? "eng") === "eng" && !gone.has(e.id)) last.set(e.body.text ?? "udhr", e);
@@ -35,4 +37,4 @@ export const articleOf = (id) => { const d = id.startsWith("udhr:") && P.firstDe
 /** the same, once for a log's newest reading of the texts */
 let last = null; export const heldFor = (entries) => { const at = entries.findLast((e) => ["core_read", "demands_read"].includes(e.kind) && e.by === "penelope")?.id ?? null; if (!last || last.at !== at) last = { at, held: heldAgainst(entries) }; return last.held; };
 /** all of it, off a log */
-export const heldAgainst = (entries) => { const C = clausesHeld(entries); return { against: standsAgainst(C, { forbids: forbidsHeld(), articleOf }), given: given(C) }; };
+export const heldAgainst = (entries) => { const C = clausesHeld(entries); return { against: standsAgainst(C, { forbids: forbidsHeld(), articleOf }), given: [...given(C), ...rights(C)] }; };
