@@ -74,7 +74,7 @@ function ownRecord(h, S, saying) {
 function awaitsSense(h, S, { saying, language }) {
   if (language === "eng" || language === "und") return false;
   const obs = S.observations(), records = blob(h, S.whole.body.records, "the records of the saying"), words = [...new Set(obs.flatMap((o, n) => ownedOfHers(records[n])))].sort(); if (!words.length) return false;
-  const ask = S.all.find((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && !e.body.sorts && !e.body.stands), got = ask && S.all.find((e) => e.kind === "panini.senses" && e.body.ask === ask.id);
+  const ask = S.all.find((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && !e.body.sorts && !e.body.stands && !e.body.meaning), got = ask && S.all.find((e) => e.kind === "panini.senses" && e.body.ask === ask.id);
   if (!got) { if (!ask) { declare(h); P.weave(h, { cell: KINDS["penelope.to_sense"], kind: "penelope.to_sense", addr: `to_sense:${saying}`, of: [saying], body: { saying, language, words } }); } return true; }
   if (got.body.refused) return false;
   const senses = blob(h, got.body.senses, "what the dictionary said"), all = (w) => [...(senses[w] ?? []), ...(senses[w] ?? []).flatMap((x) => x.of ?? []).flatMap((b) => senses[String(b).toLowerCase()] ?? [])];

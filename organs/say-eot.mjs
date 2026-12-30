@@ -103,7 +103,9 @@ export async function turned(rows, W) {
   const out = rows.map((r) => ({ ...r })); (await kernel()).Z.turnPersons(out, W.constructions); return { rows: out, gaps: [] };
 }
 /** standsFor(language, said, held) -> what a saying stands for by the dictionary's explanations, as nameless nodes (panini reader/organs/stands-for.mjs), looked for among what is handed in (stands-against.mjs); null where it is no entry */
-export const standsFor = (language, said, held, dative = []) => { if (!ASK || !held.against.length) return null; const { P, h } = ASK; return ask("penelope.to_sense", { language, said, words: [], ...(dative.length ? { dative } : {}), stands: P.putBlob(h, Buffer.from(JSON.stringify(held))) }).stands ?? null; };
+export const standsFor = (language, said, held, { dative = [], wished = [] } = {}) => { if (!ASK || !held.against.length) return null; const { P, h } = ASK; return ask("penelope.to_sense", { language, said, words: [], ...(dative.length ? { dative } : {}), ...(wished.length ? { wished } : {}), stands: P.putBlob(h, Buffer.from(JSON.stringify(held))) }).stands ?? null; };
+/** sensesOf(language, words) -> { senses } the dictionary's of each, by the reader's answer on the log */
+export const sensesOf = (language, words) => { if (!ASK) return null; const { P, h } = ASK, a = ask("penelope.to_sense", { language, words, meaning: true }); return a.senses ? JSON.parse(P.getBlob(h, a.senses).toString("utf8")) : null; };
 /** wordFor(language, said) -> what the reader's dictionary says the saying is, and the words this language has for a move of hers. Off the log only */
 export const wordFor = (language, said) => (ASK ? ask("penelope.to_word_for", { language, said }) : { gap: "no_reply_words", language });
 
