@@ -37,3 +37,9 @@ test("round 2: her record becomes one proposition a field, and a field not hande
   assert.equal(p[1].rows.at(-1).lemma, "2026-12-24"); assert.equal(p[2].rows[2].lemma, "2"); assert.ok(p[3].rows[4].feats.includes("Number=Sing"));
   assert.deepEqual(propositionsOfHerself({ parts: {}, met: null }), []); for (const x of p) assert.equal(x.rows.filter((r) => r.head === 0).length, 1);
 });
+test("what she can help with: the asking word in front, its case word left behind, and the one asking the one it is for", () => {
+  const help = (more = []) => R([n("w", "what", "PRON", { PronType: "Int" }), n("y", "you", "PRON", YOU), n("d", "help", "VERB"), n("i", "I", "PRON", { Person: "1", PronType: "Prs" }), n("p", "with", "ADP"), ...more.map((x) => x[0])], "d", [{ from: "d", to: "w", rel: "obl" }, { from: "d", to: "y", rel: "nsubj", karaka: "kartṛ" }, { from: "d", to: "i", rel: "obj", karaka: "karman" }, { from: "d", to: "p", rel: "obl" }, ...more.map((x) => x[1])]);
+  assert.equal(signsOfHerself(help()).asks, "doing");
+  assert.equal(signsOfHerself(help([[n("t", "yesterday", "NOUN"), { from: "d", to: "t", rel: "obl" }]])).asks, null, "a doing with more to it is about that");
+  assert.equal(signsOfHerself(R([n("w", "what", "PRON", { PronType: "Int" }), n("y", "you", "PRON", YOU), n("d", "look", "VERB"), n("p", "at", "ADP")], "d", [{ from: "d", to: "w", rel: "obl" }, { from: "d", to: "y", rel: "nsubj", karaka: "kartṛ" }, { from: "d", to: "p", rel: "obl" }])).asks, null, "what are you looking at");
+});

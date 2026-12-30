@@ -43,6 +43,10 @@ export function signsOfHerself(record, { field = (lemma) => namesField(lemma, "e
   if (addressed && asker && !rest.length && !obj && ((you(head) && s === asker) || (head === asker && you(s)))) signs.push("asks_being");
   const forAsker = (a) => { const x = node.get(a.to); return x.upos === "PRON" && feat(x, "Person") === "1" && feat(x, "PronType") === "Prs"; }; // "what could you do for me": the one asking, as the one it is done for, adds nothing to what is asked
   if (addressed && asker && you(s) && o === asker && ["VERB", "AUX"].includes(head.upos) && rest.every(forAsker)) signs.push("asks_doing");
+  //   asks_help  the same, with the asking word put in front and its case word left behind, and the one asking the one it is done for ("what can you help me with"). The reader hangs such an asking word
+  //              on the doing by whatever relation it has left, so only that it hangs there is asked. Without the one asking in it ("what are you looking at") nothing is taken to be asked of what she does
+  const leftBehind = (a) => { const x = node.get(a.to); return x.upos === "ADP" && !m.arcs.some((b) => b.from === x.key); }, others0 = out.filter((a) => a !== subj && node.get(a.to).upos !== "PUNCT" && node.get(a.to) !== asker);
+  if (!signs.includes("asks_doing") && addressed && asker && asker !== s && asker !== head && you(s) && head.upos === "VERB" && others0.some(leftBehind) && others0.some(forAsker) && others0.every((a) => leftBehind(a) || forAsker(a))) signs.push("asks_help");
   // ROUND 2, the same two questions in other shapes, still by structure and feature alone:
   //   asks_able     a quality (ADJ) is said of the addressed one, a doing hangs open under that quality (xcomp, no finite form), and the asking word is joined to the quality
   //                 from either side ("what are you able to do", "what are you willing to do")                                                   -> what she DOES
@@ -65,7 +69,7 @@ export function signsOfHerself(record, { field = (lemma) => namesField(lemma, "e
   const asked = all.find(asksBy) ?? null;
   if (past && head.upos === "VERB" && mine(subjOf(head)) && asked && out.some((a) => a.to === asked.key && !/nsubj/.test(a.rel))) { const other = out.map((a) => node.get(a.to)).filter((n) => n !== asked && n !== subjOf(head) && !["ADV", "INTJ", "PART", "AUX", "PUNCT"].includes(n.upos));
     if (other.length === 1 && other.every(you)) return { asks: "told", signs: [...signs, "asks_told"] }; }
-  const being = signs.includes("asks_being") || signs.includes("tell_of_self"), doing = signs.includes("asks_doing") || signs.includes("asks_able");
+  const being = signs.includes("asks_being") || signs.includes("tell_of_self"), doing = signs.includes("asks_doing") || signs.includes("asks_help") || signs.includes("asks_able");
   return { asks: being !== doing ? (being ? "being" : "doing") : null, signs };
 }
 
