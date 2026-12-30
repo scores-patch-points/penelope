@@ -96,6 +96,14 @@ export function compose({ subj = [], pred, obj = [], aux = [], neg = [] }) {
 const featOf = (row, name) => String(row?.feats ?? "").split("|").map((kv) => kv.split("=")).find((x) => x[0] === name)?.[1] ?? null;
 const rowsOfRecord = (rec) => rec.surface.lines.map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".") && c[0][0] !== "#").map((c) => ({ id: +c[0], form: c[1], lemma: c[2], upos: c[3], xpos: c[4], feats: c[5], head: +c[6], deprel: c[7] }));
 
+/** deny(rows, C, code) -> gaps: the clause is denied the way this language usually denies one (its measured constructions). Rows are added in place */
+export function deny(rows, C, code = null) {
+  const D = C?.deny, base = (r) => String(r.deprel).split(":")[0], Pn = rows.find((r) => r.deprel === "root" || r.head === 0), kids = rows.filter((r) => r.head === Pn.id); if (!D) return [{ gap: "no_denial_measured", language: code }];
+  const carried = kids.some((k) => ["aux", "cop"].includes(base(k)));
+  if (Pn.upos === "VERB" && !carried && D.support && featOf(Pn, "VerbForm") === "Fin") { rows.push({ id: rows.length + 1, form: D.support.lemma, lemma: D.support.lemma, upos: "AUX", xpos: "_", feats: Pn.feats, head: Pn.id, deprel: "aux" }); Pn.feats = D.support.verbFeats || "_"; }
+  for (const w of D.words) rows.push({ id: rows.length + 1, form: w.lemma, lemma: w.lemma, upos: w.upos, xpos: "_", feats: w.feats || "_", head: Pn.id, deprel: w.deprel }); return [];
+}
+
 /** saidOf(rule, fact, W) -> { rows, gaps }: A RULE'S PREDICATE SAID OF THE ONE A FACT IS ABOUT, as one new clause (every man is mortal + Socrates is a man -> Socrates is mortal).
  *  The rule's subject is taken out and the fact's subject put in its place. What the language then requires is taken from its grammar's MEASURED constructions (the reader's
  *  kernel learnConstructions), never typed here: the words that agree with the new subject are given the features they usually carry beside such a subject; a denial that
@@ -128,11 +136,7 @@ export async function saidOf(rule, fact, W) {
   if (P.upos === "NOUN" && featOf(P, "Number") !== featOf({ feats: before.get(pred) }, "Number")) { const b = C.bare?.[featOf(P, "Number") ?? ""], has = rows.find((r) => r.head === pred && base(r) === "det");
     if (b && b.rate > 0.5 && !has && b.det) rows.push({ id: rows.length + 1, form: b.det.lemma, lemma: b.det.lemma, upos: b.det.upos, xpos: "_", feats: b.det.feats || "_", head: pred, deprel: "det" });
     else if (b && b.rate <= 0.5 && has) { const at = rows.indexOf(has); rows.splice(at, 1); const gone2 = has.id; for (const r of rows) { if (r.id > gone2) r.id -= 1; if (r.head > gone2) r.head -= 1; } } }
-  if (denied) { const D = C.deny, Pn = rows.find((r) => r.deprel === "root" || r.head === 0), kids = rows.filter((r) => r.head === Pn.id);
-    if (!D) gaps.push({ gap: "no_denial_measured", language: W.code });
-    else { const carried = kids.some((k) => ["aux", "cop"].includes(base(k)));
-      if (Pn.upos === "VERB" && !carried && D.support && featOf(Pn, "VerbForm") === "Fin") { rows.push({ id: rows.length + 1, form: D.support.lemma, lemma: D.support.lemma, upos: "AUX", xpos: "_", feats: Pn.feats, head: Pn.id, deprel: "aux" }); Pn.feats = D.support.verbFeats || "_"; }
-      for (const w of D.words) rows.push({ id: rows.length + 1, form: w.lemma, lemma: w.lemma, upos: w.upos, xpos: "_", feats: w.feats || "_", head: Pn.id, deprel: w.deprel }); } }
+  if (denied) gaps.push(...deny(rows, C, W.code));
   return { rows, gaps, changed };
 }
 
