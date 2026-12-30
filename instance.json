@@ -19,13 +19,17 @@
   "name": "penelope",
   "file": "organs/saying-step.mjs",
   "given": [
-   "KHORA_PRIORS_DIR"
+   "KHORA_PRIORS_DIR",
+   "CORE_TEXTS"
   ]
  },
  "standing": [
   {
    "name": "weighs",
    "file": "organs/asked-step.mjs",
+   "given": [
+    "CORE_TEXTS"
+   ],
    "answers": {
     ".to_weigh": "penelope.weighed"
    },

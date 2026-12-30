@@ -42,8 +42,8 @@ export function openStep({ P, dir }) {
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) { // run as a command, by whatever path
   const [dir, stay, more] = process.argv.slice(2), lib = process.env.PHAROS_LIB, refuse = (why) => { console.error(`refused: ${why}`); process.exit(2); };
   if (!dir || more || (stay && stay !== "--stay")) refuse("usage: node organs/asked-step.mjs <logdir> [--stay]"); if (!lib) refuse("set PHAROS_LIB to the log library's module: she holds no log library of her own");
-  let step; try { step = openStep({ P: await import(lib.startsWith("file:") ? lib : pathToFileURL(path.resolve(lib)).href), dir: path.resolve(dir) }); } catch (e) { refuse(said(e)); }
+  let step, L; try { L = await import(lib.startsWith("file:") ? lib : pathToFileURL(path.resolve(lib)).href); step = openStep({ P: L, dir: path.resolve(dir) }); } catch (e) { refuse(said(e)); }
   const input = fstatSync(0); if (stay && (input.isFIFO() || input.isSocket())) { process.stdin.resume(); process.stdin.on("end", () => process.exit(0)); }
   let n = step.answerAll(); console.log(JSON.stringify({ penelope: "weighed", answered: n }));
-  let idle = 0; while (stay) { await new Promise((r) => setTimeout(r, idle < 250 ? 10 : 200)); n = step.answerAll(); idle = n ? 0 : idle + 1; }
+  let idle = 0; while (stay) { await new Promise((r) => setTimeout(r, idle < 250 ? 10 : 200)); await L.giveWay?.(path.resolve(dir)); n = step.answerAll(); idle = n ? 0 : idle + 1; }
 }
