@@ -38,3 +38,7 @@ test("a question that is a greeting by definition, and nothing more, is a greeti
   assert.equal(greets({ ...q, answer: { follows: true } }, W({ whole: true })), false, "what was told answers it"); assert.equal(greets({ ...q, herself: { gives: { can: "x" } } }, W({ whole: true })), false, "her record answers it"); assert.equal(greets(q, { gap: "no_reply_words" }), false);
   const say = (text, act) => moveOf({ toHer: ["defined_greeting"], text, act }, W({ whole: true })).text; assert.equal(say("miru s?", "question"), "miru sa?"); assert.equal(say("¿Miru sa?", "question"), "¿Miru sa?"); assert.equal(say("Miru sa?", "statement"), "Miru sa"); assert.equal(say("¡Miru sa!", "statement"), "¡Miru sa!");
 });
+test("something said of nothing, no greeting and no call: she says she did not make it out, in this language's word, plainly, and never that she sees", async () => {
+  const { moveOf } = await import("./meant.mjs"), W = { hears: null, says: { missed: { word: "blik norrel", gloss: "I don't understand" }, taken: { word: "ach", gloss: "I see" } } }, x = (text, toHer) => ({ act: "statement", text, toHer });
+  assert.equal(moveOf(x("Gorp of murl", ["nothing_predicated"]), W).text, "Blik norrel"); assert.equal(moveOf(x("Gorp murl!", ["nothing_predicated"]), W).text, "Blik norrel"); assert.equal(moveOf(x("gorp", ["bare_word"]), W).text, "blik norrel");
+  assert.equal(moveOf(x("Gorp trods you.", ["to_you"]), W).gap, "no_word_for_move"); assert.equal(moveOf(x("Gorp of murl", ["nothing_predicated"]), { hears: null, says: {} }).gap, "no_word_for_move"); });

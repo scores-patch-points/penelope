@@ -39,10 +39,11 @@ export const greets = (x, W) => !!(W?.hears?.whole && ["greeting", "leaving"].in
  *  mark where theirs has one. W: panini.word_for */
 export function moveOf(x, W) {
   if (!W || W.gap) return W ?? { gap: "no_reply_words" }; const said = String(x.text ?? "").trim(), first = said.match(/\p{L}/u)?.[0] ?? "", stop = said.match(/[^\p{L}\p{M}\p{N}\s'’)\]»”"]$/u)?.[0] ?? ""; // regex-ok: a letter and a mark of any script
-  const move = x.toHer ? W.hears?.is ?? null : "taken", word = !move ? null : move === "thanks" ? W.says?.thanked?.word : move === "taken" ? W.says?.taken?.word : W.hears.words; if (!word) return { gap: "no_word_for_move", move };
+  // something said of nothing, that is no greeting, thanks or leaving and no call she can follow: she did not make out what it is said for, and says so (never "I see": it may be a slogan she does not know)
+  const move = x.toHer ? W.hears?.is ?? (x.toHer.some((s) => s === "nothing_predicated" || s === "bare_word") ? "missed" : null) : "taken", word = !move ? null : move === "missed" ? W.says?.missed?.word : move === "thanks" ? W.says?.thanked?.word : move === "taken" ? W.says?.taken?.word : W.hears.words; if (!word) return { gap: "no_word_for_move", move };
   // a greeting that is a question by its form ("How are you?") is given back as one; a closing question mark is not kept on anything else. Where a script opens with a mark too, theirs opens hers
   const back = move === "greeting" && x.act !== undefined && x.act !== "statement", start = said.match(/^[¡¿]/u)?.[0] ?? ""; // regex-ok: a script's own opening mark
-  const cap = first && first !== first.toLowerCase() ? word[0].toUpperCase() + word.slice(1) : word; return { move, text: (back ? start : start.replace("¿", "")) + cap + (back ? stop : stop.replace(/[?？؟]/u, "")), gloss: move === "thanks" ? W.says.thanked.gloss : move === "taken" ? W.says.taken.gloss : W.hears.gloss };
+  const cap = first && first !== first.toLowerCase() ? word[0].toUpperCase() + word.slice(1) : word; return { move, text: (back ? start : move === "missed" ? "" : start.replace("¿", "")) + cap + (back ? stop : stop.replace(move === "missed" ? /[^.。।]/u : /[?？؟]/u, "")), gloss: move === "thanks" ? W.says.thanked.gloss : move === "taken" ? W.says.taken.gloss : move === "missed" ? W.says.missed.gloss : W.hears.gloss };
 }
 /** rowsFor(meant, C) → { rows, gaps }: the thing meant, as a clause of this language's own making */
 export function rowsFor(meant, C, code = null) {
