@@ -84,9 +84,9 @@ function awaitsSense(h, S, { saying, language }) {
 
 /** before a wrong is laid to anyone: what sort of thing each noun names that a demand she holds may have been broken against, asked of the reader (its dictionary). -> true while it has not answered; else what was touched is written */
 function awaitsSorts(h, S, saying) {
-  const only = new Set(S.observations().map((o) => o.id)), all = P.entries(h), asks = all.filter((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && e.body.sorts), got = (a) => all.find((e) => e.kind === "panini.senses" && e.body.ask === a.id); let waits = false; const sorts = {};
-  if (!all.some((e) => ["demand_crossed", "demand_near", "demand_asked"].includes(e.kind) && only.has(e.body.observation))) for (const [language, words] of Object.entries(sortsWanted(h, only))) { const a = asks.find((x) => x.body.language === language); if (!a) { declare(h); P.weave(h, { cell: KINDS["penelope.to_sense"], kind: "penelope.to_sense", addr: `to_sort:${saying}:${language}`, of: [saying], body: { saying, language, words, sorts: true } }); waits = true; } else if (!got(a)) waits = true; else sorts[language] = got(a).body.sorts ?? {}; }
-  if (waits) return true; noticeDemands(h, { only, sorts }); return false;
+  const only = new Set(S.observations().map((o) => o.id)), all = P.entries(h), asks = all.filter((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && e.body.sorts), got = (a) => all.find((e) => e.kind === "panini.senses" && e.body.ask === a.id); let waits = false; const sorts = {}, natures = {};
+  if (!all.some((e) => ["demand_crossed", "demand_near", "demand_asked"].includes(e.kind) && only.has(e.body.observation))) for (const [language, words] of Object.entries(sortsWanted(h, only))) { const a = asks.find((x) => x.body.language === language); if (!a) { declare(h); P.weave(h, { cell: KINDS["penelope.to_sense"], kind: "penelope.to_sense", addr: `to_sort:${saying}:${language}`, of: [saying], body: { saying, language, words, sorts: true } }); waits = true; } else if (!got(a)) waits = true; else { sorts[language] = got(a).body.sorts ?? {}; natures[language] = got(a).body.nature ?? {}; } }
+  if (waits) return true; noticeDemands(h, { only, sorts, natures }); return false;
 }
 
 /** weave: her half of the reasoning flow ON THIS SAID SAYING, read off the same log: from each `reason-path` janus laid, the reading she takes (`reason-reading`);

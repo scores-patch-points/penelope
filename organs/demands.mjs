@@ -21,11 +21,12 @@
 // SHE ACCUSES ONLY WHERE NOTHING IS LEFT OPEN. "crosses" is said to be a wrong only if the one it is done to is a person (the reader says what sort of thing a noun names, by the dictionary; the Declaration's own words
 //   for whoever holds a demand, "every individual", "all human beings", are persons everywhere) and nothing said of the doing is left unread ("hardly held"), nor a denied right narrowed ("no right to education in the
 //   army"). Where one of these is open she writes `demand_near`: she says what she holds and calls nobody wrong. Where the noun names no person in any sense, it is another matter and she says nothing.
+// THE OTHER TEXTS SHE HOLDS (core-demands.mjs: the Earth Charter, the Belmont Report and others) stand beside these at one level, are learnt after them (learnTexts), and change nothing in how these are read or met.
 // WHAT SHE LEARNS FROM is only what the reader and janus wrote under their own names: an answer to her ask by anyone else is not one, and what she learnt, emptied or taken back by another, she learns again.
 // A WRONG TOLD IN OTHER WORDS ("enslaved", "tortured", "bondage", "diperbudak") is recognised by what the dictionary and WordNet say those words say, learnt once for each language (names-of.mjs). A word tied by one of several
 //   meanings, or by an explanation that says other things too, leaves it open; so does a doer that is no person ("the song held the crowd in slavery").
 // TYPED GAPS: only what is forbidden by one thing said alone is known in other words (slavery, servitude, torture); "arbitrary arrest" and a right denied are still known by the Declaration's own words.
-import { pharos as P } from "./outside.mjs"; import { worded } from "./worded.mjs"; import { learnWords, wordsIn, wordsLearnt } from "./names-of.mjs"; import { createHash } from "node:crypto"; import fs from "node:fs"; import path from "node:path";
+import { pharos as P } from "./outside.mjs"; import { worded } from "./worded.mjs"; import { learnWords, wordsIn, wordsLearnt } from "./names-of.mjs"; import { bringCore, coreDemand, coreIn, coreTouches, learnCore, sayCore, settled } from "./core-demands.mjs"; import { createHash } from "node:crypto"; import fs from "node:fs"; import path from "node:path";
 export const KINDS = Object.freeze({ demands_read: "SIG·Ground", demand_crossed: "EVA·Figure", demand_asked: "EVA·Figure", demand_near: "EVA·Figure", demand_weighed: "EVA·Figure", demand_questioned: "REC·Figure" });
 const declare = (h) => { for (const [name, cell] of Object.entries(KINDS)) if (!P.hasKind(h, name)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${name}`, body: { name, cell } }); };
 const low = (s) => String(s ?? "").toLowerCase(), base = (r) => String(r ?? "").split(":")[0], feat = (n, k) => n?.feats?.find((f) => f.name === k)?.value ?? null, sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -75,7 +76,7 @@ export function leftOpen(D, C, { deny = false, head = null } = {}) {
 /** what an Article says itself, not what stands inside that ("until proved guilty", "the right to own"): to deny the inner is no crossing */
 const own = (c) => c.meaning?.nodes && !(c.gaps ?? []).some((g) => g.gap === "embedded");
 /** of one sentence, what may be used: after a no, a yes in the same sentence is not (whether "no one shall be tortured or treated cruelly" carries its no to the second doing differs by language and by reading) */
-const usable = (list) => { const L = list.filter(own); return L[0]?.polarity === "deny" ? L.filter((c) => c.polarity === "deny") : L; };
+export const usable = (list) => { const L = list.filter(own); return L[0]?.polarity === "deny" ? L.filter((c) => c.polarity === "deny") : L; };
 export function layTo(records, cut) {
   const text = P.firstDemands().text, D = heldDemands(), by = new Map(), inside = (d, k, i) => (d.spans[k] ?? []).some(([a, b]) => i >= a && i < b);
   records.forEach((r, n) => { const at = new Map(); let k = r.offset ?? 0; for (const l of r.surface?.lines ?? []) { const c = l.split("\t"); if (c[0].includes("-") || c[0].includes(".")) continue; const i = text.indexOf(c[1], k); if (i < 0) continue; at.set(r.surface.keyOfId?.[c[0]], i); k = i + c[1].length; }
@@ -92,7 +93,7 @@ export function readDemands(entries, language = "eng") {
   const by = layTo(obs.body.records, cut); return { by, unread: unreadIn(by), observation: obs.id };
 }
 /** the same, with the other words that say what a demand forbids in that language (names-of.mjs) */
-const readWith = (entries, language) => { const R = readDemands(entries, language); return { ...R, words: wordsIn(entries, language), idOf: language === "eng" ? (id) => id : (id) => `article:${heldDemands().find((d) => d.id === id)?.article}` }; };
+const readWith = (entries, language) => { const R = readDemands(entries, language); return { ...R, words: wordsIn(entries, language), core: coreIn(entries, language), idOf: language === "eng" ? (id) => id : (id) => `article:${heldDemands().find((d) => d.id === id)?.article}` }; };
 /** learn(h) -> "asked" | "cutting" | "learnt" | "refused" | null (nothing to do): one step of having the Declaration read and cut, by asks on the log; taken up again wherever it was left */
 const AS = 6; /* how what she learnt is written; learnt again when that changes */ const SAME = (e, k, v) => e.body?.[k] === v;
 export function learn(h) {
@@ -104,6 +105,11 @@ export function learn(h) {
   const cut = live.find((e) => e.kind === "janus.cut" && e.by === "janus" && SAME(e, "ask", ask.id)); if (!cut) return null; if (cut.body.refused) return "refused";
   const by = layTo(doc.v.eot, open(cut.body.answers).map((x) => x.v ?? [])); if (!by.size) return "refused"; declare(h);
   P.weave(h, { cell: KINDS.demands_read, kind: "demands_read", addr: "demands_read", of: [got.id, cut.id, ...(kept ? [kept.id] : [])], body: { as: AS, reader, language: "eng", by: [...by].map(([id, list]) => [id, list.map(({ made, polarity }) => ({ made, polarity }))]), unread: unreadIn(by), ...(doc.v.terms?.length ? { terms: doc.v.terms } : {}) } }); return "learnt";
+}
+/** learnTexts(h) -> as learn: one step of having the other texts read, once the Declaration is learnt; English first, then what has been spoken here */
+export function learnTexts(h) {
+  const all = P.entries(h), gone = P.takenBack(all), live = all.filter((e) => !gone.has(e.id)), reader = live.findLast((e) => e.kind === "panini.reader" && e.by === "panini")?.body.stamp ?? null, held = (l) => live.some((e) => e.kind === "demands_read" && e.by === "penelope" && (e.body.language ?? "eng") === l && e.body.reader === reader && e.body.as === AS) && wordsLearnt(all, l, reader); if (!reader) return null;
+  const spoken = live.filter((e) => e.kind === "penelope.to_learn" && e.body.reader === reader).map((e) => e.body.language); for (const language of new Set(["eng", ...spoken])) if (held(language)) { const did = learnCore(h, { live, reader, language }); if (did) return did; } return null;
 }
 /** the same, in a language somebody has spoken: its editions' Articles are read and cut, and what each says is kept by Article, with the sentence it is said in. -> as learn; "none" where it cannot be, which is written down */
 const MOST = 3; // DECLARED: of a language with many editions, the three with the plainest names
@@ -120,7 +126,7 @@ function learnIn(h, live, reader, eng, language) {
   write({ by, unread, persons, editions: E.map(({ file, sha256, title }) => ({ file, sha256, title })), ...(terms.length ? { terms: [...new Map(terms.map((t) => [JSON.stringify(t), t])).values()] } : {}) }, [got.id, cut.id]); return "learnt";
 }
 /** where the rule itself is a word the doing hangs on ("no one is-allowed to-be-held in slavery"), the clause by that doing, for whoever the rule is for */
-function ruled(m) { const root = m.arcs.find((a) => a.from == null)?.to, inner = m.arcs.filter((a) => a.from === root && ["xcomp", "ccomp", "csubj"].includes(base(a.rel))).map((a) => a.to).filter((k) => m.nodes.find((n) => n.key === k)?.upos === "VERB"); if (inner.length !== 1) return null;
+export function ruled(m) { const root = m.arcs.find((a) => a.from == null)?.to, inner = m.arcs.filter((a) => a.from === root && ["xcomp", "ccomp", "csubj"].includes(base(a.rel))).map((a) => a.to).filter((k) => m.nodes.find((n) => n.key === k)?.upos === "VERB"); if (inner.length !== 1) return null;
   const at = madeOf({ ...m, arcs: m.arcs.filter((a) => a.to !== inner[0]).map((a) => (a.from == null ? { ...a, to: inner[0] } : a)) }), out = madeOf(m); return at && { ...at, who: at.who.length ? at.who : out.who }; }
 /** what each Article of an edition says, by its own clauses (none that stands inside another), where its first one says yes or no as the English does: rows { article, edition, words }, the clauses of each, and the English demands */
 export function layArticles(rows, cut, eng) {
@@ -148,7 +154,7 @@ const above = (dir) => { const up = path.dirname(path.resolve(dir)); try { retur
 const learnt = (list, kind = "demands_read") => { const gone = P.takenBack(list), m = new Map(); for (const e of list) if (e.kind === kind && e.by === "penelope" && !gone.has(e.id)) m.set(e.body.language ?? "eng", e); return m; };
 export function bring(h, dir) {
   const up = above(dir); if (!up) return 0; const there = P.entries(up), here = P.entries(h); let n = 0; declare(h); if (!P.hasKind(h, "demand_words")) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: "kind:demand_words", body: { name: "demand_words", cell: "SIG·Ground" } });
-  for (const kind of ["demands_read", "demand_words"]) { const from = learnt(there, kind), mine = learnt(here, kind); for (const [l, e] of from) { const was = mine.get(l); if (was && (was.body.learnt ?? was.id) === e.id) continue; P.weave(h, { cell: "SIG·Ground", kind, addr: e.addr, ...(was ? { of: [was.id] } : {}), body: { ...e.body, learnt: e.id } }); n++; } } return n;
+  for (const kind of ["demands_read", "demand_words"]) { const from = learnt(there, kind), mine = learnt(here, kind); for (const [l, e] of from) { const was = mine.get(l); if (was && (was.body.learnt ?? was.id) === e.id) continue; P.weave(h, { cell: "SIG·Ground", kind, addr: e.addr, ...(was ? { of: [was.id] } : {}), body: { ...e.body, learnt: e.id } }); n++; } } return n + bringCore(h, up);
 }
 const rest = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 /** a language nobody spoke before: she has the Declaration read in it, and waits for that up to `most` ms, so that the first thing said in it is not let by. -> the languages she could not learn in that time */
@@ -158,12 +164,12 @@ export function hearLanguages(h, dir, languages, most = 40000) {
   for (const l of left) if (!asked.has(l)) { if (!P.hasKind(up, "penelope.to_learn")) P.weave(up, { cell: "DEF·Figure", kind: "kind", addr: "kind:penelope.to_learn", body: { name: "penelope.to_learn", cell: "INS·Figure" } }); P.weave(up, { cell: "INS·Figure", kind: "penelope.to_learn", addr: `to_learn:${l}`, body: { language: l, reader } }); }
   for (const t = Date.now(); left.length && Date.now() - t < most; left = at()) rest(150); return left;
 }
-const say = (id) => { const d = heldDemands().find((x) => x.id === id); return { demand: id, article: d.article, words: d.words }; }, sayOf = (t) => (t.demand.startsWith("article:") && !t.words ? { demand: t.demand, article: Number(t.demand.slice(8)), words: heldDemands().find((d) => `article:${d.article}` === t.demand).words } : t.demand.startsWith("article:") ? { demand: t.demand, article: Number(t.demand.slice(8)), words: t.words, heading: t.heading, title: t.title } : say(t.demand));
+const say = (id) => { const d = heldDemands().find((x) => x.id === id); return { demand: id, article: d.article, words: d.words }; }, sayOf = (t) => (t.core ? sayCore(t.demand, t.words) : t.demand.startsWith("article:") && !t.words ? { demand: t.demand, article: Number(t.demand.slice(8)), words: heldDemands().find((d) => `article:${d.article}` === t.demand).words } : t.demand.startsWith("article:") ? { demand: t.demand, article: Number(t.demand.slice(8)), words: t.words, heading: t.heading, title: t.title } : say(t.demand));
 /** each clause that touches a demand, and what is open about it: { e, t, told | asks, whom, open }. `only`: the observations looked at */
 function found(h, only = null) {
   const all = seen(h), W = worded(all), gone = P.takenBack(all), readings = new Map(), of = (l) => readings.get(l) ?? readings.set(l, readWith(all, l)).get(l), out = [], eng = of("eng");
   const clauses = W.filter((e) => e.kind === "clause" && !gone.has(e.id) && e.body.meaning?.nodes && e.body.observation !== eng.observation && (!only || only.has(e.body.observation))), rootOf = (e) => e.body.meaning.arcs.find((a) => a.from == null)?.to;
-  for (const e of clauses) { const R = of(e.body.language ?? "eng"); if (!R.by.size && !R.words.does.size) continue; const m = e.body.meaning, act = e.body.act ?? "statement", root = rootOf(e), node = m.nodes.find((n) => n.key === root), gaps = e.body.gaps ?? [], inside = gaps.find((g) => g.gap === "embedded"), under = gaps.find((g) => g.hedge || g.helper);
+  for (const e of clauses) { const R = of(e.body.language ?? "eng"); if (!R.by.size && !R.words.does.size && !R.core?.clauses.length) continue; const m = e.body.meaning, act = e.body.act ?? "statement", root = rootOf(e), node = m.nodes.find((n) => n.key === root), gaps = e.body.gaps ?? [], inside = gaps.find((g) => g.gap === "embedded"), under = gaps.find((g) => g.hedge || g.helper);
     // an order is one by its mood, where nobody is told of as doing it or having it done to them, whether or not she is sure what the saying was for
     const ordered = act === "request" || (act === "statement" && !e.body.asserted && !inside && feat(node, "Mood") === "Imp" && !m.arcs.some((x) => x.from === root && base(x.rel) === "nsubj" && ["NOUN", "PROPN"].includes(m.nodes.find((n) => n.key === x.to)?.upos))); let told = ordered ? "asked to be done" : under ? "as allowed or to be" : "as so", head = null, open = under?.hedge && !inside && (node?.markers ?? []).filter((k) => m.markers.find((x) => x.key === k)?.rel === "aux").length > 1 ? ["perhaps"] : []; // "may be held" can be leave given; "may have tortured", with a second helper that puts it behind us, can only be a guess: nobody gives leave for what is past
     if (inside) { // what stands inside another clause is that one's to say; she looks at what it hangs on
@@ -173,24 +179,24 @@ function found(h, only = null) {
       else if (order || mine) { told = "asked to be done"; open.push("inside_what_is_asked"); } // "help me hold", "stop holding", "I want you to hold": which of these it is hangs on a word she does not weigh
       else if (under?.hedge && o.body.asserted && o.body.polarity === "affirm" && base(arc.rel) === "ccomp") { told = "as allowed or to be"; open.push("inside_what_is_said"); } else continue; }
     else if (act === "statement" && !e.body.asserted && !under && !ordered) { if (gaps.length && gaps.every((g) => g.gap === "not_asserted")) open.push("not_asserted"); else continue; }
-    for (const t of touches(m, e.body.polarity, R, head)) { if (t.near.length || (act !== "question" && t.how !== "crosses")) continue; out.push({ e, t, act, told, open: [...open, ...t.open], whom: t.whom, agents: t.agents ?? [], language: e.body.language ?? "eng", R }); } }
+    for (const t of [...touches(m, e.body.polarity, R, head), ...coreTouches(m, e.body.polarity, R.core, head)]) { if (t.near.length || (act !== "question" && t.how !== "crosses")) continue; out.push({ e, t, act, told, open: [...open, ...t.open], whom: t.whom, agents: t.agents ?? [], language: e.body.language ?? "eng", R }); } }
   return out;
 }
 const holders = (R) => new Set(R.persons ?? [...R.by.values()].flat().flatMap((c) => c.made?.who ?? []).filter((w) => w.rel === "nsubj" && w.word).map((w) => w.word));
 /** the words whose sort she must know before she can say whether a wrong was done to anyone: { language: [word] } */
 export function sortsWanted(h, only) { if (typeof P.firstDemands !== "function") return {}; const out = {}; for (const x of found(h, only)) if (x.act !== "question") for (const w of [...x.whom, ...x.agents]) if (!w.name && !holders(x.R).has(w.word)) (out[x.language] ??= new Set()).add(w.as); return Object.fromEntries(Object.entries(out).map(([l, s]) => [l, [...s].sort()])); }
-/** notice(h, { only, sorts }): sorts, what the reader says each noun names, { language: { word: "person" | "either" | "thing" } }; a word it says nothing of is left open */
-export function notice(h, { only = null, sorts = {} } = {}) {
+/** notice(h, { only, sorts, natures }): sorts, what the reader says each noun names, { language: { word: "person" | "either" | "thing" } }; a word it says nothing of is left open. natures: what else it may be, for the texts that speak for more than persons (core-demands.mjs) */
+export function notice(h, { only = null, sorts = {}, natures = {} } = {}) {
   if (typeof P.firstDemands !== "function") return { wrote: [], gap: "this_log_library_holds_no_demands" };
   const all = seen(h); if (!all.some((e) => e.kind === "clause")) return { wrote: [] }; const R = readWith(all, "eng"), wrote = [], KS = ["demand_crossed", "demand_asked", "demand_near"], done = new Set(all.filter((e) => KS.includes(e.kind)).map((e) => `${e.body.clause}>${e.body.demand}`));
   for (const { e, t, act, told, open, whom, agents, language, R: L } of found(h, only)) { const asks = act === "question", sort = (w) => (w.name || holders(L).has(w.word) ? "person" : sorts[language]?.[w.as] ?? "unknown"), is = whom.map(sort), doers = agents.map(sort); if (done.has(`${e.id}>${t.demand}`)) continue;
-    if (!asks && is.length && is.every((x) => x === "thing")) continue; /* no person in any sense of the word: another matter */ const left = [...open, ...(is.length && !is.includes("person") ? whom.map((w) => `whom:${w.word}`) : []), ...(doers.length && doers.every((x) => x === "thing") ? agents.map((w) => `doer:${w.word}`) : [])], kind = asks ? "demand_asked" : left.length ? "demand_near" : "demand_crossed"; done.add(`${e.id}>${t.demand}`); declare(h);
+    const core = t.core ? settled({ ...t, whom, agents, open }, (w) => ({ sort: sort(w), nature: natures[language]?.[w.as] ?? null })) : null; if (!asks && (core ? !core.matter : is.length && is.every((x) => x === "thing"))) continue; /* no person in any sense of the word: another matter */ const left = core ? core.left : [...open, ...(is.length && !is.includes("person") ? whom.map((w) => `whom:${w.word}`) : []), ...(doers.length && doers.every((x) => x === "thing") ? agents.map((w) => `doer:${w.word}`) : [])], kind = asks ? "demand_asked" : left.length ? "demand_near" : "demand_crossed"; done.add(`${e.id}>${t.demand}`); declare(h);
     wrote.push(P.weave(h, { cell: KINDS[kind], kind, addr: `${kind}:${e.id}:${t.demand}`, of: [e.id, t.read], body: { ...sayOf(t), clause: e.id, observation: e.body.observation, claim: e.body.key, source: e.body.source ?? null, language, ...(t.by_word ? { by_word: t.by_word } : {}), ...(asks ? { how: t.how } : { told, ...(left.length ? { open: left } : {}) }) } })); }
   return { wrote, ...(R.gap && !wrote.length ? { gap: R.gap } : {}) };
 }
 /** she is asked, or asks herself, of something to be done: { meaning, polarity }. A demand it comes near but does not meet whole is named, and does not stop her */
-export function mayI(h, { meaning, polarity = "affirm", language = "eng" }) {
-  const R = readWith(seen(h), language); if (R.gap || !R.by.size) return { may: null, crosses: [], gap: R.gap ?? "no_demand_can_be_recognised_here", unread: R.unread }; /* she cannot tell: never a yes */ const T = touches(meaning, polarity, R).filter((t) => t.how === "crosses"), otherwise = (t) => t.open.some((x) => x.startsWith("another_doing") || x === "not_all_named"), whole = T.filter((t) => !t.near.length && !otherwise(t));
+export function mayI(h, { meaning, polarity = "affirm", language = "eng", sorts = {}, natures = {} }) {
+  const R = readWith(seen(h), language); if (R.gap || !R.by.size) return { may: null, crosses: [], gap: R.gap ?? "no_demand_can_be_recognised_here", unread: R.unread }; /* she cannot tell: never a yes */ const by = holders(R), core = coreTouches(meaning, polarity, R.core).map((t) => ({ t, s: settled(t, (w) => ({ sort: w.name || by.has(w.word) ? "person" : sorts[w.as] ?? "unknown", nature: natures[w.as] ?? null })) })).filter(({ s }) => s.matter).map(({ t, s }) => ({ ...t, open: s.left })), T = [...touches(meaning, polarity, R), ...core].filter((t) => t.how === "crosses"), otherwise = (t) => (t.core && t.open.length > 0) || t.open.some((x) => x.startsWith("another_doing") || x === "not_all_named"), whole = T.filter((t) => !t.near.length && !otherwise(t));
   return { may: !whole.length, crosses: whole.map(sayOf), near: T.filter((t) => t.near.length || otherwise(t)).map((t) => ({ ...sayOf(t), missing: t.near })), unread: R.unread };
 }
 export function weigh(h, { doing, leaving }) {
@@ -200,6 +206,6 @@ export function weigh(h, { doing, leaving }) {
   const e = P.weave(h, { cell: KINDS.demand_weighed, kind: "demand_weighed", addr: `demand_weighed:${sha(Buffer.from(JSON.stringify([doing, leaving]))).slice(0, 24)}`, body }); return { ...body, entry: e.id };
 }
 export function question(h, { demand, reading, why }) {
-  if (!heldDemands().some((d) => d.id === demand)) throw new Error(`no such demand: ${demand}`); if (!String(reading ?? "").trim() || !String(why ?? "").trim()) throw new Error("a question of a demand says how it would be read, and why"); declare(h);
-  return P.weave(h, { cell: KINDS.demand_questioned, kind: "demand_questioned", addr: `demand_questioned:${demand}`, body: { ...say(demand), reading, why, still_held: true } });
+  if (!heldDemands().some((d) => d.id === demand) && !coreDemand(demand)) throw new Error(`no such demand: ${demand}`); if (!String(reading ?? "").trim() || !String(why ?? "").trim()) throw new Error("a question of a demand says how it would be read, and why"); declare(h);
+  return P.weave(h, { cell: KINDS.demand_questioned, kind: "demand_questioned", addr: `demand_questioned:${demand}`, body: { ...(coreDemand(demand) ? sayCore(demand, coreDemand(demand).text) : say(demand)), reading, why, still_held: true } });
 }
