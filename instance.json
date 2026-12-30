@@ -26,6 +26,10 @@
   "reply": {
    "log": "penelope.phb",
    "kind": "penelope.said"
+  },
+  "inside": {
+   "log": "penelope.phb",
+   "kind": "penelope.inside"
   }
  },
  "offers": {

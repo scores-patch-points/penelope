@@ -1,4 +1,4 @@
-import test from "node:test"; import assert from "node:assert/strict"; import { callSignal, intoReply, saysTheSame } from "./signal-called.mjs";
+import test from "node:test"; import assert from "node:assert/strict"; import { callSignal, intoReply, saysTheSame } from "./signal-called.mjs"; import { words as inWords } from "../instance/words.mjs";
 const lang = (save, read, how = "backwards", language = "eng") => ({ what: `${language}: ${how}`, kind: "language", language, how, save, read, whole: true }), order = (save) => ({ what: "the one 5 ago", kind: "order", language: null, how: null, save, read: null, whole: false }), words = { language: "ind", save: -100 };
 test("a language is taken only with a lead over what reads otherwise", () => { assert.equal(callSignal({ guesses: [lang(90, "x"), lang(60, "y")], words, looked: 60 }).call, "reads"); assert.equal(callSignal({ guesses: [lang(29, "x"), lang(23, "y")], words, looked: 60 }).call, "something"); });
 test("two guesses that read the same are no rivals", () => { const c = callSignal({ guesses: [lang(90, "x"), lang(89, "x", "in places"), lang(20, "y")], words, looked: 60 }); assert.equal(c.call, "reads"); assert.equal(c.lead, 70); });
@@ -8,10 +8,19 @@ test("nothing is said to be there only when no guess helps, on a string long eno
 test("what reads as it stands is ordinary talk", () => assert.equal(callSignal({ guesses: [lang(40, "x", "as it stands")], words, looked: 60 }), null));
 test("a guess must beat the words too", () => assert.equal(callSignal({ guesses: [lang(25, "x")], words: { save: 20 }, looked: 60 }).call, "open"));
 test("the call stands for the saying in the reply, which is then no telling; what was answered stays, and an open call changes nothing", () => {
-  const told = { said: [{ act: "statement", asserted: true, text: "abc" }], read: [], gaps: [] }, called = { body: { saying: "s", signal: "g", call: "nothing", save: -3 } }, r = intoReply(told, called, "abc");
-  assert.deepEqual(r.said, [{ text: "abc", act: "data", asserted: false, signal: { call: "nothing", save: -3 } }]); assert.equal(told.said[0].asserted, true);
+  const told = { said: [{ act: "statement", asserted: true, text: "abc" }], read: [], gaps: [] }, called = { id: "c", body: { saying: "s", signal: "g", call: "nothing", save: -3 } }, r = intoReply(told, called, "abc");
+  assert.deepEqual(r.said, [{ text: "abc", act: "data", asserted: false, signal: { call: "nothing", save: -3, on_log: { saying: "s", found: "g", called: "c" } } }]); assert.equal(told.said[0].asserted, true);
   assert.equal(intoReply(told, { body: { call: "open" } }, "abc"), told); assert.equal(intoReply(told, null, "abc"), told); const sum = { said: [{ act: "request", text: "1 + 1", answer: { value: "2" } }] }; assert.equal(intoReply(sum, called, "1 + 1"), sum); });
 test("nearly all of a text read in places is the text read whole; where much of it is noise the part stands", () => {
   const part = { ...lang(95, "the money is under·e bridge", "in places"), whole: false }, whole = lang(80, "the money is under the bridge"); assert.equal(callSignal({ guesses: [part, whole], words, looked: 60 }).read, whole.read); assert.equal(callSignal({ guesses: [part, whole], words, looked: 60 }).save, 95);
   const half = { ...lang(95, "the money is un·", "in places"), whole: false }; assert.equal(callSignal({ guesses: [half, whole], words, looked: 60 }).read, half.read);
+});
+const go = { rule: "times", by: [2], next: [96, 192, 384], of: [3, 6, 12, 24, 48], save: 11.6, lead: 11.6 };
+test("a series set in a question is gone on with; one in a telling is left as told", () => {
+  const c = { id: "c", body: { saying: "s", signal: "g", ...callSignal({ series: go }) } }, asked = { said: [{ act: "question", text: "q" }] }, told = { said: [{ act: "statement", text: "t" }] }; assert.equal(c.body.call, "goes on"); assert.deepEqual(intoReply(asked, c, "q").said[0].signal.onward.next, go.next); assert.equal(intoReply(told, c, "t"), told); assert.equal(callSignal({ series: { ...go, lead: 1 } }), null);
+});
+test("the call carries how it is redone, and each call has words of its own", () => {
+  const key = { on: "gsv", order: "as written", letters: { g: "t", s: "h", v: "e" } }, c = callSignal({ guesses: [{ ...lang(90, "the"), redo: key, text: "the" }], words, looked: 60 }); assert.deepEqual(c.redo, key); assert.equal(c.text, "the");
+  const said = (signal, language = "eng") => inWords(Object.defineProperty({ said: [{ text: "x", act: "data", asserted: false, signal }], read: [], gaps: [] }, "language", { value: language }));
+  assert.match(said(c), /It reads as English: "the"/); assert.match(said({ call: "goes on", onward: go, save: 11 }), /2 times the one before.*96, 192, 384/); assert.match(said({ call: "nothing", save: -4 }), /nothing/); assert.match(said({ call: "something", kind: "order", save: 40, what: "x", repeats: { unit: "CAG", at: 2, times: 12 } }), /"CAG" comes 12 times in a row, from place 3/); assert.equal(said({ call: "goes on", onward: go, save: 11 }, "deu"), "→ 96, 192, 384");
 });

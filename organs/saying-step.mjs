@@ -28,7 +28,7 @@ import fs from "node:fs"; import path from "node:path"; import readline from "no
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself, namesField, ownedOfHers } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
 import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { notice as noticeDemands, bring as bringDemands, hearLanguages, sortsWanted } from "./demands.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs"; import { sayVoidSaid } from "./void-said.mjs"; import { holdTalk } from "./talk-referents.mjs";
-import { intoReply, noteSignal } from "./signal-called.mjs"; import * as U from "../kernel/undecided.mjs"; import * as TR from "../kernel/trail-rules.mjs";
+import { intoReply, noteInside, noteSignal } from "./signal-called.mjs"; import * as U from "../kernel/undecided.mjs"; import * as TR from "../kernel/trail-rules.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
 export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.present": "NUL·Figure", "penelope.to_sense": "DEF·Ground", "reason-reading": "EVA·Figure", "reason-collapse": "EVA·Figure", "reason-credit": "REC·Pattern", "reason-standing": "EVA·Pattern" });
 const reasonAt = (op, grain) => Object.freeze({ cell: `${op}·${grain}`, op, grain });
@@ -203,7 +203,7 @@ export async function fold({ dir, stage, saying }) {
         if (text) { recall = { text, at: o.at, source: c.body.source, whose: same.body.whose, saying: o.id }; break; } } }
     // WHAT WAS GATHERED TOWARDS WHAT THIS SAYING LEAVES OPEN (void-said.mjs), where nothing else answered that sentence: the words asked of, with the sayings gathered, as kept
     if (all.some((e) => e.kind === "janus.void")) gathered(sayVoidSaid({ P, dir, only: new Set(S.observations().map((o) => o.body.doc)) }), S, reply);
-    reply = intoReply(reply, noteSignal(P, h, saying), S.s.body.text); // what is no language's words is answered for what it is (signal-called.mjs)
+    const called = noteSignal(P, h, saying); noteInside(P, h, called); reply = intoReply(reply, called, S.s.body.text); // what is no language's words is answered for what it is (signal-called.mjs)
     declare(h); P.weave(h, { cell: KINDS["penelope.said"], kind: "penelope.said", addr: `said:${saying}`, of: [saying, ...(recall ? [same.id] : [])], body: { saying, ...JSON.parse(JSON.stringify(reply)), ...(recall ? { recall } : {}) } });
     return;
   }

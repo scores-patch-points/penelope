@@ -9,6 +9,7 @@ function unframed(r) {
   const L = [];
   for (const s of r.said) { const x = s.again ?? s, D = x.demands ?? [], held = () => { for (const d of D) L.push(`  ${d.told ? "≠" : "⚖"} «${d.words}» (${[d.title, d.heading].filter(Boolean).join(", ")})`); }; // a demand she holds, in the words of that language's own edition: ≠ told against it, ⚖ it bears on this
     if (D[0]?.told === "asked to be done") { L.push(`✗ «${x.text}»`); held(); continue; }
+    if (x.signal) { const g = x.signal; L.push(g.call === "nothing" ? `∅ «${x.text}»` : g.onward ? `→ ${g.onward.next.join(", ")}` : g.read ? `${g.language ? `${own(g.language)}: ` : ""}«${g.text ?? g.read}»` : g.repeats ? `«${g.repeats.unit}» × ${g.repeats.times}` : `? «${x.text}»`); continue; }
     if (x.clock) L.push(`${x.clock.value}.`);
     else if (x.count) L.push(`${x.count.value}.`);
     else if (x.answer?.value !== undefined) L.push(x.answer.value === "true" ? `✓ ${x.answer.expression}` : x.answer.value === "false" ? `✗ ${x.answer.expression}` : `${x.answer.expression} = ${x.answer.value}`);
@@ -23,6 +24,8 @@ function unframed(r) {
   if (!r.said.length) L.push(`${r.language ? `${own(r.language)} ` : ""}∅ ${[...new Set((r.read ?? []).map((g) => g.gap ?? g))].join(" ")}`);
   return L.join("\n");
 }
+// a rule janus found in a run of numbers (organs/signal.mjs onward), said in words
+const ruled = ({ rule, by }) => { const step = (d) => (d < 0 ? `${-d} less` : `${d} more`), k = parseInt(rule.replace("every ", ""), 10); return rule === "step" ? (by[0] ? `Each number is ${step(by[0])} than the one before.` : "Every number is the same.") : rule === "again" ? "Every number is the same." : rule === "times" ? `Each number is ${by[0]} times the one before.` : rule === "sum of two" ? "Each number is the sum of the two before it." : rule === "growing step" ? `The steps themselves change by ${by[0]} each time.` : rule.endsWith("by turns") ? `It is ${k} series taken by turns: ${by.map((d, i) => `number ${i + 1} goes on by ${d}`).join(", ")}.` : `The same ${k} numbers come over and over.`; };
 // A DEMAND SHE HOLDS (demands.mjs), said only where a saying touches one, in the Declaration's own words and with its name: whether what was told is so is another matter, and is said apart
 const demands = (s) => { const D = s.demands ?? []; if (!D.length) return []; const named = D.map((d) => `"${d.words}" (Universal Declaration of Human Rights, Article ${d.article})`).join("; ");
   return [D[0].asked ? `What I hold on that: ${named}.` : D[0].told === "asked to be done" ? `I will not help with that. I hold: ${named}.` : D[0].told === "as so" ? `  If it is so, it is a wrong. I hold: ${named}.` : `  I do not hold with that. I hold: ${named}.`]; };
@@ -31,6 +34,14 @@ export function words(r) {
   const L = [];
   const INTENT = { asks: "a question", tells: "something you are telling me", requests: "a request" };
   for (const s of r.said) {
+    // what is no language's words (organs/signal-called.mjs): what she takes it for, by how much, and never as something told
+    if (s.signal) { const g = s.signal, name = (l) => { try { return l.split("+").map((x) => new Intl.DisplayNames(["en"], { type: "language" }).of(new Intl.Locale(x.split(" ")[0]).language)).join(" and "); } catch { return l; } }, sure = Math.round(g.save);
+      if (g.call === "nothing") L.push("I found nothing in it. That may be because there is nothing, or because it is hidden in a way I do not know.");
+      else if (g.onward) { L.push(`${ruled(g.onward)} Next would come ${g.onward.next.join(", ")}.`); L.push("  That is the simplest rule I found that fits them all; another could fit too."); }
+      else if (g.repeats) { L.push(`"${g.repeats.unit}" comes ${g.repeats.times} times in a row, from place ${g.repeats.at + 1}.`); L.push(`  That is ${sure} bits better than chance.`); }
+      else if (g.call === "reads") { L.push(`It reads as ${name(g.language)}: "${g.text ?? g.read ?? ""}"`); L.push(`  How it was hidden: ${g.how}. That is ${sure} bits better than noise, and ${Math.round(g.lead)} better than my next guess.`); if (!g.whole) L.push("  Only part of it was hidden or could be read; I left out the rest."); else if (/stand for|several/.test(g.how)) L.push("  I worked out each letter for myself, so one here and there may be wrong."); if (g.text) L.push("  You can ask me about what it says."); } // regex-ok: janus's own names for how
+      else { L.push(g.kind === "language" ? `There is something in it, but I have not settled what. My best guess is ${name(g.language)}, ${g.how}${g.read ? `: "${g.read}"` : ""}.` : `It is not noise. What I found is an order: ${g.what}.`); L.push(`  That is ${sure} bits better than noise.`); }
+      continue; }
     if (s.took?.length) L.push(`I took ${s.took.map((x) => `"${x.from}" for "${x.to}"`).join(" and ")}.`);
     if (s.again) { L.push(`You ask about what I last answered ("${s.again.text}"). Here it is again, with all it rests on:`); for (const line of String(words({ said: [{ ...s.again, again: null }] })).split("\n")) L.push(`  ${line}`); continue; }
     // what she believes the saying is for, said whenever it does not rest on more than one sign
