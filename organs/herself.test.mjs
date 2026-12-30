@@ -45,3 +45,9 @@ test("what she can help with: the asking word in front, its case word left behin
   assert.equal(signsOfHerself(help([[n("t", "yesterday", "NOUN"), { from: "d", to: "t", rel: "obl" }]])).asks, null, "a doing with more to it is about that");
   assert.equal(signsOfHerself(R([n("w", "what", "PRON", { PronType: "Int" }), n("y", "you", "PRON", YOU), n("d", "look", "VERB"), n("p", "at", "ADP")], "d", [{ from: "d", to: "w", rel: "obl" }, { from: "d", to: "y", rel: "nsubj", karaka: "kartṛ" }, { from: "d", to: "p", rel: "obl" }])).asks, null, "what are you looking at");
 });
+import { ableTo } from "./herself.mjs";
+test("whether she can, and how a thing is given to her: her parts' own lines, and none that does not name what was asked", () => {
+  const can = "- Work a sum.\n- Read a simple cipher.", able = (thing, aux = {}) => { const r = R([n("y", "you", "PRON", YOU), n("d", "solve", "VERB"), n("t", thing, "NOUN")], "d", [{ from: "d", to: "y", rel: "nsubj", karaka: "kartṛ" }, { from: "d", to: "t", rel: "obj", karaka: "karman" }]); r.meaning.markers = [{ ...n("x", "can", "AUX", aux), rel: "aux", attachedTo: "d" }]; return r; };
+  assert.equal(signsOfHerself(able("cipher")).asks, "able"); assert.deepEqual(ableTo(able("cipher"), can), ["- Read a simple cipher."]); assert.deepEqual(ableTo(able("bird"), can), []); assert.equal(signsOfHerself(able("tea", { Mood: "Ind" })).asks, null, "do you solve");
+  assert.equal(signsOfHerself(R([n("h", "how", "ADV", { PronType: "Int" }), n("i", "I", "PRON", { Person: "1", PronType: "Prs" }), n("g", "give", "VERB"), n("y", "you", "PRON", YOU), n("p", "puzzle", "NOUN")], "g", [{ from: "g", to: "h", rel: "advmod" }, { from: "g", to: "i", rel: "nsubj", karaka: "kartṛ" }, { from: "g", to: "y", rel: "iobj" }, { from: "g", to: "p", rel: "obj", karaka: "karman" }])).asks, "how");
+});

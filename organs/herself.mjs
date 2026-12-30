@@ -32,12 +32,12 @@ export function ownedOfHers(record) {
   return (m.nodes ?? []).filter((n) => n.upos === "NOUN" && ((m.arcs ?? []).some((a) => a.from === n.key && yours(node.get(a.to))) || (m.markers ?? []).some((x) => x.attachedTo === n.key && yours(x)))).map((n) => n.lemma);
 }
 
-/** signsOfHerself(record, { field }) -> { asks: "being" | "doing" | "name" | "told" | null, signs: [string] }. `field(lemma)`: does this noun name the field of her record (namesField) */
+/** signsOfHerself(record, { field }) -> { asks: "being" | "doing" | "able" | "how" | "name" | "told" | null, signs: [string] }. `field(lemma)`: does this noun name the field of her record (namesField) */
 export function signsOfHerself(record, { field = (lemma) => namesField(lemma, "eng") } = {}) {
   const m = record?.meaning ?? { nodes: [], arcs: [], markers: [] }, node = new Map(m.nodes.map((n) => [n.key, n])), signs = [];
   const headKey = m.nodes.find((n) => !m.arcs.some((a) => a.to === n.key && a.from != null && node.has(a.from)))?.key ?? null, head = node.get(headKey) ?? null; if (!head) return { asks: null, signs };
   const out = m.arcs.filter((a) => a.from === headKey && node.has(a.to)), subj = out.find((a) => a.karaka === "kartṛ") ?? out.find((a) => base(a.rel) === "nsubj") ?? null, obj = out.find((a) => a.karaka === "karman") ?? out.find((a) => base(a.rel) === "obj") ?? null;
-  const you = (x) => x?.upos === "PRON" && feat(x, "Person") === "2" && feat(x, "PronType") === "Prs", asking = (x) => feat(x, "PronType") === "Int" || (feat(x, "PronType") === "Rel" && (x.key === headKey || out.some((a) => a.to === x.key)));
+  const you = (x) => x?.upos === "PRON" && feat(x, "Person") === "2" && feat(x, "PronType") === "Prs", asking = (x) => String(feat(x, "PronType") ?? "").split(",").includes("Int") || (feat(x, "PronType") === "Rel" && (x.key === headKey || out.some((a) => a.to === x.key)));
   const s = subj ? node.get(subj.to) : null, o = obj ? node.get(obj.to) : null, addressed = you(head) || you(s), asker = [head, ...out.map((a) => node.get(a.to))].find(asking) ?? null;
   if (addressed) signs.push("addressed_one"); if (asker) signs.push("asking_word");
   const rest = out.filter((a) => node.get(a.to).upos !== "PUNCT" && a !== subj && a !== obj);
@@ -49,12 +49,17 @@ export function signsOfHerself(record, { field = (lemma) => namesField(lemma, "e
   //              on the doing by whatever relation it has left, so only that it hangs there is asked. Without the one asking in it ("what are you looking at") nothing is taken to be asked of what she does
   const leftBehind = (a) => { const x = node.get(a.to); return x.upos === "ADP" && !m.arcs.some((b) => b.from === x.key); }, others0 = out.filter((a) => a !== subj && node.get(a.to).upos !== "PUNCT" && node.get(a.to) !== asker);
   if (!signs.includes("asks_doing") && addressed && asker && asker !== s && asker !== head && you(s) && head.upos === "VERB" && others0.some(leftBehind) && others0.some(forAsker) && others0.every((a) => leftBehind(a) || forAsker(a))) signs.push("asks_help");
+  //   asks_whether_able   no asking word; the one spoken to is the doer, a helper that writes no mood carries the doing ("can you solve ciphers", "could you do a sum"; "do you like" has a mood on its helper), and all else is things
+  //   asks_how_to_give    an asking adverb on the doing, the one asking the doer, the one spoken to the one it is done for or to ("how do I give you a puzzle")
+  const helper = (m.markers ?? []).filter((x) => x.attachedTo === headKey && base(x.rel) === "aux"), nominal = (a) => { const x = node.get(a.to); return ["NOUN", "PROPN"].includes(x.upos) || forAsker(a); }, isMine = (x) => x?.upos === "PRON" && feat(x, "Person") === "1" && feat(x, "PronType") === "Prs";
+  if (!asker && you(s) && head.upos === "VERB" && helper.length === 1 && !feat(helper[0], "Mood") && out.filter((a) => a !== subj && node.get(a.to).upos !== "PUNCT").every(nominal)) return { asks: "able", signs: [...signs, "asks_whether_able"] };
+  if (asker?.upos === "ADV" && isMine(s) && head.upos === "VERB" && out.some((a) => a !== subj && you(node.get(a.to)) && ["iobj", "obj", "obl"].includes(base(a.rel)))) return { asks: "how", signs: [...signs, "asks_how_to_give"] };
   // ROUND 2, the same two questions in other shapes, still by structure and feature alone:
   //   asks_able     a quality (ADJ) is said of the addressed one, a doing hangs open under that quality (xcomp, no finite form), and the asking word is joined to the quality
   //                 from either side ("what are you able to do", "what are you willing to do")                                                   -> what she DOES
   //   tell_of_self  the head is an order (Mood=Imp) and what it is about is the addressed one named back to herself (Person=2, Reflex=Yes); there is no asking word,
   //                 and nothing else but the one who is to be told (Person=1), who must be there                                                                   -> what she IS
-  const all = [...node.values()], subjOf = (n) => { const a = m.arcs.find((x) => x.from === n.key && node.has(x.to) && (x.karaka === "kartṛ" || base(x.rel) === "nsubj")); return a ? node.get(a.to) : null; }, anyAsk = all.find((x) => feat(x, "PronType") === "Int") ?? null;
+  const all = [...node.values()], subjOf = (n) => { const a = m.arcs.find((x) => x.from === n.key && node.has(x.to) && (x.karaka === "kartṛ" || base(x.rel) === "nsubj")); return a ? node.get(a.to) : null; }, anyAsk = all.find((x) => String(feat(x, "PronType") ?? "").split(",").includes("Int")) ?? null;
   const quality = all.find((n) => n.upos === "ADJ" && you(subjOf(n))) ?? null;
   if (quality && anyAsk) { const under = m.arcs.filter((a) => a.from === quality.key && node.has(a.to)), open = under.map((a) => node.get(a.to)).find((n) => n.upos === "VERB" && feat(n, "VerbForm") === "Inf") ?? null, joined = m.arcs.some((a) => (a.from === quality.key && a.to === anyAsk.key) || (a.from === anyAsk.key && a.to === quality.key));
     const others = all.filter((n) => ![quality, anyAsk, subjOf(quality), open].includes(n) && n.upos !== "PUNCT"); if (open && joined && !others.length && !m.arcs.some((a) => a.from === open.key && node.has(a.to))) { if (!signs.includes("addressed_one")) signs.push("addressed_one"); if (!signs.includes("asking_word")) signs.push("asking_word"); signs.push("asks_able"); } }
@@ -76,6 +81,13 @@ export function signsOfHerself(record, { field = (lemma) => namesField(lemma, "e
   return { asks: being !== doing ? (being ? "being" : "doing") : null, signs };
 }
 
+/** ableTo(record, can) -> the lines of what her parts say they can do that name a thing the saying names (or the doing, where it names no thing). DECLARED: a word of a line is the saying's when it is its base form,
+ *  or that with at most two letters more ("cipher", "ciphers"); so a language her parts did not write their lines in matches nothing, and she says what she can do and no more */
+export function ableTo(record, can) {
+  const m = record?.meaning ?? { nodes: [] }, of = (u) => (m.nodes ?? []).filter((n) => u.includes(n.upos)).map((n) => String(n.lemma).toLowerCase()), asked = of(["NOUN", "PROPN"]).length ? of(["NOUN", "PROPN"]) : of(["VERB"]);
+  return String(can ?? "").split("\n").filter((l) => { const w = l.toLowerCase().split(/[^\p{L}]+/u); return asked.length && asked.every((a) => w.some((x) => x.startsWith(a) && x.length <= a.length + 2)); }); // regex-ok: a line cut into words, in any script
+}
+
 /** noteHerself(P, h, { observation, record, own }) -> the entry woven on her log, or null when she does not take the saying as asked of her.
  *  own: { id, started, parts: { name: version }, can: string | null, met: number } — her record, handed in by the instance. */
 export function noteHerself(P, h, { observation, record, own = null, field }) {
@@ -83,7 +95,7 @@ export function noteHerself(P, h, { observation, record, own = null, field }) {
   for (const [kind, cell] of Object.entries(HERSELF_KINDS)) if (!P.hasKind(h, kind)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
   if (b.asks === "told" && !own?.before) return null; // nothing was said before this one: she does not take it as asked of her
   const asks = b.asks === "name" || b.asks === "version" ? "being" : b.asks, further = b.asks === "version" || b.signs.includes("asks_made"); // asked what she is: her name, and no more unless asked further
-  const gives = asks === "told" ? { told: own.before } : !own ? { gap: "her_record_was_not_handed_in" } : asks === "being" && !further ? { name: own.name ?? null } : asks === "being" ? { ...(own.name ? { name: own.name } : {}), id: own.id ?? null, started: own.started ?? null, ...(own.edition ? { edition: own.edition } : {}), parts: own.parts ?? {}, met: own.met ?? null } : own.can ? { can: own.can } : { gap: "what_her_door_can_do_was_not_handed_in" };
+  const gives = asks === "told" ? { told: own.before } : !own ? { gap: "her_record_was_not_handed_in" } : asks === "being" && !further ? { name: own.name ?? null } : asks === "being" ? { ...(own.name ? { name: own.name } : {}), id: own.id ?? null, started: own.started ?? null, ...(own.edition ? { edition: own.edition } : {}), parts: own.parts ?? {}, met: own.met ?? null } : own.can ? { can: own.can, ...(asks === "able" ? { able: ableTo(record, own.can) } : {}), ...(asks === "how" ? { how: own.how ?? null } : {}) } : { gap: "what_her_door_can_do_was_not_handed_in" };
   return P.weave(h, { cell: HERSELF_KINDS.of_herself, kind: "of_herself", addr: `of_herself:${observation}`, of: [observation], body: { observation, asks, signs: b.signs, gives } });
 }
 
