@@ -22,6 +22,22 @@
    "KHORA_PRIORS_DIR"
   ]
  },
+ "standing": [
+  {
+   "name": "weighs",
+   "file": "organs/asked-step.mjs",
+   "answers": {
+    ".to_weigh": "penelope.weighed"
+   },
+   "wakes": [
+    "panini.reader",
+    "panini.asked_read",
+    "janus.cut",
+    "penelope.to_learn"
+   ],
+   "rest": 30
+  }
+ ],
  "door": {
   "reply": {
    "log": "penelope.phb",
@@ -37,8 +53,8 @@
   "weigh.asked": "organs/asked-step.mjs"
  },
  "can": [
-   "Say what I rest an answer on, and when I have only your word for it.",
-   "Say when I do not know, and what stood in the way."
+  "Say what I rest an answer on, and when I have only your word for it.",
+  "Say when I do not know, and what stood in the way."
  ],
  "tests": [
   "organs"
