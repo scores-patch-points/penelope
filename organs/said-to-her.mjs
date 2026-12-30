@@ -18,7 +18,7 @@ const feat = (x, name) => x?.feats?.find((f) => f.name === name)?.value ?? null,
 export function signsSaidToHer(record) {
   const m = record?.meaning ?? { nodes: [], arcs: [], markers: [] }, words = m.nodes.filter((n) => n.upos !== "PUNCT"), all = [...words, ...(m.markers ?? [])], signs = []; if (!words.length) return { meets: false, signs };
   const asks = all.some((x) => ["Int", "Rel"].includes(feat(x, "PronType"))), finite = all.some((x) => feat(x, "VerbForm") === "Fin"), cop = (m.markers ?? []).some((x) => x.upos === "AUX" || base(x.rel) === "cop");
-  if (words.length === 1 && !asks) signs.push("bare_word");
+  if (words.length === 1 && !asks && !cop) signs.push("bare_word"); // with a copula one word is a claim whose subject the verb carries ("Estoy cansado.")
   if (!asks && !finite && !cop && words.length > 1) signs.push("nothing_predicated");
   const node = new Map(m.nodes.map((n) => [n.key, n])), you = (x) => x?.upos === "PRON" && feat(x, "Person") === "2" && feat(x, "PronType") === "Prs" && feat(x, "Reflex") !== "Yes"; // "tell me about yourself" speaks OF her, and is hers to answer another way (herself.mjs)
   const taken = m.arcs.some((a) => a.from != null && node.has(a.from) && you(node.get(a.to)) && (["karman", "sampradāna"].includes(a.karaka) || ["obj", "iobj"].includes(base(a.rel))));

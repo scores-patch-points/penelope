@@ -11,7 +11,9 @@ const cited = (d) => `${quoted(d.words)} (${d.title || d.heading ? [d.title, d.h
 const signal = (x) => { const g = x.signal; return g.call === "nothing" ? "∅" : g.onward ? `→ ${g.onward.next.join(", ")}` : g.read || g.text ? `${g.call === "reads" ? "" : "? "}${g.language ? `${g.language.split("+").map((l) => own(l.split(" ")[0])).join(" + ")}: ` : ""}${quoted(g.text ?? g.read)}` : g.repeats ? `${quoted(g.repeats.unit)} × ${g.repeats.times}` : `? ${quoted(x.text)}`; };
 export function words(r) {
   const L = [], english = r.language === undefined || r.language === "eng", asked = r.said.some((x) => x.act !== "statement" || x.again), once = new Set(), say = (t) => { if (t && !once.has(t)) { once.add(t); L.push(t); } }, rest = (ts) => { for (const t of new Set((ts ?? []).filter(Boolean))) L.push(`  - ${t}`); };
-  for (const s of r.said) { const x = s.again ?? s, why = !!s.again || !!x.reasons || !!s.reasons, D = x.demands ?? [];
+  // a word of taking-in is said once, and only where the saying gave her nothing else to say
+  const more = r.said.some((s) => s.now || s.own?.meant && !s.own.meant.taken || s.act !== "statement" || s.cannot?.length || s.demands?.length);
+  for (const s of r.said) { const x = s.again ?? s.now ?? s, why = !!s.again || !!x.reasons || !!s.reasons, D = x.demands ?? [];
     if (D[0]?.told === "asked to be done") { L.push(english ? `I will not help with that. I hold: ${D.map(cited).join("; ")}.` : `✗ ${D.map(cited).join("; ")}`); continue; }
     for (const w of x.whom ?? []) say(`${w.word} = ${w.said}${w.standing === "leaning" ? " ?" : ""}`);
     if (x.signal) say(signal(x));
@@ -22,7 +24,7 @@ export function words(r) {
     else if (x.herself && !x.herself.gives?.gap) { const g = x.herself.gives; say(g.told ? quoted(g.told) : x.herWords?.said?.length ? x.herWords.said.map((w) => w.text).join(" ") : g.able?.length ? g.able.join("\n") : g.how ? g.how : g.can ?? (g.name ? `${g.name}.` : "∅")); if (g.edition) L.push(`  ${g.edition}`); }
     else if (x.answer) { const a = x.answer, leans = a.asRule || a.method === "default" || a.dictionary || x.standing === "undermined" || x.toldAgainst?.length; say(x.concluded?.text ?? (a.follows ? "✓" : "✗")); if (why || leans) rest(a.rests);
       for (const d of a.dictionary ?? []) L.push(`  - ${d.from} → ${d.to}: ${quoted(d.gloss)} (Wiktionary)`); for (const t of [...(a.overridden ?? []), ...(a.setAside ?? [])]) L.push(`  ≠ ${quoted(t)}`); if (x.standing === "undermined") L.push(`  ≠ ${(x.toldAgainst ?? []).join(", ")}`.trimEnd()); }
-    else if (x.act === "statement" && x.asserted) { if (x.recalled) L.push(quoted(x.text)); else if (x.cannot?.length) { for (const set of x.cannot) L.push(`≠ ${set.map(quoted).join(" ")}`); } else if (!asked && !D.length) say(x.own?.text ?? (x.toHer ? "∅" : "✓")); }
+    else if (x.act === "statement" && x.asserted) { if (x.recalled) L.push(quoted(x.text)); else if (x.cannot?.length) { for (const set of x.cannot) L.push(`≠ ${set.map(quoted).join(" ")}`); } else if (!asked && !D.length && !(more && x.own?.meant?.taken !== undefined)) say(x.own?.text ?? (x.toHer ? "∅" : "✓")); }
     else { say(x.own?.text ?? "∅"); for (const set of [x.unanswered?.clash ?? []]) if (set.length) L.push(`≠ ${set.map(quoted).join(" ")}`); }
     if (D.length) L.push(`${D[0].told ? "≠" : "⚖"} ${D.map(cited).join("; ")}`); }
   if (!r.said.length) L.push("∅");

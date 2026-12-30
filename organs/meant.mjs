@@ -6,7 +6,11 @@
 //   { met: <entry id>, void: <id> }      an earlier void that stood open until this telling met it
 //   { stood: <entry id> }                this one told her the same before (the earlier clause)
 //   null                                 a telling that nothing was open for: she means nothing by it that is written yet, and does not say she did not know
-// NOT SEEN: a void this telling closes only by what follows from it (nothing says yet which earlier asking a new conclusion would answer).
+//   { answers: <inference id> }          an earlier question that stood open is answered now, by what follows from this telling with the rest: she gives that answer (said.mjs `now`)
+//   { taken: <clause id> }               told, with nothing open for it: it is taken in. The word is the one the dictionary defines so (the reader's panini.word_for)
+//   { heard: thanks | greeting | leaving }   a saying that claims nothing and asks nothing, known by the dictionary's definition of its words. Thanks are met by the word defined as the reply to them; a greeting or a
+//                                        leaving by the same, done back: her own doing of it, in the words this person chose for it
+// A language the dictionary gives no such word for is the typed gap `no_word_for_move`, and a sign stands.
 // HOW IT IS SAID is the language's: the doing the trees show people denying of themselves with a question as its object (the reader's constructions.open), its form for now or for before, the word for the one
 // speaking only where that language usually says it, and the denial as that language makes one. A language whose trees show too few of these is the typed gap `no_word_for_open`, and nothing is said in its place.
 // HOW MUCH IS SAID follows the talk: what an answer rests on is always on the log and always given when asked for; it is volunteered only to one who has asked for it after most of her answers (wantsReasons).
@@ -26,6 +30,13 @@ export function meantBy(x) {
   if (x.nothingRead || x.herself || x.toHer || x.signal || x.clock || x.count || x.filled || x.answer || x.again || x.recalled) return null;
   if (x.act === "statement") return x.asserted && !x.cannot?.length && !x.demands?.length ? (x.before ? { stood: x.before } : x.voids?.met ?? null) : null;
   return x.unanswered && !x.unanswered.clash?.length && x.voids?.open ? { open: x.voids.open } : null;
+}
+/** moveOf(item, W) → { move, text } | { gap }: what the reader's dictionary gives for a thing told with nothing open for it, or for a saying said to her. Shaped after this person's own saying: a capital and a closing
+ *  mark where theirs has one. W: panini.word_for */
+export function moveOf(x, W) {
+  if (!W || W.gap) return W ?? { gap: "no_reply_words" }; const said = String(x.text ?? "").trim(), first = said.match(/\p{L}/u)?.[0] ?? "", stop = said.match(/[^\p{L}\p{M}\p{N}\s'’)\]»”"]$/u)?.[0] ?? ""; // regex-ok: a letter and a mark of any script
+  const move = x.toHer ? W.hears?.is ?? null : "taken", word = !move ? null : move === "thanks" ? W.says?.thanked?.word : move === "taken" ? W.says?.taken?.word : W.hears.words; if (!word) return { gap: "no_word_for_move", move };
+  const cap = first && first !== first.toLowerCase() ? word[0].toUpperCase() + word.slice(1) : word; return { move, text: cap + stop.replace(/[?？؟]/u, ""), gloss: move === "thanks" ? W.says.thanked.gloss : move === "taken" ? W.says.taken.gloss : W.hears.gloss };
 }
 /** rowsFor(meant, C) → { rows, gaps }: the thing meant, as a clause of this language's own making */
 export function rowsFor(meant, C, code = null) {

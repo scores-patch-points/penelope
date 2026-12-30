@@ -60,6 +60,18 @@ test("asks: she writes what she needs of the reader once and stops; with the ans
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test("said back by her the persons change about, and a claim with its subject left to the verb is said back too; a reader that does not turn them gives nothing", needs, () => {
+  const go = (turns, premise = "cansado") => { const dir = tmp(), I = P.open("khora", { dir, writer: "elinor" }), R = P.open("khora", { dir, writer: "panini" }); kind(I, "instance.saying", "INS·Figure"); for (const k of ["panini.record", "panini.words", "panini.agreed"]) kind(R, k, "INS·Figure");
+    const saying = P.weave(I, { cell: "INS·Figure", kind: "instance.saying", addr: "saying:0", body: { source: "asker:test", text: "x", language: "spa" } }).id, L = (lemma) => ({ language: "spa", meaning: { nodes: [] }, surface: { text: `Estoy ${lemma}.`, lines: [`1\tEstoy\testar\tAUX\t_\tPerson=1\t2\tcop\t_\t_`, `2\t${lemma}\t${lemma}\tADJ\t_\t_\t0\troot\t_\t_`] } });
+    for (let i = 0; i < 9; i++) { const out = alone(`import { pharos as P } from "./outside.mjs"; import * as SAY from "./say-eot.mjs"; const h = P.open("khora", { dir: ${JSON.stringify(dir)}, writer: "penelope" }); SAY.askBy({ P, h, saying: ${JSON.stringify(saying)} }); let out;
+        try { out = await SAY.concludeOf({ premises: [${JSON.stringify(L(premise))}], asked: ${JSON.stringify(L("cansado"))}, language: "spa", W: { code: "spa", constructions: {} } }); } catch (e) { if (!e.pending) throw e; out = { pending: true }; } console.log(JSON.stringify(out));`);
+      if (!out.pending) { fs.rmSync(dir, { recursive: true, force: true }); return out; }
+      const all = P.entries(P.open("khora", { dir, writer: "look" })), done = new Set(all.map((e) => e.body?.ask)); // the reader's answers, planted by hand
+      for (const e of all.filter((x) => x.kind.startsWith("penelope.to_") && !done.has(x.id))) { const [k, body] = e.kind === "penelope.to_record" ? ["panini.record", { record: { meaning: {}, surface: { text: "", lines: e.body.doc.lines } } }] : e.kind === "penelope.to_agree" ? ["panini.agreed", { rows: e.body.rows.map((r) => ({ ...r, feats: String(r.feats).replace("Person=1", "Person=2") })), changed: [], ...(turns ? { turned: true } : {}) }] : ["panini.words", { text: `${e.body.record.surface.lines.join(" ").includes("Person=2") ? "Estás" : "Estoy"} cansado.`, gaps: [] }];
+        P.weave(R, { cell: "INS·Figure", kind: k, addr: `answer:${e.id}`, of: [e.id], body: { ask: e.id, ...body } }); } } };
+  const yes = go(true); assert.equal(yes.text, "Estás cansado.", JSON.stringify(yes)); const not = go(false); assert.deepEqual([not.text, not.gaps.at(-1).gap], [null, "whose_i_is_unturned"]); assert.equal(go(true, "feliz").gaps[0].gap, "chain_not_walked", "something else was told");
+});
+
 test("earlier: which earlier talk of the same person this one is taken for stands on the log as her entry, with the talks janus may ask; nobody named, none; a second fold adds nothing", needs, () => {
   const dir = tmp(), I = P.open("khora", { dir, writer: "elinor" }), R = P.open("khora", { dir, writer: "panini" }), K = P.open("khora", { dir, writer: "khora" }), J = P.open("khora", { dir, writer: "janus" });
   kind(I, "instance.saying", "INS·Figure"); kind(R, "panini.sentence_read", "INS·Figure"); kind(R, "panini.saying_read", "INS·Figure"); kind(K, "observation", "INS·Figure"); kind(J, "clause", "SEG·Figure"); kind(J, "janus.worded", "SIG·Figure");

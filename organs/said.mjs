@@ -10,7 +10,7 @@ import { worded } from "./worded.mjs";
 import { sayHerself } from "./herself.mjs";
 import * as SAY from "./say-eot.mjs";
 import { answerFrom, recordOfTalk } from "./mind-in-talk.mjs";
-import { meantBy, sayMeant, voidsOf, wantsReasons } from "./meant.mjs";
+import { meantBy, moveOf, sayMeant, voidsOf, wantsReasons } from "./meant.mjs";
 
 const ACT = { asks: "question", tells: "statement", requests: "request" };
 
@@ -87,7 +87,7 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
       return { ...said, herself: ofHer, herWords, alone: (c.body.meaning?.nodes ?? []).length === 1, about: no?.body.about ?? null, asksWho: [...(c.body.meaning?.nodes ?? [])].some((x) => String(feat(x, "PronType") ?? "").split(",").some((v) => v === "Int" || v === "Rel")), unanswered: no ? { verdict: no.body.verdict, method: no.body.method ?? null, gaps: no.body.gaps ?? [], heard: no.body.heard ?? 0, ...(no.body.why ? { why: { ...no.body.why, rests: (no.body.why.rests ?? no.body.why.with ?? []).map((id) => textOf(byId.get(id))) } } : {}), because: (no.body.because ?? []).map((id) => textOf(byId.get(id))), unread: (no.body.unread ?? []).map((u) => ({ text: textOf(byId.get(u.clause)), gap: u.gap, word: u.word })), clash: (no.body.clash ?? []).map((id) => textOf(byId.get(id))), bears: no.body.bears ?? null } : { verdict: "janus wrote nothing" } };
     }; return { all, byId, intentOf, toHerOf, sayOf, callsOn }; };
   const now = off(entries), { all, intentOf, toHerOf } = now, answered = new Set(), out = [];
-  for (const c of standing(all).filter((e) => mine.has(e.body.observation) && e.body.relation === "root")) { answered.add(c.body.observation); out.push(await tryFor(() => now.sayOf(c))); }
+  for (const c of standing(all).filter((e) => mine.has(e.body.observation) && e.body.relation === "root")) { answered.add(c.body.observation); const x = await tryFor(() => now.sayOf(c)); if (x) Object.defineProperty(x, "clause", { value: c.id }); out.push(x); }
   for (const o of mine) if (!answered.has(o) && believed.has(o)) out.push({ text: believed.get(o).text, act: ACT[believed.get(o).intent] ?? null, intent: intentOf(o), toHer: toHerOf(o), nothingRead: true }); // a saying with no clause of its own ("Huh?")
   if (waiting) throw waiting;
   // A QUESTION JANUS COULD NOT ANSWER FROM WHAT FOLLOWS may still be answered from who saw, did and was told what (mind-in-talk.mjs over `penelope.knows`), by the kāraka
@@ -109,7 +109,16 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
   if (wants.length) { const T = off(then), place = new Map(T.all.map((e, i) => [e.id, i])), last = standing(T.all).map((c, i) => [c, i]).filter(([c]) => c.body.relation === "root" && (c.body.act ?? "statement") !== "statement" && T.byId.get(c.body.observation)?.body.source === source && T.all.some((e) => e.kind === "inference" && e.body.asked === c.id))
       .sort((x, y) => place.get(x[0].body.observation) - place.get(y[0].body.observation) || x[1] - y[1]).at(-1)?.[0], prior = last ? await T.sayOf(last) : null; if (prior) for (const x of wants) x.again = prior; }
   // WHAT SHE MEANS where nothing of its own answers (meant.mjs): the thing meant is read off the reply, and her writer finds how this language says it. No line is typed for it.
-  for (const x of mindful) { const meant = meantBy(x); if (!meant) continue; x.own = { meant, ...((await tryFor(async () => sayMeant(meant, { language, W: writer = writer ?? await SAY.loadWriter(language) }))) ?? { text: null, gaps: [] }) }; }
+  // AN EARLIER QUESTION THIS SAYING ANSWERS: janus asked it again of all that is now told, and found an answer resting on what was just told. What was told outright is not said back; what follows is her answer, given late
+  { const before = new Set(then.map((e) => e.id)), byClause = new Map(mindful.filter((x) => x.clause && x.act === "statement").map((x) => [x.clause, x]));
+    for (const inf of all.filter((e) => e.kind === "inference" && !before.has(e.id) && now.byId.get(e.body.asked)?.body.source === source && !mine.has(now.byId.get(e.body.asked).body.observation))) {
+      const x = byClause.get((inf.body.rests ?? []).findLast((id) => byClause.has(id))), no = then.findLast((e) => e.kind === "unanswered" && e.body.asked === inf.body.asked); if (!x || !no || x.before) continue;
+      if (inf.body.rests.length === 1) { if (x.voids && !x.voids.met) x.voids.met = { met: inf.id, void: no.id }; } else if (!x.voids?.met) { const a = await tryFor(() => now.sayOf(now.byId.get(inf.body.asked))); if (a?.answer || a?.filled || a?.count) x.now = a; } } }
+  if (waiting) throw waiting;
+  // WHAT HAS NO SENTENCE OF ITS OWN: a saying said to her, and a thing told with nothing open for it. The dictionary's word for the move
+  for (const x of mindful) { const told = x.act === "statement" && x.asserted && !x.toHer && !x.recalled && !x.now && !x.herself && !x.cannot?.length && !x.demands?.length && !meantBy(x); if (!told && !(x.toHer && !x.herself && !x.answer && !x.filled)) continue;
+    const m = await tryFor(async () => moveOf(x, SAY.wordFor(language, x.text))); if (m) x.own = m.text ? { meant: x.toHer ? { heard: m.move } : { taken: x.clause ?? null }, text: m.text, gloss: m.gloss, gaps: [] } : { text: null, gaps: [m] }; }
+  for (const x of mindful) { if (x.now) continue; const meant = meantBy(x); if (!meant) continue; x.own = { meant, ...((await tryFor(async () => sayMeant(meant, { language, W: writer = writer ?? await SAY.loadWriter(language) }))) ?? { text: null, gaps: [] }) }; }
   if (waiting) throw waiting;
   // whether this one has been asking what her answers rest on: read off her own earlier replies to them
   const mineBefore = new Set(then.filter((e) => e.kind === "instance.saying" && e.body.source === source).map((e) => e.id)), items = then.filter((e) => e.kind === "penelope.said" && mineBefore.has(e.body.saying)).flatMap((e) => e.body.said ?? []);
