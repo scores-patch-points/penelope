@@ -1,5 +1,5 @@
 // meant.test.mjs: what she means is read off the reply, its word is the language's own, and no line is typed. The grammars here are made up, so nothing leans on English.
-import test from "node:test"; import assert from "node:assert/strict"; import { meantBy, moveOf, rowsFor, voidsOf, wantsReasons } from "./meant.mjs"; import { words } from "../instance/words.mjs";
+import test from "node:test"; import assert from "node:assert/strict"; import { greets, meantBy, moveOf, rowsFor, voidsOf, wantsReasons } from "./meant.mjs"; import { words } from "../instance/words.mjs";
 const C = (said) => ({ deny: { words: [{ lemma: "nix", upos: "PART", feats: "Polarity=Neg", deprel: "advmod" }], support: null }, open: { verb: "woto", n: 5, of: 6, forms: { Pres: { feats: "Tense=Pres|VerbForm=Fin", n: 9 }, Imp: { feats: "Tense=Imp|VerbForm=Fin", n: 4 }, Past: { feats: "Tense=Past|VerbForm=Fin", n: 2 } }, speaker: { lemma: "mi", upos: "PRON", feats: "Person=1", said } } });
 const OPEN = { open: "v" }, FILLED = { met: "m", void: "v" }, STOOD = { stood: "c" };
 test("the thing meant is a void on the log, and where nothing was open nothing is claimed", () => {
@@ -32,3 +32,9 @@ test("a move of talk is answered with the language's own word for it, closed and
 test("an answer that comes late is what is said to the telling that brought it; taking in is said once", () => {
   assert.equal(words({ said: [{ act: "statement", asserted: true, text: "t", now: answer }] }), "Rex is loyal.");
   const took = (t) => ({ act: "statement", asserted: true, text: t, own: { meant: { taken: t }, text: "Jata." } }); assert.equal(words({ said: [took("a"), took("b")] }), "Jata."); });
+test("a question that is a greeting by definition, and nothing more, is a greeting; it is given back as one, a slip in it left out", () => {
+  const W = (o) => ({ hears: { is: "greeting", words: "miru sa", gloss: "g", ...o }, says: {} }), q = { act: "question", text: "miru s?" };
+  assert.equal(greets(q, W({ whole: true })), true); assert.equal(greets(q, W({})), false, "more was asked than that"); assert.equal(greets(q, W({ whole: true, is: "thanks" })), false); assert.equal(greets({ ...q, act: "statement" }, W({ whole: true })), false);
+  assert.equal(greets({ ...q, answer: { follows: true } }, W({ whole: true })), false, "what was told answers it"); assert.equal(greets({ ...q, herself: { gives: { can: "x" } } }, W({ whole: true })), false, "her record answers it"); assert.equal(greets(q, { gap: "no_reply_words" }), false);
+  const say = (text, act) => moveOf({ toHer: ["defined_greeting"], text, act }, W({ whole: true })).text; assert.equal(say("miru s?", "question"), "miru sa?"); assert.equal(say("¿Miru sa?", "question"), "¿Miru sa?"); assert.equal(say("Miru sa?", "statement"), "Miru sa"); assert.equal(say("¡Miru sa!", "statement"), "¡Miru sa!");
+});

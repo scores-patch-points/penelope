@@ -8,6 +8,8 @@
 //   asks_being      the asking word and the addressed one are joined as what is said and the one it is said of, nothing else between them  -> what she IS
 //   asks_doing      the head is a doing, the addressed one its doer, and the asking word what is done (karman, or the object)               -> what she DOES
 //   asks_able, tell_of_self   the same two questions in other shapes (round 2, described where they are read)
+//   asks_how_she_is   as asks_being, but the asking word is an adverb ("how are you", "where are you"): it asks for a state or a place, not what she is. Her record holds neither, so nothing is taken to be asked of it
+//                 (until 2026-12-30 it was taken as asks_being, and "how are you?" was answered "My name is Elinor.")
 // THE BELIEF holds only when the saying is addressed AND exactly one of what she IS / what she DOES is asked; otherwise nothing is written (a part that wrote nothing has
 // said nothing). WHAT SHE GIVES is what was handed in as her own record (`own`): the instance's record of its parts as it started, what its door says it can do, and what she
 // has met on this log from the asker. Nothing is made up here; a record that was not handed in is a gap, written as one.
@@ -42,7 +44,7 @@ export function signsOfHerself(record, { field = (lemma) => namesField(lemma, "e
   if (addressed) signs.push("addressed_one"); if (asker) signs.push("asking_word");
   const rest = out.filter((a) => node.get(a.to).upos !== "PUNCT" && a !== subj && a !== obj);
   // what is said and the one it is said of, the asking word on one side and the addressed one on the other
-  if (addressed && asker && !rest.length && !obj && ((you(head) && s === asker) || (head === asker && you(s)))) signs.push("asks_being");
+  if (addressed && asker && !rest.length && !obj && ((you(head) && s === asker) || (head === asker && you(s)))) signs.push(asker.upos === "ADV" ? "asks_how_she_is" : "asks_being");
   const forAsker = (a) => { const x = node.get(a.to); return x.upos === "PRON" && feat(x, "Person") === "1" && feat(x, "PronType") === "Prs"; }; // "what could you do for me": the one asking, as the one it is done for, adds nothing to what is asked
   if (addressed && asker && you(s) && o === asker && ["VERB", "AUX"].includes(head.upos) && rest.every(forAsker)) signs.push("asks_doing");
   //   asks_help  the same, with the asking word put in front and its case word left behind, and the one asking the one it is done for ("what can you help me with"). The reader hangs such an asking word

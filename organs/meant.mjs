@@ -15,6 +15,8 @@
 // speaking only where that language usually says it, and the denial as that language makes one. A language whose trees show too few of these is the typed gap `no_word_for_open`, and nothing is said in its place.
 // HOW MUCH IS SAID follows the talk: what an answer rests on is always on the log and always given when asked for; it is volunteered only to one who has asked for it after most of her answers (wantsReasons).
 // NOT DONE: which of several fitting words this person uses; how formal, how long; a reply that opens something new. Each is a gap, not a line.
+// A QUESTION THAT IS A GREETING ("how are you?") is one the dictionary defines so and that is the whole of what was said (the reader's `whole`): it is met as any greeting is. She does not say how she is: she holds no record
+// of it, and would be making it up.
 import * as SAY from "./say-eot.mjs";
 
 /** voidsOf({ entries, doc, observation, root }) → { open, met }: the void this sentence's asking left open and nothing met; and the void open before this telling that its own doing met. root: the place of that doing */
@@ -31,12 +33,16 @@ export function meantBy(x) {
   if (x.act === "statement") return x.asserted && !x.cannot?.length && !x.demands?.length ? (x.before ? { stood: x.before } : x.voids?.met ?? null) : null;
   return x.unanswered && !x.unanswered.clash?.length && x.voids?.open ? { open: x.voids.open } : null;
 }
+/** greets(item, W) → whether a saying that asks is, by the dictionary's own definition of all its words, a greeting or a leaving, and neither what was told nor her own record answers it ("what do you want?" is a rude greeting in the dictionary, and a question of what she does first) */
+export const greets = (x, W) => !!(W?.hears?.whole && ["greeting", "leaving"].includes(W.hears.is) && x.act !== "statement" && !x.answer && !x.filled && !x.count && !x.clock && !x.again && !(x.herself && !x.herself.gives?.gap));
 /** moveOf(item, W) → { move, text } | { gap }: what the reader's dictionary gives for a thing told with nothing open for it, or for a saying said to her. Shaped after this person's own saying: a capital and a closing
  *  mark where theirs has one. W: panini.word_for */
 export function moveOf(x, W) {
   if (!W || W.gap) return W ?? { gap: "no_reply_words" }; const said = String(x.text ?? "").trim(), first = said.match(/\p{L}/u)?.[0] ?? "", stop = said.match(/[^\p{L}\p{M}\p{N}\s'’)\]»”"]$/u)?.[0] ?? ""; // regex-ok: a letter and a mark of any script
   const move = x.toHer ? W.hears?.is ?? null : "taken", word = !move ? null : move === "thanks" ? W.says?.thanked?.word : move === "taken" ? W.says?.taken?.word : W.hears.words; if (!word) return { gap: "no_word_for_move", move };
-  const cap = first && first !== first.toLowerCase() ? word[0].toUpperCase() + word.slice(1) : word; return { move, text: cap + stop.replace(/[?？؟]/u, ""), gloss: move === "thanks" ? W.says.thanked.gloss : move === "taken" ? W.says.taken.gloss : W.hears.gloss };
+  // a greeting that is a question by its form ("How are you?") is given back as one; a closing question mark is not kept on anything else. Where a script opens with a mark too, theirs opens hers
+  const back = move === "greeting" && x.act !== undefined && x.act !== "statement", start = said.match(/^[¡¿]/u)?.[0] ?? ""; // regex-ok: a script's own opening mark
+  const cap = first && first !== first.toLowerCase() ? word[0].toUpperCase() + word.slice(1) : word; return { move, text: (back ? start : start.replace("¿", "")) + cap + (back ? stop : stop.replace(/[?？؟]/u, "")), gloss: move === "thanks" ? W.says.thanked.gloss : move === "taken" ? W.says.taken.gloss : W.hears.gloss };
 }
 /** rowsFor(meant, C) → { rows, gaps }: the thing meant, as a clause of this language's own making */
 export function rowsFor(meant, C, code = null) {

@@ -51,3 +51,6 @@ test("whether she can, and how a thing is given to her: her parts' own lines, an
   assert.equal(signsOfHerself(able("cipher")).asks, "able"); assert.deepEqual(ableTo(able("cipher"), can), ["- Read a simple cipher."]); assert.deepEqual(ableTo(able("bird"), can), []); assert.equal(signsOfHerself(able("tea", { Mood: "Ind" })).asks, null, "do you solve");
   assert.equal(signsOfHerself(R([n("h", "how", "ADV", { PronType: "Int" }), n("i", "I", "PRON", { Person: "1", PronType: "Prs" }), n("g", "give", "VERB"), n("y", "you", "PRON", YOU), n("p", "puzzle", "NOUN")], "g", [{ from: "g", to: "h", rel: "advmod" }, { from: "g", to: "i", rel: "nsubj", karaka: "kartṛ" }, { from: "g", to: "y", rel: "iobj" }, { from: "g", to: "p", rel: "obj", karaka: "karman" }])).asks, "how");
 });
+test("how she is, or where, is not what she is: an asking adverb takes nothing from her record", () => {
+  const q = (w) => signsOfHerself(R([n("w", w, "ADV", { PronType: "Int" }), n("y", "you", "PRON", YOU)], "w", [{ from: "w", to: "y", rel: "nsubj", karaka: "kartṛ" }])); assert.equal(q("how").asks, null); assert.ok(q("how").signs.includes("asks_how_she_is")); assert.equal(q("where").asks, null);
+});

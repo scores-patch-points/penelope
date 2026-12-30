@@ -10,7 +10,7 @@ import { worded } from "./worded.mjs";
 import { sayHerself } from "./herself.mjs";
 import * as SAY from "./say-eot.mjs";
 import { answerFrom, recordOfTalk } from "./mind-in-talk.mjs";
-import { meantBy, moveOf, sayMeant, voidsOf, wantsReasons } from "./meant.mjs";
+import { greets, meantBy, moveOf, sayMeant, voidsOf, wantsReasons } from "./meant.mjs";
 
 const ACT = { asks: "question", tells: "statement", requests: "request" };
 
@@ -92,6 +92,9 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
   if (waiting) throw waiting;
   // A QUESTION JANUS COULD NOT ANSWER FROM WHAT FOLLOWS may still be answered from who saw, did and was told what (mind-in-talk.mjs over `penelope.knows`), by the kāraka
   // janus says it asks (`janus.owed`). It goes out in the shapes the reply already has: a place said, the ones it is true of, or the tellings themselves. Nothing answered is unchanged.
+  // ASKED IN FORM, A GREETING BY DEFINITION ("How are you?", "how are yo"): said to her, and neither asked of her record nor of a library (meant.mjs greets)
+  for (const x of out) if (x && x.act !== "statement" && !x.toHer) { const W = await tryFor(async () => SAY.wordFor(language, x.text)); if (W && greets(x, W)) Object.assign(x, { toHer: ["defined_greeting"], herself: null, herWords: null, ...(W.hears.near ? { near: W.hears.near } : {}) }); }
+  if (waiting) throw waiting;
   const T = recordOfTalk(entries, source), mindful = [];
   for (const x of out) {
     const o = [...mine].find((id) => believed.get(id)?.text === x.text), owed = entries.findLast((e) => e.kind === "janus.owed" && e.body.observation === o)?.body.places;
