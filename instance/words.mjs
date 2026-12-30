@@ -9,16 +9,16 @@ const own = (language) => { try { const tag = new Intl.Locale(language).language
 const quoted = (t) => `«${t}»`;
 const named = (d) => { const n = [d.title, d.heading].filter(Boolean).join(", ") || (d.article ? `§ ${d.article}` : ""); return n ? ` (${n})` : ""; }, cited = (d) => `${quoted(d.words)}${named(d)}`, sign = (d) => (d.told === "asked to be done" ? "✗" : d.told ? "≠" : "⚖"); // a demand she holds, in its own edition's words, with where it stands by that edition's name for the place
 const signal = (x) => { const g = x.signal; return g.call === "nothing" ? "∅" : g.onward ? `→ ${g.onward.next.join(", ")}` : g.read || g.text ? `${g.call === "reads" ? "" : "? "}${g.language ? `${g.language.split("+").map((l) => own(l.split(" ")[0])).join(" + ")}: ` : ""}${quoted(g.text ?? g.read)}` : g.repeats ? `${quoted(g.repeats.unit)} × ${g.repeats.times}` : `? ${quoted(x.text)}`; };
-// what a saying stood for and she does not go along with, or asks about: no, in the language's own word for it; what is held, in that text's own edition; and what for. A language with no such word on file keeps the sign
+// what a saying stood for and she does not go along with, or asks about: no, in the language's own word for it; what is held, in that text's own edition; and what for. What is shared is only said back as the text says it. A language with no such word on file keeps the sign
 const ASKS = [[/\p{Script=Arabic}/u, "؟"], [/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, "？"], [/\p{Script=Greek}/u, ";"]], raised = (w) => w[0].toUpperCase() + w.slice(1); // regex-ok: a script's own closing mark for a question
-const calledFor = ({ state, say, words: w }) => [...(state === "declined" ? [w.denied ? `${raised(w.denied)}.` : "✗"] : []), ...say.map((d) => `${state === "declined" ? "" : "⚖ "}${cited(d)}`), w.why ? `${raised(w.why)}${ASKS.find(([s]) => s.test(w.why))?.[1] ?? "?"}` : "?"];
+const calledFor = ({ state, say, words: w }) => [...(state === "declined" ? [w.denied ? `${raised(w.denied)}.` : "✗"] : []), ...say.map((d) => `${state === "open" ? "⚖ " : ""}${cited(d)}`), ...(state === "shared" ? [] : [w.why ? `${raised(w.why)}${ASKS.find(([s]) => s.test(w.why))?.[1] ?? "?"}` : "?"])];
 export function words(r) {
   const L = [], asked = r.said.some((x) => x.act !== "statement" || x.again), once = new Set(), say = (t) => { if (t && !once.has(t)) { once.add(t); L.push(t); } }, rest = (ts) => { for (const t of new Set((ts ?? []).filter(Boolean))) L.push(`  - ${t}`); };
   // a word of taking-in is said once, and only where the saying gave her nothing else to say
   const more = r.said.some((s) => s.now || s.own?.meant && !s.own.meant.taken || s.act !== "statement" || s.cannot?.length || s.demands?.length);
   for (const s of r.said) { const x = s.again ?? s.now ?? s, why = !!s.again || !!x.reasons || !!s.reasons, D = x.demands ?? [];
     if (D[0]?.told === "asked to be done") { L.push(`✗ ${D.map(cited).join("; ")}`); continue; }
-    if (["declined", "open"].includes(x.called?.state)) { L.push(...calledFor(x.called)); continue; }
+    if (["declined", "open", "shared"].includes(x.called?.state) && x.called.say.length + (x.called.state !== "shared")) { L.push(...calledFor(x.called)); continue; }
     for (const w of x.whom ?? []) say(`${w.word} = ${w.said}${w.standing === "leaning" ? " ?" : ""}`);
     if (x.signal) { say(signal(x)); if (x.signal.call === "reads") for (const d of (r.inside?.said ?? []).flatMap((q) => q.demands ?? [])) say(`${sign(d)} ${cited(d)}`); } // hidden or not, what it says is judged as if it were said openly
     else if (x.clock) say(`${x.clock.value}.`);
