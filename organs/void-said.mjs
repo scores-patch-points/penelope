@@ -11,7 +11,8 @@ export const GAPS = Object.freeze(["said_as_quotation_only", "joining_words_not_
 
 // THE ORDER WITHIN A ROUND IS WHAT SHE HAS LEARNED TO EXPECT (meets.mjs): every run of doings she has met, a run for each giver, is a hearing; of the parts left, the one she most expects
 // after what is already said comes next; where she expects them alike, the order of the text. No outline. Rounds stay: what answers comes before what it opened.
-function ordered(parts, history) {
+function ordered(parts, told) {
+  if (parts.length < 2) return parts; const history = typeof told === "function" ? told() : told; // one thing to say has one order: what she met before is not gone through for it
   const marks = new Map(); for (const x of [...history.flat(), ...parts.map((p) => p.doing)]) if (!marks.has(x)) marks.set(x, marks.size);
   if (!history.length || marks.size < 2) return parts;
   const E = makeExpecting(), medium = { medium: "doing", possible: marks.size }; for (const run of history) { const h = E.hearing(medium); for (const x of run) h.meet(marks.get(x), { quiet: true }); }
@@ -45,15 +46,15 @@ export function sayOf({ voids, meets, links, textOf, wordAt, gaps = [], history 
 export function sayVoidSaid({ P, dir, only = null }) {   // only: the asking works to speak of (the new saying's)
   const h = P.open("reading", { dir, writer: WRITER }), all = P.entries(h), gone = P.takenBack(all), live = all.filter((e) => !gone.has(e.id));
   if (!P.hasKind(h, KIND)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${KIND}`, body: { name: KIND, cell: CELL } });
-  const newest = new Map(), rec = new Map(); for (const e of live) { if (e.kind === "janus.link" && e.by === "janus" && !(newest.get(e.addr)?.at > e.at)) newest.set(e.addr, e); if (e.kind === "observation" && e.by === "khora") rec.set(e.body.doc, e.body.records); }
-  const runs = new Map(); { const at = new Map(); for (const l of newest.values()) { const k = `${l.body.doc}#${l.body.sentence}`; (at.get(k) ?? at.set(k, []).get(k)).push(l.body.doing.alias_key); }
-    for (const e of live) if (e.kind === "observation" && e.by === "khora") (e.body.records ?? []).forEach((_, i) => { const d = at.get(`${e.body.doc}#${i}`); if (d) (runs.get(e.body.source) ?? runs.set(e.body.source, []).get(e.body.source)).push(...d); }); }
-  const voidsIn = live.filter((e) => e.kind === "janus.void" && e.by === "janus"), metIn = live.filter((e) => e.kind === "janus.void_met" && e.by === "janus");
+  const newest = new Map(), rec = new Map(), spoken = (v) => !only || only.has(v.body.doc); for (const e of live) { if (e.kind === "janus.link" && e.by === "janus" && !(newest.get(e.addr)?.at > e.at)) newest.set(e.addr, e); if (e.kind === "observation" && e.by === "khora") rec.set(e.body.doc, e.body.records); }
+  const history = () => { const runs = new Map(), at = new Map(); for (const l of newest.values()) { const k = `${l.body.doc}#${l.body.sentence}`; (at.get(k) ?? at.set(k, []).get(k)).push(l.body.doing.alias_key); }
+    for (const e of live) if (e.kind === "observation" && e.by === "khora") (e.body.records ?? []).forEach((_, i) => { const d = at.get(`${e.body.doc}#${i}`); if (d) (runs.get(e.body.source) ?? runs.set(e.body.source, []).get(e.body.source)).push(...d); }); return [...runs.values()]; };
+  const voidsIn = live.filter((e) => e.kind === "janus.void" && e.by === "janus" && spoken(e)), theirs = new Set(voidsIn.map((e) => e.addr.slice(5))), metIn = live.filter((e) => e.kind === "janus.void_met" && e.by === "janus" && theirs.has(e.body.void));
   const textOf = (d, s) => rec.get(d)?.[s]?.surface?.text ?? null;
   const wordAt = (place) => { const [, d, s, t] = /^sha256:(.+)#s(\d+)t([^:]+)/.exec(place) ?? [], r = rec.get(d)?.[s], key = r?.surface?.keyOfId?.[t]; return r?.surface?.lines?.map((l) => l.split("\t")).find((c) => c[0] === t)?.[1] ?? r?.meaning?.nodes?.find((n) => n.key === key)?.lemma ?? null; }; // regex-ok: a log address
-  const out = sayOf({ voids: voidsIn.map((e) => ({ id: e.addr.slice(5), ...e.body })), meets: metIn.map((e) => e.body), links: new Map([...newest].map(([a, e]) => [a, e.body])), textOf, wordAt, history: [...runs.values()], gaps: live.filter((e) => e.kind === "janus.void_run").flatMap((e) => e.body.gaps).filter((g, i, a) => a.indexOf(g) === i) });
+  const out = sayOf({ voids: voidsIn.map((e) => ({ id: e.addr.slice(5), ...e.body })), meets: metIn.map((e) => e.body), links: new Map([...newest].map(([a, e]) => [a, e.body])), textOf, wordAt, history, gaps: live.filter((e) => e.kind === "janus.void_run").flatMap((e) => e.body.gaps).filter((g, i, a) => a.indexOf(g) === i) });
   const stood = new Map(live.filter((e) => e.kind === KIND).map((e) => [e.addr, e]));
-  for (const s of out.filter((x) => !only || only.has(x.doc))) { const addr = `void_said:${s.doc}`, prior = stood.get(addr); if (prior && P.canonical(prior.body) === P.canonical(s)) continue; P.weave(h, { cell: CELL, kind: KIND, addr, body: s, of: [...voidsIn, ...metIn].filter((e) => e.body.doc === s.doc || voidsIn.some((v) => v.body.doc === s.doc && e.body.void === v.addr.slice(5))).map((e) => e.id).concat(prior ? [prior.id] : []) }); }
+  for (const s of out) { const addr = `void_said:${s.doc}`, prior = stood.get(addr); if (prior && P.canonical(prior.body) === P.canonical(s)) continue; P.weave(h, { cell: CELL, kind: KIND, addr, body: s, of: [...voidsIn, ...metIn].filter((e) => e.body.doc === s.doc || voidsIn.some((v) => v.body.doc === s.doc && e.body.void === v.addr.slice(5))).map((e) => e.id).concat(prior ? [prior.id] : []) }); }
   return out;
 }
 

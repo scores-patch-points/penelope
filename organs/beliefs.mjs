@@ -130,7 +130,7 @@ function awaited(memory, key, list, j) {
   const may = j.state === "held" && (pos === "VERB" || pos === "ADJ"), unheard_of = missing.filter((r) => !(may && memory.beyondHearing(r, said, doers)));
   return unheard_of.length ? { ...j, state: "waiting", would_be: j.state, unheard_of } : { ...j, without_them: missing };
 }
-const heard = (entries, key) => remembered(entries).heard(key);
+const heard = (entries, key) => (entries.heard ? entries : remembered(entries)).heard(key); // entries, or what `remembered` made of them, for whoever asks more than one thing
 /** the latest saying of each source, in first-heard order */
 export function testimony(clauses, tellerOf = null) {
   const by = new Map();

@@ -116,12 +116,16 @@ export function pairsOn(entries) {
 
 /** callOne(entries, { a, b, person }) -> what she would call for this perspective, and why. Reads only.
  *  The rule is NAMED, never implicit: whoever reads the call can see what it was called under. */
-export function callOne(entries, { a, b, person }) {
+export function callOne(entries, { a, b, person }) { return calling(entries, person)(a, b); }
+/** calling(entries, person) -> (a, b) -> her call. What stands and who is trusted is worked out once, and each pair is looked up in it */
+function calling(entries, person) {
   const trusting = [...(person?.trusted ?? []), ...[...admitted(entries)].map((p) => `${DENIER}:${p}`)];
   const withHers = [...(entries ?? []), ...joinsSaid(entries)];
-  const p = sameFor(withHers, { trusting }).pair(a, b);
-  const said = withHers.filter((e) => e.kind === "same_referent"
-    && [e.body?.a, e.body?.b].sort().join("~") === [a, b].sort().join("~"));
+  const view = sameFor(withHers, { trusting }), about = new Map(), pairOf = (a, b) => [a, b].sort().join("~");
+  for (const e of withHers) if (e.kind === "same_referent") { const k = pairOf(e.body?.a, e.body?.b); (about.get(k) ?? about.set(k, []).get(k)).push(e); }
+  return (a, b) => callOf(view.pair(a, b), about.get(pairOf(a, b)) ?? [], trusting);
+}
+function callOf(p, said, trusting) {
   const mine = said.filter((e) => trusting.includes(e.body.by));
   const yes = mine.filter((e) => e.body.polarity !== "deny"), no = mine.filter((e) => e.body.polarity === "deny");
 
@@ -157,8 +161,9 @@ export function callOne(entries, { a, b, person }) {
 export function decide(Pl, h, { entries, person }) {
   const out = [];
   const have = new Set((entries ?? []).filter((e) => e.kind === "penelope.same_call").map((e) => e.addr));
-  for (const [a, b] of pairsOn(entries)) {
-    const c = callOne(entries, { a, b, person });
+  const pairs = pairsOn(entries), call = pairs.length ? calling(entries, person) : null;
+  for (const [a, b] of pairs) {
+    const c = call(a, b);
     if (c.called === null) continue;                       // reason settled it: she says nothing
     const addr = `same_call:${[a, b].sort().join("~")}:${person?.who ?? "penelope"}`;
     if (have.has(addr)) continue;
