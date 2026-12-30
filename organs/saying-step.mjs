@@ -191,7 +191,7 @@ export async function fold({ dir, stage, saying }) {
     callSame(P, h, { entries, person: personOf(entries, source) ?? { who: source, trusted: [source] } });
     return;
   }
-  if (stage === "weigh") { consider(h); weigh(h); hearLanguages(h, dir, [language]); bringDemands(h, dir); stage = "say"; } /* what was told that crosses a demand she holds is written beside her belief, which it does not touch (demands.mjs); where she has not learnt them yet, nothing is */ // having weighed, she goes straight on to what she has to say: one line from the instance, not two
+  if (stage === "weigh") { consider(h); weigh(h); if ([undefined, "open", "goes on"].includes(noteSignal(P, h, saying)?.body.call)) hearLanguages(h, dir, [language]); /* what is no language's words was said in none: which one the reader took it for is no reason to learn that one */ bringDemands(h, dir); stage = "say"; } /* what was told that crosses a demand she holds is written beside her belief, which it does not touch (demands.mjs); where she has not learnt them yet, nothing is */ // having weighed, she goes straight on to what she has to say: one line from the instance, not two
   if (stage === "say") {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
     if (awaitsSorts(h, S, saying)) return; if (awaitsSense(h, S, { saying, language })) return;

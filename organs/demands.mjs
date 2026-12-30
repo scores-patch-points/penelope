@@ -49,7 +49,7 @@ export function madeOf(m) {
 const alike = (x, y) => !!x.for && !!y.for && x.for.some((id) => y.for.includes(id));
 /** what a clause is done with, each word of it that says a forbidden thing marked with the demands it is forbidden by; and "a state of slavery" taken for slavery, where slavery is said to be a state */
 function named(made, W, idOf) { if (!W?.names.size || !made) return made;
-  const word = (x) => { const t = W.names.get(x.word); return { ...x, of: x.of.map(part), ...(t ? { for: [...(W.things.get(t.thing) ?? [])].map(idOf), sure: t.sure } : {}) }; }, part = (p) => { const q = { ...p, any: p.any.map(word) }, [k, more] = q.any, inner = !more && W.holds.has(k.word) && !k.for ? k.of.find((o) => o.by && o.any.some((x) => x.for)) : null; return inner ? { ...q, any: inner.any } : q; };
+  const word = (x) => { const t = W.names.get(x.word); return { ...x, of: x.of.map(part), ...(t ? { for: [...(W.things.get(t.thing) ?? [])].map(idOf), sure: t.sure } : {}) }; }, part = (p) => { const q = { ...p, any: p.any.map(word) }, [k, more] = q.any, inner = !more && W.holds.has(k.word) && !k.for ? k.of.find((o) => W.hangs?.has(o.by) /* a state of it, not an institution against it */ && o.any.some((x) => x.for)) : null; return inner ? { ...q, any: inner.any } : q; };
   return { ...made, with: made.with.map(part) }; }
 export const deep = (list) => list.flatMap((p) => [p, ...p.any.flatMap((x) => deep(x.of))]);
 /** how far what a demand speaks of is met in a clause: null (another matter), or the words that were not found. EVERY thing the demand names must be there, one of its alternatives with what is said of that
