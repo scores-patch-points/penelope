@@ -156,8 +156,9 @@ export async function concludeOf({ premises, about = null, reach = null, asked =
     rec = await recordOf(made.rows, { language }); said = low(rootOf(made.rows).lemma); steps++; }
   if (!steps) {
     // WHAT WAS TOLD UNDER A CONDITION, now told outright: the clause with the clauses hung on it (the condition) taken off. Read from the relation the reader gives
-    // (advcl), in any language; with nothing hung on it, what was asked is what was told and there is nothing to conclude.
-    const root = rootOf(cur.rows), hung = cur.rows.filter((r) => r.head === root.id && base(r) === "advcl"); if (!hung.length) return { text: null, record: null, gaps: [{ gap: "nothing_to_conclude", why: "what was asked is what was told" }] };
+    // (advcl), in any language; with nothing hung on it, what was asked is what was told, and that is what she says,
+    // written from its meaning like any other (2026-12-29: a typed frame said it for her until then). NOT where the telling speaks of its own speaker or hearer: said back by her, "I" would be another. That is a typed gap.
+    const root = rootOf(cur.rows), hung = cur.rows.filter((r) => r.head === root.id && base(r) === "advcl"); if (cur.rows.some((r) => /(^|\|)Person=[12](\||$)/.test(String(r.feats ?? "")))) return { text: null, record: null, gaps: [{ gap: "whose_i_is_unturned", why: "what was told speaks of its speaker or hearer" }] }; // regex-ok: a feature column of the reader's own rows, not language
     const off = new Set(hung.flatMap((h) => subtree(cur.rows, h.id).map((r) => r.id))), kept = cur.rows.filter((r) => !off.has(r.id) && r.upos !== "PUNCT").sort((a, b) => a.id - b.id), no = new Map(kept.map((r, i) => [r.id, i + 1]));
     rec = await recordOf(kept.map((r) => ({ ...r, id: no.get(r.id), head: r.head === 0 ? 0 : no.get(r.head) ?? no.get(root.id) })), { language });
   }

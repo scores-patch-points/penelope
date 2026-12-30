@@ -10,7 +10,7 @@ import { worded } from "./worded.mjs";
 import { sayHerself } from "./herself.mjs";
 import * as SAY from "./say-eot.mjs";
 import { answerFrom, recordOfTalk } from "./mind-in-talk.mjs";
-import { meantBy, sayMeant, wantsReasons } from "./meant.mjs";
+import { meantBy, sayMeant, voidsOf, wantsReasons } from "./meant.mjs";
 
 const ACT = { asks: "question", tells: "statement", requests: "request" };
 
@@ -63,8 +63,10 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
     // what she believed a saying was for: this turn's belief as she formed it (penelope.before), an earlier turn's as she wrote it on the log (kinds intent and intent_test)
     const beliefOf = (o) => { if (believed.has(o)) return believed.get(o); const i = all.findLast((e) => e.kind === "intent" && e.body.observation === o)?.body; return i ? { intent: i.intent, state: i.state, about: i.about ?? null, signs: all.findLast((e) => e.kind === "intent_test" && e.body.observation === o)?.body.signs ?? [] } : null; };
     const intentOf = (o) => { const b = beliefOf(o); return b ? { intent: b.intent, state: b.state, signs: b.signs.map((x) => x.sign), about: b.about ? byId.get(b.about)?.body.records?.[0]?.surface.text ?? null : null } : null; }, toHerOf = (o) => all.findLast((e) => e.kind === "said_to_her" && e.body.observation === o)?.body.signs ?? null;
+    // what was open, as janus wrote it (meant.mjs voidsOf), for the doing this clause itself says
+    const voidsAt = (c) => { const doc = byId.get(c.body.observation)?.body.doc, rec = recOf(c), key = rec?.meaning?.arcs?.find((a) => !a.from)?.to, t = Object.entries(rec?.surface?.keyOfId ?? {}).find(([, k]) => k === key)?.[0]; return voidsOf({ entries: all, doc, observation: c.body.observation, root: t ? `${doc}#s${c.body.record}t${t}` : null }); };
     const sayOf = async (c) => {
-      const said = { text: textOf(c), act: c.body.act ?? "statement", intent: intentOf(c.body.observation), toHer: toHerOf(c.body.observation) }, tk = recOf(c)?.taken; if (tk) said.took = tk.took.map(({ from, to, state }) => ({ from, to, state }));
+      const said = { text: textOf(c), act: c.body.act ?? "statement", intent: intentOf(c.body.observation), toHer: toHerOf(c.body.observation), voids: voidsAt(c) }, tk = recOf(c)?.taken; if (tk) said.took = tk.took.map(({ from, to, state }) => ({ from, to, state }));
       const calls = callsOn(c); if (calls.length) said.calls = calls;
       // a demand of hers this saying touches (demands.mjs notice): what is told, asked for or asked about, with the Article and its words. It stands beside the answer and changes nothing in it
       const touched = all.filter((e) => ["demand_crossed", "demand_asked", "demand_near"].includes(e.kind) && e.body.observation === c.body.observation).sort((a, b) => (a.kind === "demand_crossed") - (b.kind === "demand_crossed")), articles = new Map(touched.map((e) => [e.body.demand, { article: e.body.article, words: e.body.words, ...(e.body.heading ? { heading: e.body.heading, title: e.body.title } : {}), ...(e.kind === "demand_asked" ? { asked: e.body.how } : e.kind === "demand_near" ? { asked: "near", open: e.body.open } : { told: e.body.told }) }])); if (articles.size) said.demands = [...articles.values()];
@@ -75,7 +77,7 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
         // what janus found when this telling came (told_together: the tellings that cannot all be true, new with this one), and what she took it to take back (took_back)
         const cannot = all.filter((e) => e.kind === "told_together" && e.body.source === source).flatMap((e) => e.body.found ?? []).filter((f) => f.completed === c.id).map((f) => f.clash.map((id) => textOf(byId.get(id))));
         const tookBack = (all.findLast((e) => e.kind === "took_back" && e.body.observation === c.body.observation)?.body.takes ?? []).map((t) => byId.get(t.observation)?.body.records?.[0]?.surface.text ?? null).filter(Boolean);
-        return { ...said, before: then.some((e) => e.kind === "clause" && (e.body.filed ?? e.body.key) === (c.body.filed ?? c.body.key) && (e.body.polarity ?? null) === (c.body.polarity ?? null) && e.body.asserted && e.body.source === source) /* the same teller telling the same again: the filed key finds it. It is not a call that the two are one claim, which is beliefs.mjs's and needs their referents held one */, asserted: c.body.asserted, holds: b?.body.to ?? null, gaps: c.body.gaps?.map((g) => g.gap) ?? [], cannot, tookBack }; }
+        return { ...said, before: then.find((e) => e.kind === "clause" && (e.body.filed ?? e.body.key) === (c.body.filed ?? c.body.key) && (e.body.polarity ?? null) === (c.body.polarity ?? null) && e.body.asserted && e.body.source === source)?.id ?? null /* the same teller telling the same again: the filed key finds it. It is not a call that the two are one claim, which is beliefs.mjs's and needs their referents held one */, asserted: c.body.asserted, holds: b?.body.to ?? null, gaps: c.body.gaps?.map((g) => g.gap) ?? [], cannot, tookBack }; }
       const inf = all.findLast((e) => e.kind === "inference" && e.body.asked === c.id), no = all.findLast((e) => e.kind === "unanswered" && e.body.asked === c.id); said.whom = (inf ?? no)?.body.whom ?? null;
       if (inf?.body.method === "clock") return { ...said, clock: { value: inf.body.value, gives: inf.body.gives, ...inf.body.heard } };
       if (inf?.body.method === "quantity") { return { ...said, count: { value: inf.body.value, thing: inf.body.thing, expression: inf.body.expression, by: inf.body.by, each: inf.body.each, reading: inf.body.reading, ...(inf.body.asked_of ? { askedOf: inf.body.asked_of } : {}), ...(inf.body.supposes ? { supposes: { moved: inf.body.supposes.moved.map((id) => textOf(byId.get(id))), otherwise: inf.body.supposes.otherwise } } : {}), rests: inf.body.rests.map((id) => textOf(byId.get(id))) } }; }
@@ -107,7 +109,7 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
   if (wants.length) { const T = off(then), place = new Map(T.all.map((e, i) => [e.id, i])), last = standing(T.all).map((c, i) => [c, i]).filter(([c]) => c.body.relation === "root" && (c.body.act ?? "statement") !== "statement" && T.byId.get(c.body.observation)?.body.source === source && T.all.some((e) => e.kind === "inference" && e.body.asked === c.id))
       .sort((x, y) => place.get(x[0].body.observation) - place.get(y[0].body.observation) || x[1] - y[1]).at(-1)?.[0], prior = last ? await T.sayOf(last) : null; if (prior) for (const x of wants) x.again = prior; }
   // WHAT SHE MEANS where nothing of its own answers (meant.mjs): the thing meant is read off the reply, and her writer finds how this language says it. No line is typed for it.
-  for (const x of mindful) { const meant = meantBy(x, { before: !!x.before }); if (!meant) continue; x.own = { meant, ...((await tryFor(async () => sayMeant(meant, { language, W: writer = writer ?? await SAY.loadWriter(language) }))) ?? { text: null, gaps: [] }) }; }
+  for (const x of mindful) { const meant = meantBy(x); if (!meant) continue; x.own = { meant, ...((await tryFor(async () => sayMeant(meant, { language, W: writer = writer ?? await SAY.loadWriter(language) }))) ?? { text: null, gaps: [] }) }; }
   if (waiting) throw waiting;
   // whether this one has been asking what her answers rest on: read off her own earlier replies to them
   const mineBefore = new Set(then.filter((e) => e.kind === "instance.saying" && e.body.source === source).map((e) => e.id)), items = then.filter((e) => e.kind === "penelope.said" && mineBefore.has(e.body.saying)).flatMap((e) => e.body.said ?? []);
