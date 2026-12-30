@@ -18,7 +18,9 @@ test("FALSIFIER: a question about another, a statement to her, and a doing with 
 });
 test("what she gives is her record as handed in; with none, the gap is written, never a made-up answer", () => {
   const wove = [], P = { hasKind: () => true, weave: (h, e) => (wove.push(e), e) }, q = R([n("w", "who", "PRON", { PronType: "Rel" }), n("y", "you", "PRON", YOU)], "y", [{ from: "y", to: "w", rel: "nsubj", karaka: "kartṛ" }]);
-  assert.deepEqual(noteHerself(P, {}, { observation: "o1", record: q, own: { id: "abc", started: "t", parts: { janus: "1" }, met: 3 } }).body.gives, { id: "abc", started: "t", parts: { janus: "1" }, met: 3 });
+  assert.deepEqual(noteHerself(P, {}, { observation: "o1", record: q, own: { name: "Elinor", id: "abc", started: "t", parts: { janus: "1" }, met: 3 } }).body.gives, { name: "Elinor" }); // who she is: her name, and no more
+  const further = R([n("w", "what", "PRON", { PronType: "Int" }), n("y", "your", "PRON", { ...YOU, Poss: "Yes" }), n("v", "version", "NOUN")], "w", [{ from: "w", to: "v", rel: "nsubj" }, { from: "v", to: "y", rel: "nmod:poss" }]);
+  assert.deepEqual(noteHerself(P, {}, { observation: "o4", record: further, own: { id: "abc", started: "t", edition: "Elinor:1", parts: { janus: "1" }, met: 3 } }).body.gives, { id: "abc", started: "t", edition: "Elinor:1", parts: { janus: "1" }, met: 3 });
   assert.deepEqual(noteHerself(P, {}, { observation: "o2", record: q }).body.gives, { gap: "her_record_was_not_handed_in" });
   assert.equal(noteHerself(P, {}, { observation: "o3", record: R([n("k", "kind", "ADJ"), n("y", "you", "PRON", YOU)], "k", [{ from: "k", to: "y", rel: "nsubj" }]) }), null);
 });
