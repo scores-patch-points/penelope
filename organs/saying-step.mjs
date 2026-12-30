@@ -24,6 +24,7 @@
 // env: PHAROS_LIB (the log library's module); KHORA_PRIORS_DIR (the priors folder, for the grammar file of the language
 // she writes in). No PENELOPE_KIT: nothing of another part's, nor of the library's, is used on this path.
 // HER OWN RECORD (asked "who are you") is the instance's, read off the log (`instance.record`: its name, id, start, parts and what its door can do).
+import { unweaveFound } from "./unweave-step.mjs";
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself, namesField, ownedOfHers } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
@@ -83,9 +84,9 @@ function awaitsSense(h, S, { saying, language }) {
 
 /** before a wrong is laid to anyone: what sort of thing each noun names that a demand she holds may have been broken against, asked of the reader (its dictionary). -> true while it has not answered; else what was touched is written */
 function awaitsSorts(h, S, saying) {
-  const only = new Set(S.observations().map((o) => o.id)), all = P.entries(h), asks = all.filter((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && e.body.sorts), got = (a) => all.find((e) => e.kind === "panini.senses" && e.body.ask === a.id); let waits = false; const sorts = {};
-  if (!all.some((e) => ["demand_crossed", "demand_near", "demand_asked"].includes(e.kind) && only.has(e.body.observation))) for (const [language, words] of Object.entries(sortsWanted(h, only))) { const a = asks.find((x) => x.body.language === language); if (!a) { declare(h); P.weave(h, { cell: KINDS["penelope.to_sense"], kind: "penelope.to_sense", addr: `to_sort:${saying}:${language}`, of: [saying], body: { saying, language, words, sorts: true } }); waits = true; } else if (!got(a)) waits = true; else sorts[language] = got(a).body.sorts ?? {}; }
-  if (waits) return true; noticeDemands(h, { only, sorts }); return false;
+  const only = new Set(S.observations().map((o) => o.id)), all = P.entries(h), asks = all.filter((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && e.body.sorts), got = (a) => all.find((e) => e.kind === "panini.senses" && e.body.ask === a.id); let waits = false; const sorts = {}, natures = {};
+  if (!all.some((e) => ["demand_crossed", "demand_near", "demand_asked"].includes(e.kind) && only.has(e.body.observation))) for (const [language, words] of Object.entries(sortsWanted(h, only))) { const a = asks.find((x) => x.body.language === language); if (!a) { declare(h); P.weave(h, { cell: KINDS["penelope.to_sense"], kind: "penelope.to_sense", addr: `to_sort:${saying}:${language}`, of: [saying], body: { saying, language, words, sorts: true } }); waits = true; } else if (!got(a)) waits = true; else { sorts[language] = got(a).body.sorts ?? {}; natures[language] = got(a).body.nature ?? {}; } }
+  if (waits) return true; noticeDemands(h, { only, sorts, natures }); return false;
 }
 
 /** weave: her half of the reasoning flow ON THIS SAID SAYING, read off the same log: from each `reason-path` janus laid, the reading she takes (`reason-reading`);
@@ -168,6 +169,7 @@ export async function fold({ dir, stage, saying }) {
   }
   if (stage === "referents") { const { holdEntities } = await import("./entity.mjs"); for (const doc of new Set(S.observations().map((o) => o.body.doc).filter(Boolean))) holdEntities({ P, dir, doc }); holdTalk({ P, dir, source, saying }); return; }
   if (stage === "languages") { holdLanguages({ P, h, saying }); return; }
+  if (stage === "unweave") { const looked = path.join(dir, "..", "thought"); if (fs.existsSync(looked)) unweaveFound({ P, dir: looked }); return; } // what was looked up stands on the log beside this one (the hub's thought/): what a later finding defeats is taken back (unweave-step.mjs)
   if (stage === "took-back") { for (const o of S.observations()) noteTookBack(P, h, { observation: o.id }); return; }
   if (stage === "earlier") {
     if (S.all.some((e) => e.kind === "penelope.same_talk" && e.body.saying === saying)) return;
@@ -218,6 +220,7 @@ export const STAGES = Object.freeze([
   { stage: "notes", needs: ["khora.perceive"] },
   { stage: "took-back", needs: ["janus.segment"] },
   { stage: "languages", needs: ["reader.rivals"], optional: "a change of language is not noticed:" },
+  { stage: "unweave", needs: ["reader.read"], optional: "what no longer holds is not taken back:" },
   { stage: "earlier", needs: ["penelope.took-back"], only: { flag: "earlier" }, optional: "she does not know a talk she has had before:" },
   { stage: "referents", needs: ["khora.perceive", "reader.joins"], optional: "what is left open is not generated towards:" }, // entity.mjs for each sentence, talk-referents.mjs for the talk as one work
   { stage: "weave", needs: ["janus.reason"], optional: "what this saying's reading teaches is not written:" },

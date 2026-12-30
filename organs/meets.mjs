@@ -30,10 +30,13 @@ export function makeExpecting() {
   const life = [];
   return { hearing({ medium, possible, id = life.length + 1 }) {
     if (!Number.isInteger(possible) || possible < 1) throw new TypeError("hearing: how many marks the medium has must be said");
-    const me = { id, medium, mark: table(), step: table(), again: table() }, all = [me, ...life], run = [], turns = [], moves = [], latest = []; let numbers = true, n = 0, trust = all.map(() => [1, 1, 1]), belief = all.map(() => 1); const without = [null, ...all.slice(1).map((_, j) => all.map((_, i) => i).filter((i) => i !== j + 1))].map((who) => ({ who: who ?? all.map((_, i) => i), w: null, said: 0 })); for (const c of without) c.w = c.who.map(() => 1 / c.who.length); life.push(me);
+    const me = { id, medium, mark: table(), step: table(), again: table() }, before = life.length, run = [], turns = [], moves = [], latest = []; let numbers = true, n = 0; life.push(me);
+    // how far each hearing is believed is set out when something is first asked of them. One only gone through again (quiet) asks nothing, and setting it out for each past hearing against each other one cost, with n of them, n × n × n
+    let all, trust, belief, without; const believe = () => { if (all) return; all = [me, ...life.slice(0, before)]; trust = all.map(() => [1, 1, 1]); belief = all.map(() => 1);
+      without = [null, ...all.slice(1).map((_, j) => all.map((_, i) => i).filter((i) => i !== j + 1))].map((who) => ({ who: who ?? all.map((_, i) => i), w: null, said: 0 })); for (const c of without) c.w = c.who.map(() => 1 / c.who.length); };
     const number = (x) => Number.isInteger(x) && x >= 0 && x < possible, turn = (x) => latest.indexOf(x) + 1;   // turn 0: new
     /** what each voice has to go on now */
-    const listen = () => all.map((o) => {
+    const listen = () => (believe(), all).map((o) => {
       const near = o.medium === medium, M = near ? o.mark.under(run) : null, S = near && numbers && run.length ? o.step.under(moves) : null, A = o.again.under(turns), old = latest.length, fresh = possible - old, last = run.at(-1);
       let whole = 1, reach = 0; if (fresh <= 0) whole -= share(A, 0, 1 / (old + 1)); for (const i of A[0].counts.keys()) if (i > old) whole -= share(A, i, 1 / (old + 1), true);   // what is left when the turns that cannot come here are taken out
       if (S) for (let x = 0; x < possible; x++) reach += share(S, x - last, 1 / possible);
@@ -51,11 +54,11 @@ export function makeExpecting() {
     const it = {
       chance: (x) => wake().chance(x), chances: (xs) => { const w = wake(); return xs.map(w.chance); }, awake: () => wake().who.slice(1).map((i) => all[i].id),
       /** how many bits each past hearing has saved her so far in this one: the difference it makes */
-      difference: () => all.slice(1).map((o, j) => ({ id: o.id, bits: without[0].said - without[j + 1].said })),
+      difference: () => (believe(), all).slice(1).map((o, j) => ({ id: o.id, bits: without[0].said - without[j + 1].said })),
       /** the past hearing she takes this for, with the bits it makes and what all the others make together; or null: it is new to her */
       recognises: () => { const d = it.difference().sort((a, b) => b.bits - a.bits), others = d.slice(1).reduce((s, x) => s + Math.max(0, x.bits), 0); return d.length && d[0].bits > others ? { ...d[0], others } : null; },
       /** how far each hearing is believed now, this one first */
-      trust: () => { const w = belief.reduce((a, b) => a + b, 0); return all.map((o, i) => ({ id: o.id, trust: belief[i] / w })); },
+      trust: () => { believe(); const w = belief.reduce((a, b) => a + b, 0); return all.map((o, i) => ({ id: o.id, trust: belief[i] / w })); },
       /** meets it. measure: also gives its surprise, who was awake, and how far it moved her: what the same voices would now answer to the question just put, from what they did answer (KL, bits), over every mark met here and all else together */
       meet(x, { quiet = false, measure = false } = {}) {
         const i = turn(x), marks = i ? [...latest] : [...latest, x], V = quiet ? null : listen(), w = quiet ? null : wake(V), out = quiet ? null : { surprisalBits: -Math.log2(w.chance(x)), awake: w.who.slice(1).map((k) => all[k].id) }, was = measure ? rest(marks.map(w.chance)) : null;
