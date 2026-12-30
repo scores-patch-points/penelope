@@ -80,7 +80,7 @@ export function noteHerself(P, h, { observation, record, own = null, field }) {
   for (const [kind, cell] of Object.entries(HERSELF_KINDS)) if (!P.hasKind(h, kind)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
   if (b.asks === "told" && !own?.before) return null; // nothing was said before this one: she does not take it as asked of her
   const asks = b.asks === "name" ? "being" : b.asks; // asked her name: what she is, of which only the name
-  const gives = asks === "told" ? { told: own.before } : !own ? { gap: "her_record_was_not_handed_in" } : b.asks === "name" ? { name: own.name ?? null } : asks === "being" ? { ...(own.name ? { name: own.name } : {}), id: own.id ?? null, started: own.started ?? null, parts: own.parts ?? {}, met: own.met ?? null } : own.can ? { can: own.can } : { gap: "what_her_door_can_do_was_not_handed_in" };
+  const gives = asks === "told" ? { told: own.before } : !own ? { gap: "her_record_was_not_handed_in" } : b.asks === "name" ? { name: own.name ?? null } : asks === "being" ? { ...(own.name ? { name: own.name } : {}), id: own.id ?? null, started: own.started ?? null, ...(own.edition ? { edition: own.edition } : {}), parts: own.parts ?? {}, met: own.met ?? null } : own.can ? { can: own.can } : { gap: "what_her_door_can_do_was_not_handed_in" };
   return P.weave(h, { cell: HERSELF_KINDS.of_herself, kind: "of_herself", addr: `of_herself:${observation}`, of: [observation], body: { observation, asks, signs: b.signs, gives } });
 }
 

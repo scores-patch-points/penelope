@@ -60,7 +60,7 @@ export function words(r) {
       if (g.gap) L.push(`You ask about me, and I have no record of myself to answer from (${g.gap}).`);
       else if (s.herself.asks === "told") L.push(`You told me: ${g.told}`);
       else if (s.herself.asks === "doing") L.push(g.can);
-      else if (s.herWords?.said?.length) { L.push(s.herWords.said.map((x) => x.text).join(" ")); if (Object.keys(g.parts ?? {}).length) L.push(`  ${Object.entries(g.parts).map(([k, v]) => `${k} (${String(v).slice(0, 10)})`).join(", ")}; instance ${g.id}.`); } // the sentences are Penelope's, written from her record; the line under them is the record itself
+      else if (s.herWords?.said?.length) { L.push(s.herWords.said.map((x) => x.text).join(" ")); if (Object.keys(g.parts ?? {}).length) L.push(`  ${g.edition ? `${g.edition}. ` : ""}${Object.entries(g.parts).map(([k, v]) => `${k} ${String(v).slice(0, 10)}`).join(", ")}; instance ${g.id}.`); } // the sentences are Penelope's, written from her record; the line under them is the record itself
       else L.push(`You ask about me, and I could not put my own record into words here (${(s.herWords?.gaps ?? []).map((x) => x.gap).join(", ") || "no writer for this language"}).`);
       continue; }
     // whom she took a pronoun for (Penelope's belief, which the answer rests on), said before the answer
