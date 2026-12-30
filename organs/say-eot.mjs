@@ -25,8 +25,8 @@ import { need } from "./outside.mjs";
 //   penelope.to_say    { saying, record, language }   → panini.words  { ask, text, gaps }
 //   penelope.to_agree  { saying, rows, subject, language } → panini.agreed { ask, rows, changed }
 // An answer that is a refusal (`refused`) is thrown as the error it names, so the caller's own typed gap is written, as when the kernel itself threw.
-export const ASK_KINDS = Object.freeze({ "penelope.to_record": "DEF·Ground", "penelope.to_say": "DEF·Ground", "penelope.to_agree": "DEF·Ground", "penelope.to_word_for": "DEF·Ground" });
-const ANSWERS = new Set(["panini.record", "panini.words", "panini.agreed", "panini.word_for"]);
+export const ASK_KINDS = Object.freeze({ "penelope.to_record": "DEF·Ground", "penelope.to_say": "DEF·Ground", "penelope.to_agree": "DEF·Ground", "penelope.to_word_for": "DEF·Ground", "penelope.to_sense": "DEF·Ground" });
+const ANSWERS = new Set(["panini.record", "panini.words", "panini.agreed", "panini.word_for", "panini.senses"]);
 export class Pending extends Error { constructor() { super("waiting for the reader's answer on the log"); this.name = "Pending"; this.pending = true; } }
 let ASK = null;
 /** askBy({ P, h, saying }) says where to ask (her step on a saying); askBy(null) goes back to the kit. → how many asks are waiting, as a function */
@@ -102,6 +102,8 @@ export async function turned(rows, W) {
   if (ASK) { const a = ask("penelope.to_agree", { rows, turn: true, language: W.code }); return a.turned ? { rows: a.rows, gaps: [] } : { rows: null, gaps: [{ gap: "whose_i_is_unturned", why: "this reader does not turn persons" }] }; }
   const out = rows.map((r) => ({ ...r })); (await kernel()).Z.turnPersons(out, W.constructions); return { rows: out, gaps: [] };
 }
+/** standsFor(language, said, held) -> what a saying stands for by the dictionary's explanations, as nameless nodes (panini reader/organs/stands-for.mjs), looked for among what is handed in (stands-against.mjs); null where it is no entry */
+export const standsFor = (language, said, held) => { if (!ASK || !held.against.length) return null; const { P, h } = ASK; return ask("penelope.to_sense", { language, said, words: [], stands: P.putBlob(h, Buffer.from(JSON.stringify(held))) }).stands ?? null; };
 /** wordFor(language, said) -> what the reader's dictionary says the saying is, and the words this language has for a move of hers. Off the log only */
 export const wordFor = (language, said) => (ASK ? ask("penelope.to_word_for", { language, said }) : { gap: "no_reply_words", language });
 

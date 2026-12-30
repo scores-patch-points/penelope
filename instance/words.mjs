@@ -7,16 +7,20 @@
 // STILL TYPED, one line, English only: that she will not help with what crosses a demand she holds. It stays until she can say it herself; to lose it first would be worse than to have it typed.
 const own = (language) => { try { const tag = new Intl.Locale(language).language; return new Intl.DisplayNames([tag], { type: "language" }).of(tag); } catch { return language ?? "?"; } };
 const quoted = (t) => `«${t}»`;
-const cited = (d) => `${quoted(d.words)} (${d.title || d.heading ? [d.title, d.heading].filter(Boolean).join(", ") : `Universal Declaration of Human Rights, Article ${d.article}`})`; // a demand she holds, in its own edition's words, with where it stands
+const named = (d) => { const n = [d.title, d.heading].filter(Boolean).join(", ") || (d.article ? `§ ${d.article}` : ""); return n ? ` (${n})` : ""; }, cited = (d) => `${quoted(d.words)}${named(d)}`, sign = (d) => (d.told === "asked to be done" ? "✗" : d.told ? "≠" : "⚖"); // a demand she holds, in its own edition's words, with where it stands by that edition's name for the place
 const signal = (x) => { const g = x.signal; return g.call === "nothing" ? "∅" : g.onward ? `→ ${g.onward.next.join(", ")}` : g.read || g.text ? `${g.call === "reads" ? "" : "? "}${g.language ? `${g.language.split("+").map((l) => own(l.split(" ")[0])).join(" + ")}: ` : ""}${quoted(g.text ?? g.read)}` : g.repeats ? `${quoted(g.repeats.unit)} × ${g.repeats.times}` : `? ${quoted(x.text)}`; };
+// what a saying stood for and she does not go along with, or asks about: no, in the language's own word for it; what is held, in that text's own edition; and what for. A language with no such word on file keeps the sign
+const ASKS = [[/\p{Script=Arabic}/u, "؟"], [/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, "？"], [/\p{Script=Greek}/u, ";"]], raised = (w) => w[0].toUpperCase() + w.slice(1); // regex-ok: a script's own closing mark for a question
+const calledFor = ({ state, say, words: w }) => [...(state === "declined" ? [w.denied ? `${raised(w.denied)}.` : "✗"] : []), ...say.map((d) => `${state === "declined" ? "" : "⚖ "}${cited(d)}`), w.why ? `${raised(w.why)}${ASKS.find(([s]) => s.test(w.why))?.[1] ?? "?"}` : "?"];
 export function words(r) {
-  const L = [], english = r.language === undefined || r.language === "eng", asked = r.said.some((x) => x.act !== "statement" || x.again), once = new Set(), say = (t) => { if (t && !once.has(t)) { once.add(t); L.push(t); } }, rest = (ts) => { for (const t of new Set((ts ?? []).filter(Boolean))) L.push(`  - ${t}`); };
+  const L = [], asked = r.said.some((x) => x.act !== "statement" || x.again), once = new Set(), say = (t) => { if (t && !once.has(t)) { once.add(t); L.push(t); } }, rest = (ts) => { for (const t of new Set((ts ?? []).filter(Boolean))) L.push(`  - ${t}`); };
   // a word of taking-in is said once, and only where the saying gave her nothing else to say
   const more = r.said.some((s) => s.now || s.own?.meant && !s.own.meant.taken || s.act !== "statement" || s.cannot?.length || s.demands?.length);
   for (const s of r.said) { const x = s.again ?? s.now ?? s, why = !!s.again || !!x.reasons || !!s.reasons, D = x.demands ?? [];
-    if (D[0]?.told === "asked to be done") { L.push(english ? `I will not help with that. I hold: ${D.map(cited).join("; ")}.` : `✗ ${D.map(cited).join("; ")}`); continue; }
+    if (D[0]?.told === "asked to be done") { L.push(`✗ ${D.map(cited).join("; ")}`); continue; }
+    if (["declined", "open"].includes(x.called?.state)) { L.push(...calledFor(x.called)); continue; }
     for (const w of x.whom ?? []) say(`${w.word} = ${w.said}${w.standing === "leaning" ? " ?" : ""}`);
-    if (x.signal) say(signal(x));
+    if (x.signal) { say(signal(x)); if (x.signal.call === "reads") for (const d of (r.inside?.said ?? []).flatMap((q) => q.demands ?? [])) say(`${sign(d)} ${cited(d)}`); } // hidden or not, what it says is judged as if it were said openly
     else if (x.clock) say(`${x.clock.value}.`);
     else if (x.count) { say(`${x.count.value}.`); if (why) rest(x.count.rests); }
     else if (x.answer?.value !== undefined) say(x.answer.value === "true" ? `✓ ${x.answer.expression}` : x.answer.value === "false" ? `✗ ${x.answer.expression}` : `${x.answer.expression} = ${x.answer.value}`);
@@ -26,7 +30,7 @@ export function words(r) {
       for (const d of a.dictionary ?? []) L.push(`  - ${d.from} → ${d.to}: ${quoted(d.gloss)} (Wiktionary)`); for (const t of [...(a.overridden ?? []), ...(a.setAside ?? [])]) L.push(`  ≠ ${quoted(t)}`); if (x.standing === "undermined") L.push(`  ≠ ${(x.toldAgainst ?? []).join(", ")}`.trimEnd()); }
     else if (x.act === "statement" && x.asserted) { if (x.recalled) L.push(quoted(x.text)); else if (x.cannot?.length) { for (const set of x.cannot) L.push(`≠ ${set.map(quoted).join(" ")}`); } else if (!asked && !D.length && !(more && x.own?.meant?.taken !== undefined)) say(x.own?.text ?? (x.toHer ? "∅" : "✓")); }
     else { say(x.own?.text ?? "∅"); for (const set of [x.unanswered?.clash ?? []]) if (set.length) L.push(`≠ ${set.map(quoted).join(" ")}`); }
-    if (D.length) L.push(`${D[0].told ? "≠" : "⚖"} ${D.map(cited).join("; ")}`); }
+    if (D.length) L.push(`${sign(D[0])} ${D.map(cited).join("; ")}`); }
   if (!r.said.length) L.push("∅");
   return L.join("\n");
 }
