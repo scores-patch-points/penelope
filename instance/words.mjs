@@ -7,7 +7,8 @@
 const own = (language) => { try { const tag = new Intl.Locale(language).language; return new Intl.DisplayNames([tag], { type: "language" }).of(tag); } catch { return language ?? "?"; } };
 function unframed(r) {
   const L = [];
-  for (const s of r.said) { const x = s.again ?? s;
+  for (const s of r.said) { const x = s.again ?? s, D = x.demands ?? [], held = () => { for (const d of D) L.push(`  ${d.told ? "≠" : "⚖"} «${d.words}» (${[d.title, d.heading].filter(Boolean).join(", ")})`); }; // a demand she holds, in the words of that language's own edition: ≠ told against it, ⚖ it bears on this
+    if (D[0]?.told === "asked to be done") { L.push(`✗ «${x.text}»`); held(); continue; }
     if (x.clock) L.push(`${x.clock.value}.`);
     else if (x.count) L.push(`${x.count.value}.`);
     else if (x.answer?.value !== undefined) L.push(x.answer.value === "true" ? `✓ ${x.answer.expression}` : x.answer.value === "false" ? `✗ ${x.answer.expression}` : `${x.answer.expression} = ${x.answer.value}`);
@@ -17,6 +18,7 @@ function unframed(r) {
     else if (x.answer) { L.push(`${x.answer.follows ? "✓" : "✗"}${x.concluded ? ` ${x.concluded.text}` : ""}`); for (const t of x.answer.rests) L.push(`  - ${t}`); }
     else if (x.act === "statement" && x.asserted) L.push(`✓ «${x.text}»`);
     else L.push(`∅ «${x.text}»`);
+    held();
   }
   if (!r.said.length) L.push(`${r.language ? `${own(r.language)} ` : ""}∅ ${[...new Set((r.read ?? []).map((g) => g.gap ?? g))].join(" ")}`);
   return L.join("\n");

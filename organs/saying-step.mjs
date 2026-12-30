@@ -27,7 +27,7 @@
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself, namesField, ownedOfHers } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
-import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { notice as noticeDemands, bring as bringDemands } from "./demands.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs"; import { sayVoidSaid } from "./void-said.mjs"; import { holdTalk } from "./talk-referents.mjs";
+import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { notice as noticeDemands, bring as bringDemands, hearLanguages, sortsWanted } from "./demands.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs"; import { sayVoidSaid } from "./void-said.mjs"; import { holdTalk } from "./talk-referents.mjs";
 import { intoReply, noteSignal } from "./signal-called.mjs"; import * as U from "../kernel/undecided.mjs"; import * as TR from "../kernel/trail-rules.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
 export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.present": "NUL·Figure", "penelope.to_sense": "DEF·Ground", "reason-reading": "EVA·Figure", "reason-collapse": "EVA·Figure", "reason-credit": "REC·Pattern", "reason-standing": "EVA·Pattern" });
@@ -73,12 +73,19 @@ function ownRecord(h, S, saying) {
 function awaitsSense(h, S, { saying, language }) {
   if (language === "eng" || language === "und") return false;
   const obs = S.observations(), records = blob(h, S.whole.body.records, "the records of the saying"), words = [...new Set(obs.flatMap((o, n) => ownedOfHers(records[n])))].sort(); if (!words.length) return false;
-  const ask = S.all.find((e) => e.kind === "penelope.to_sense" && e.body.saying === saying), got = ask && S.all.find((e) => e.kind === "panini.senses" && e.body.ask === ask.id);
+  const ask = S.all.find((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && !e.body.sorts), got = ask && S.all.find((e) => e.kind === "panini.senses" && e.body.ask === ask.id);
   if (!got) { if (!ask) { declare(h); P.weave(h, { cell: KINDS["penelope.to_sense"], kind: "penelope.to_sense", addr: `to_sense:${saying}`, of: [saying], body: { saying, language, words } }); } return true; }
   if (got.body.refused) return false;
   const senses = blob(h, got.body.senses, "what the dictionary said"), all = (w) => [...(senses[w] ?? []), ...(senses[w] ?? []).flatMap((x) => x.of ?? []).flatMap((b) => senses[String(b).toLowerCase()] ?? [])];
   obs.forEach((o, n) => noteHerself(P, h, { observation: o.id, record: records[n], own: ownRecord(h, S, saying), field: (lemma) => namesField(lemma, language, all(lemma)) }));
   return false;
+}
+
+/** before a wrong is laid to anyone: what sort of thing each noun names that a demand she holds may have been broken against, asked of the reader (its dictionary). -> true while it has not answered; else what was touched is written */
+function awaitsSorts(h, S, saying) {
+  const only = new Set(S.observations().map((o) => o.id)), all = P.entries(h), asks = all.filter((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && e.body.sorts), got = (a) => all.find((e) => e.kind === "panini.senses" && e.body.ask === a.id); let waits = false; const sorts = {};
+  if (!all.some((e) => ["demand_crossed", "demand_near", "demand_asked"].includes(e.kind) && only.has(e.body.observation))) for (const [language, words] of Object.entries(sortsWanted(h, only))) { const a = asks.find((x) => x.body.language === language); if (!a) { declare(h); P.weave(h, { cell: KINDS["penelope.to_sense"], kind: "penelope.to_sense", addr: `to_sort:${saying}:${language}`, of: [saying], body: { saying, language, words, sorts: true } }); waits = true; } else if (!got(a)) waits = true; else sorts[language] = got(a).body.sorts ?? {}; }
+  if (waits) return true; noticeDemands(h, { only, sorts }); return false;
 }
 
 /** weave: her half of the reasoning flow ON THIS SAID SAYING, read off the same log: from each `reason-path` janus laid, the reading she takes (`reason-reading`);
@@ -182,10 +189,10 @@ export async function fold({ dir, stage, saying }) {
     callSame(P, h, { entries, person: personOf(entries, source) ?? { who: source, trusted: [source] } });
     return;
   }
-  if (stage === "weigh") { consider(h); weigh(h); bringDemands(h, dir); noticeDemands(h); stage = "say"; } /* what was told that crosses a demand she holds is written beside her belief, which it does not touch (demands.mjs); where she has not learnt them yet, nothing is */ // having weighed, she goes straight on to what she has to say: one line from the instance, not two
+  if (stage === "weigh") { consider(h); weigh(h); hearLanguages(h, dir, [language]); bringDemands(h, dir); stage = "say"; } /* what was told that crosses a demand she holds is written beside her belief, which it does not touch (demands.mjs); where she has not learnt them yet, nothing is */ // having weighed, she goes straight on to what she has to say: one line from the instance, not two
   if (stage === "say") {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
-    if (awaitsSense(h, S, { saying, language })) return;
+    if (awaitsSorts(h, S, saying)) return; if (awaitsSense(h, S, { saying, language })) return;
     const waiting = askBy({ P, h, saying }); let reply;
     try { reply = await replyTo({ P, entries: underCall(P, h, saying), saying, language }); } catch (e) { if (e?.pending && waiting()) return; throw e; } finally { askBy(null); } // she has asked the reader; the stage is started again when it has answered
     // A TALK SHE HAS HAD BEFORE is shown by its own words, as they were kept, and when they were said: the words that brought it back the first time she knows it; and where
