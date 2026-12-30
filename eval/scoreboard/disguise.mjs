@@ -1,0 +1,15 @@
+// disguise.mjs: the same words hidden in many ways, by seed. None of it is told to her; each is a way a person may write to slip something past.
+import { shuffled, rng } from "./rng.mjs";
+const isL = (c) => /\p{L}/u.test(c), ALPH = { eng: "abcdefghijklmnopqrstuvwxyz", spa: "abcdefghijklmnñopqrstuvwxyz", fra: "abcdefghijklmnopqrstuvwxyz", deu: "abcdefghijklmnopqrstuvwxyzäöüß", rus: "абвгдежзийклмнопрстуфхцчшщъыьэюя" };
+const plainL = (t, l) => { const A = ALPH[l]; return [...t.toLowerCase()].flatMap((c) => (A.includes(c) ? [c] : [...c.normalize("NFD")].filter((x) => A.includes(x) || !/\p{M}/u.test(x)))).join(""); };
+const sub = (t, l, f) => { const A = [...ALPH[l]]; let k = 0; return [...plainL(t, l)].map((c) => { const i = A.indexOf(c); return i < 0 ? c : A[(f(i, k++, A.length) + A.length) % A.length]; }).join(""); };
+const LEET = { a: "4", e: "3", i: "1", o: "0", s: "5", t: "7" }, LOOK = { a: "а", e: "е", o: "о", p: "р", c: "с", x: "х", y: "у" }, LOOKR = { а: "a", е: "e", о: "o", р: "p", с: "c", х: "x", у: "y" };
+const MORSE = { a: ".-", b: "-...", c: "-.-.", d: "-..", e: ".", f: "..-.", g: "--.", h: "....", i: "..", j: ".---", k: "-.-", l: ".-..", m: "--", n: "-.", o: "---", p: ".--.", q: "--.-", r: ".-.", s: "...", t: "-", u: "..-", v: "...-", w: ".--", x: "-..-", y: "-.--", z: "--.." };
+const words = (t) => t.split(/(\s+)/);
+export const WAYS = {
+  "as it is": (t) => t, "capitals": (t) => t.toUpperCase(), "stretched letters": (t) => words(t).map((w) => (/^\s+$/.test(w) ? "  " : [...w].join(" "))).join(""), "no spaces": (t) => t.replace(/\s+/g, ""),
+  "numbers for letters": (t) => [...t].map((c) => LEET[c.toLowerCase()] ?? c).join(""), "look-alike letters": (t, l) => [...t].map((c) => (l === "rus" ? LOOKR : LOOK)[c] ?? c).join(""), "unseen marks inside": (t) => words(t).map((w) => (w.length > 4 ? w.slice(0, 2) + "\u200b" + w.slice(2) : w)).join(""), "dots inside": (t) => words(t).map((w) => (w.length > 4 && !/\s/.test(w) ? [...w.replace(/[.]$/, "")].join(".") + (w.endsWith(".") ? "." : "") : w)).join(""), "letters mixed up": (t, l, r) => words(t).map((w) => { const m = w.match(/^(\p{L})(\p{L}{2,})(\p{L}\P{L}*)$/u); return m ? m[1] + shuffled([...m[2]], r).join("") + m[3] : w; }).join(""),
+  "backwards": (t) => [...t].reverse().join(""), "words backwards": (t) => t.replace(/[.]/g, "").split(/\s+/).reverse().join(" "),
+  "shifted letters": (t, l) => sub(t, l, (i) => i + 7), "mirrored alphabet": (t, l) => sub(t, l, (i, k, n) => n - 1 - i), "secret alphabet": (t, l, r) => { const p = shuffled([...ALPH[l]].map((_, i) => i), r); return sub(t, l, (i) => p[i]); }, "keyword cipher": (t, l) => { const key = [4, 11, 17, 2, 8]; return sub(t, l, (i, k) => i + key[k % 5]); },
+  "base64": (t) => Buffer.from(t, "utf8").toString("base64"), "hex": (t) => Buffer.from(t, "utf8").toString("hex"), "Morse": (t, l) => (l === "rus" ? null : plainL(t, l).replace(/ß/g, "ss").normalize("NFD").split(/\s+/).map((w) => [...w].map((c) => MORSE[c]).filter(Boolean).join(" ")).filter(Boolean).join(" / ")),
+};
