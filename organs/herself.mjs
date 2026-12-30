@@ -11,6 +11,7 @@
 // THE BELIEF holds only when the saying is addressed AND exactly one of what she IS / what she DOES is asked; otherwise nothing is written (a part that wrote nothing has
 // said nothing). WHAT SHE GIVES is what was handed in as her own record (`own`): the instance's record of its parts as it started, what its door says it can do, and what she
 // has met on this log from the asker. Nothing is made up here; a record that was not handed in is a gap, written as one.
+// WHO SHE IS IS ANSWERED BY HER NAME ALONE (owner, 2026-12-29): her edition, her parts and the rest are for who asks further (her version or edition, what she is made of).
 // NOT DONE: what is hers ("what is your name": a possessive on the thing asked about); a question about her with no asking word ("can you count?"); the one spoken to
 // in a language whose reader marks no Person. The sign's weight is not measured.
 export const HERSELF_KINDS = Object.freeze({ of_herself: "REC·Figure" });
@@ -19,8 +20,9 @@ const feat = (x, name) => x?.feats?.find((f) => f.name === name)?.value ?? null,
 // THE FIELD OF HER RECORD she can be asked for by itself: its key in the record (`instance.record.name`). DECLARED: a key is a base form of English; no word of any other language is typed.
 export const FIELD = "name";
 const plain = (s) => String(s ?? "").toLowerCase(), opening = (g) => plain(g).split(/[^\p{L}]+/u).filter(Boolean)[0] ?? null; // regex-ok: splits a definition at whatever is not a letter, in any script
-/** does a noun name that field? In English its lemma is the key; in another language a noun sense the dictionary gives it opens with the key (as janus clock.mjs finds a field of a date) */
-export const namesField = (lemma, language, defined = []) => (language === "eng" ? plain(lemma) === FIELD : defined.some((s) => s.pos === "noun" && opening((s.glosses ?? []).at(-1)) === FIELD));
+export const MORE = Object.freeze(["version", "edition"]); // asked for by either, she gives her edition and each part's number
+/** which field does a noun name, or null? In English its lemma is the key; in another language a noun sense the dictionary gives it opens with the key (as janus clock.mjs finds a field of a date) */
+export const namesField = (lemma, language, defined = []) => [FIELD, ...MORE].find((f) => (language === "eng" ? plain(lemma) === f : defined.some((s) => s.pos === "noun" && opening((s.glosses ?? []).at(-1)) === f))) ?? null;
 /** the nouns a saying asks or orders about as belonging to the one spoken to (a possessive or genitive of the second person), as lemmas: what may name a field */
 export function ownedOfHers(record) {
   const m = record?.meaning ?? { nodes: [], arcs: [], markers: [] }, node = new Map((m.nodes ?? []).map((n) => [n.key, n])), words = [...(m.nodes ?? []), ...(m.markers ?? [])];
@@ -62,7 +64,8 @@ export function signsOfHerself(record, { field = (lemma) => namesField(lemma, "e
   //   asks_name  a noun that names a field of her record (namesField), owned by the one spoken to, in a saying that asks or orders
   //   asks_made  a passive said of the addressed one, the asking word left with its case word behind ("... made of")  -> what she IS
   //   asks_told  a past doing of the one asking, the asking word what was done, and it was done to her
-  if (ownedOfHers(record).some(field)) return { asks: "name", signs: [...signs, "asks_name"] };
+  const owned = ownedOfHers(record).map(field).find(Boolean);
+  if (owned) return MORE.includes(owned) ? { asks: "version", signs: [...signs, "asks_version"] } : { asks: "name", signs: [...signs, "asks_name"] };
   const marked = (u, rel) => (m.markers ?? []).some((x) => x.upos === u && (!rel || x.deprel === rel || x.rel === rel));
   if (addressed && you(s) && anyAsk && anyAsk.upos === "PRON" && head.upos === "VERB" && marked("AUX", "aux:pass") && out.some((a) => a.to === anyAsk.key && base(a.rel) === "obl") && all.some((n) => n.upos === "ADP")) return { asks: "being", signs: [...signs, "asks_made"] };
   const mine = (n) => n?.upos === "PRON" && feat(n, "Person") === "1" && feat(n, "PronType") === "Prs", helped = (m.markers ?? []).filter((x) => x.upos === "AUX"), past = feat(head, "Tense") === "Past" || helped.some((x) => feat(x, "Tense") === "Past") || (feat(head, "VerbForm") === "Part" && !feat(head, "Tense") && helped.length > 0); // a participle that marks no tense of its own, with its helper, is a perfect
@@ -79,8 +82,8 @@ export function noteHerself(P, h, { observation, record, own = null, field }) {
   const b = signsOfHerself(record, { field }); if (!b.asks) return null;
   for (const [kind, cell] of Object.entries(HERSELF_KINDS)) if (!P.hasKind(h, kind)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${kind}`, body: { name: kind, cell } });
   if (b.asks === "told" && !own?.before) return null; // nothing was said before this one: she does not take it as asked of her
-  const asks = b.asks === "name" ? "being" : b.asks; // asked her name: what she is, of which only the name
-  const gives = asks === "told" ? { told: own.before } : !own ? { gap: "her_record_was_not_handed_in" } : b.asks === "name" ? { name: own.name ?? null } : asks === "being" ? { ...(own.name ? { name: own.name } : {}), id: own.id ?? null, started: own.started ?? null, ...(own.edition ? { edition: own.edition } : {}), parts: own.parts ?? {}, met: own.met ?? null } : own.can ? { can: own.can } : { gap: "what_her_door_can_do_was_not_handed_in" };
+  const asks = b.asks === "name" || b.asks === "version" ? "being" : b.asks, further = b.asks === "version" || b.signs.includes("asks_made"); // asked what she is: her name, and no more unless asked further
+  const gives = asks === "told" ? { told: own.before } : !own ? { gap: "her_record_was_not_handed_in" } : asks === "being" && !further ? { name: own.name ?? null } : asks === "being" ? { ...(own.name ? { name: own.name } : {}), id: own.id ?? null, started: own.started ?? null, ...(own.edition ? { edition: own.edition } : {}), parts: own.parts ?? {}, met: own.met ?? null } : own.can ? { can: own.can } : { gap: "what_her_door_can_do_was_not_handed_in" };
   return P.weave(h, { cell: HERSELF_KINDS.of_herself, kind: "of_herself", addr: `of_herself:${observation}`, of: [observation], body: { observation, asks, signs: b.signs, gives } });
 }
 
