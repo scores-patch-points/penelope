@@ -214,7 +214,7 @@ export async function fold({ dir, stage, saying }) {
 
 // HER STAGES AND WHAT EACH NEEDS, hers to say (`--watch <logdir>`: each is taken up whenever the log holds what it needs, and nobody tells her; pharos lib/tend.mjs reads the
 // marks). `say` asks the reader for a sentence's kernel and is started again when every ask has its answer; her reply on the log is what ends it.
-const HER_ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "penelope.to_word_for": "panini.word_for", "penelope.to_sense": "panini.senses" });
+const HER_ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "penelope.to_word_for": "panini.word_for", "penelope.to_sense": "panini.senses", "penelope.to_look_up": "tekne.looked_up" });
 export const STAGES = Object.freeze([
   { stage: "before", needs: ["reader.read"] },
   { stage: "notes", needs: ["khora.perceive"] },
