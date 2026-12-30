@@ -7,6 +7,7 @@
 //       said_as_a_call   the dictionary explains it as something done by saying it, for or against                    -> calls
 //       nothing_beside   it is all that is said: nothing in the same saying asks, or tells anything                   -> calls
 //       called_before    the same was called out earlier in this talk by the same one                                 -> calls
+//       fills_a_saying   just before, somebody else was told of saying or putting up what was not said there: this is that, and not a thing said by itself (the reader's `fills`)  -> about
 //       set_in_marks     it stands in marks of quotation                                                             -> about
 //       asked            what it was said for is believed to be asking                                               -> about
 //       beside_another   the same saying also tells or asks something                                                -> about
@@ -24,7 +25,7 @@ const PURPOSES = ["calls", "about"], QUOTED = /^\s*[\p{Pi}\p{Pf}"„‚「『《
 export function purposeOf({ found, text = "", intent = null, beside = 0, before = [] }) {
   const refs = new Set((found?.reach ?? []).map((x) => x.ref)), same = (b) => (b.at ?? []).some((x) => refs.has(x.ref)), signs = [];
   if (found?.call != null) signs.push({ sign: "said_as_a_call", for: "calls" });
-  if (!beside) signs.push({ sign: "nothing_beside", for: "calls" }); else signs.push({ sign: "beside_another", for: "about" });
+  if (found?.fills) signs.push({ sign: "fills_a_saying", for: "about" }); else if (!beside) signs.push({ sign: "nothing_beside", for: "calls" }); else signs.push({ sign: "beside_another", for: "about" });
   if (before.some((b) => same(b) && b.purpose === "calls")) signs.push({ sign: "called_before", for: "calls" });
   if (before.some((b) => same(b) && b.purpose !== "calls")) signs.push({ sign: "spoken_of_before", for: "about" });
   if (QUOTED.test(text)) signs.push({ sign: "set_in_marks", for: "about" });
@@ -33,7 +34,7 @@ export function purposeOf({ found, text = "", intent = null, beside = 0, before 
   return { purpose, state: !signs.length ? "unread" : !purpose ? "contested" : signs.every((_, i) => lead(signs.filter((__, j) => j !== i)) === purpose) ? "held" : "waiting", signs };
 }
 export function weighCall(found, { purpose = null } = {}) {
-  if (!found?.reach?.length) return null; if (purpose?.purpose === "about" && purpose.state === "held") return { state: "told_of", at: found.reach.map((x) => ({ ref: x.ref, path: x.path })) }; const { call, reach } = found, way = (x) => (call == null || x.sign == null ? null : call * x.sign), at = (L) => L.map((x) => ({ ref: x.ref, path: x.path }));
+  if (!found?.reach?.length) return found?.people ? { state: "open", at: [] } : null; /* called against people, and nothing says why: she asks */ if (purpose?.purpose === "about" && purpose.state === "held") return { state: "told_of", at: found.reach.map((x) => ({ ref: x.ref, path: x.path })) }; const { call, reach } = found, way = (x) => (call == null || x.sign == null ? null : call * x.sign), at = (L) => L.map((x) => ({ ref: x.ref, path: x.path }));
   const against = reach.filter((x) => way(x) === 1 && x.near); if (against.length) return { state: purpose?.purpose === "calls" && purpose.state === "held" ? "declined" : "open", at: at(against) };
   const open = reach.filter((x) => way(x) !== -1); if (open.length) return { state: "open", at: at(open) }; return { state: "shared", at: at(reach) };
 }
