@@ -27,7 +27,7 @@
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself, namesField, ownedOfHers } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
-import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs"; import { sayVoidSaid } from "./void-said.mjs"; import { holdTalk } from "./talk-referents.mjs";
+import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { notice as noticeDemands } from "./demands.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs"; import { sayVoidSaid } from "./void-said.mjs"; import { holdTalk } from "./talk-referents.mjs";
 import { intoReply, noteSignal } from "./signal-called.mjs"; import * as U from "../kernel/undecided.mjs"; import * as TR from "../kernel/trail-rules.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
 export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.present": "NUL·Figure", "penelope.to_sense": "DEF·Ground", "reason-reading": "EVA·Figure", "reason-collapse": "EVA·Figure", "reason-credit": "REC·Pattern", "reason-standing": "EVA·Pattern" });
@@ -182,7 +182,7 @@ export async function fold({ dir, stage, saying }) {
     callSame(P, h, { entries, person: personOf(entries, source) ?? { who: source, trusted: [source] } });
     return;
   }
-  if (stage === "weigh") { consider(h); weigh(h); stage = "say"; } // having weighed, she goes straight on to what she has to say: one line from the instance, not two
+  if (stage === "weigh") { consider(h); weigh(h); noticeDemands(h); stage = "say"; } /* what was told that crosses a demand she holds is written beside her belief, which it does not touch (demands.mjs); with the Declaration not read on this log, nothing is */ // having weighed, she goes straight on to what she has to say: one line from the instance, not two
   if (stage === "say") {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
     if (awaitsSense(h, S, { saying, language })) return;
