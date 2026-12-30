@@ -66,7 +66,7 @@ function noteKnows(h, { saying, source, obs, befores, all }) {
 function ownRecord(h, S, saying) {
   const source = S.s.body.source, own = S.all.findLast((e) => e.kind === "instance.record")?.body ?? null; if (!own) return null;
   const met = P.entries(h).filter((e) => e.kind === "observation" && e.body.source === source).length, before = S.all.filter((e) => e.kind === "instance.saying" && e.body.source === source && e.id !== saying).at(-1)?.body.text ?? null;
-  return { name: own.name, id: own.id ?? null, started: own.started ?? null, parts: { ...own.parts, ...own.versions }, ...(own.edition ? { edition: own.edition } : {}), can: own.can ?? null, met, before };
+  return { name: own.name, id: own.id ?? null, started: own.started ?? null, parts: own.versions ?? own.parts ?? {}, ...(own.edition ? { edition: own.edition } : {}), can: own.can ?? null, met, before };
 }
 
 /** asked in another language about something of hers: whether the noun names a field of her record is the dictionary's to say, asked of the reader on the log. -> true while it has not answered */
