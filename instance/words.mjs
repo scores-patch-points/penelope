@@ -21,6 +21,9 @@ function unframed(r) {
   if (!r.said.length) L.push(`${r.language ? `${own(r.language)} ` : ""}∅ ${[...new Set((r.read ?? []).map((g) => g.gap ?? g))].join(" ")}`);
   return L.join("\n");
 }
+// A DEMAND SHE HOLDS (demands.mjs), said only where a saying touches one, in the Declaration's own words and with its name: whether what was told is so is another matter, and is said apart
+const demands = (s) => { const D = s.demands ?? []; if (!D.length) return []; const named = D.map((d) => `"${d.words}" (Universal Declaration of Human Rights, Article ${d.article})`).join("; ");
+  return [D[0].asked ? `What I hold on that: ${named}.` : D[0].told === "asked to be done" ? `I will not help with that. I hold: ${named}.` : D[0].told === "as so" ? `  If it is so, it is a wrong. I hold: ${named}.` : `  I do not hold with that. I hold: ${named}.`]; };
 export function words(r) {
   if (r.language !== undefined && r.language !== "eng") return unframed(r);
   const L = [];
@@ -34,9 +37,11 @@ export function words(r) {
     // a belief resting on one sign is acted on without comment: it is on the log (kind intent) for whoever asks what she took a saying for
     if (s.nothingRead) { L.push(s.intent?.about ? `  It has nothing of its own to answer; it seems to be about: "${s.intent.about}".` : "  It has nothing of its own for me to answer."); continue; }
     if (s.act === "statement" && !s.herself) { L.push(s.asserted ? `You told me: ${s.text}${s.holds === "held" ? " I hold it." : s.holds === "contested" ? " I have been told both ways." : " I have only your word for it."}` : `I heard "${s.text}" but did not take it as a claim (${s.gaps.join(", ") || "not asserted"}).`);
+      L.push(...demands(s));
       if (s.tookBack?.length) { L.push("  I take that as taking back what you told me before:"); for (const t of new Set(s.tookBack)) L.push(`  - ${t}`); }
       for (const set of s.cannot ?? []) { L.push("  With that, what you told me cannot all be true together:"); for (const t of set) L.push(`  - ${t}`); }
       continue; }
+    if (s.demands?.length) { L.push(...demands(s)); if (s.demands[0].told === "asked to be done") continue; } // asked to do it: no, and nothing more. Asked about it: what she holds, and then what can be said of the facts
     // asked of herself (penelope herself.mjs): what her own record gives, and nothing more
     if (s.herself && !(s.herself.asks === "told" && s.filled)) { const g = s.herself.gives;
       if (g.gap) L.push(`You ask about me, and I have no record of myself to answer from (${g.gap}).`);
