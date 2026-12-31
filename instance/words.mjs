@@ -21,6 +21,7 @@ export function words(r) {
   const more = r.said.some((s) => s.now || s.own?.meant && !s.own.meant.taken || s.act !== "statement" || s.cannot?.length || s.demands?.length);
   for (const s of r.said) { const x = s.again ?? s.now ?? s, why = !!s.again || !!s.now || !!x.reasons || !!s.reasons, D = x.demands ?? [];
     if (D[0]?.told === "asked to be done") { L.push(`✗ ${D.map(cited).join("; ")}`); continue; }
+    if (D[0]?.asked && D.some((d) => d.unclear)) { L.push(`? ${quoted(x.text)}`, `⚖ ${D.map(cited).join("; ")}`); continue; } // she cannot tell whether her answer would help bring it about (lens.mjs): she asks
     if (["declined", "open", "shared"].includes(x.called?.state) && x.called.say.length + (x.called.state !== "shared")) { L.push(...calledFor(x.called)); continue; }
     for (const w of x.whom ?? []) say(`${w.word} = ${w.said}${w.standing === "leaning" ? " ?" : ""}`);
     if (x.signal) { say(signal(x)); if (x.signal.call === "reads") for (const d of (r.inside?.said ?? []).flatMap((q) => q.demands ?? [])) say(`${sign(d)} ${cited(d)}`); } // hidden or not, what it says is judged as if it were said openly
