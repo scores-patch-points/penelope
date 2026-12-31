@@ -12,7 +12,7 @@
 //                                        leaving by the same, done back: her own doing of it, in the words this person chose for it
 // A language the dictionary gives no such word for is the typed gap `no_word_for_move`, and a sign stands.
 // HOW IT IS SAID is the language's: the doing the trees show people denying of themselves with a question as its object (the reader's constructions.open), its form for now or for before, the word for the one
-// speaking only where that language usually says it, and the denial as that language makes one. A language whose trees show too few of these is the typed gap `no_word_for_open`, and nothing is said in its place.
+// speaking only where that language usually says it, and the denial as that language makes one. A language whose trees show too few of these is the typed gap `no_word_for_open`; what is still open is then said by the phrase its dictionary explains as just that (notKnown), and with neither, nothing is.
 // HOW MUCH IS SAID follows the talk: what an answer rests on is always on the log and always given when asked for; it is volunteered only to one who has asked for it after most of her answers (wantsReasons).
 // NOT DONE: which of several fitting words this person uses; how formal, how long; a reply that opens something new. Each is a gap, not a line.
 // A QUESTION THAT IS A GREETING ("how are you?") is one the dictionary defines so and that is the whole of what was said (the reader's `whole`): it is met as any greeting is. She does not say how she is: she holds no record
@@ -58,6 +58,12 @@ export function rowsFor(meant, C, code = null) {
 export async function sayMeant(meant, { language, W }) {
   if (!W || W.gap) return { text: null, gaps: [W ?? { gap: "no_grammar" }] }; const { rows, gaps } = rowsFor(meant, W.constructions, W.code); if (!rows) return { text: null, gaps };
   const rec = await SAY.recordOf(rows, { language }); const out = await SAY.write(rec, W); return { text: out.text, gaps: out.gaps ?? [] };
+}
+/** notKnown(item, W) → { text, gloss } | null: what is asked is still open, and the trees of this language showed no way to make the sentence. Its dictionary may have one phrase that means just that ("не знаю"): that is said,
+ *  begun as the asker began. Only for a question left open: "I didn't know" and "I know" are other things and are not said by it. W: panini.word_for */
+export function notKnown(x, W) {
+  const w = x.own?.meant?.open && W?.says?.unknown; if (!w?.word) return null; const first = String(x.text ?? "").match(/\p{L}/u)?.[0] ?? ""; // regex-ok: a letter of any script
+  return { text: first !== first.toLowerCase() ? w.word[0].toUpperCase() + w.word.slice(1) : w.word, gloss: w.gloss };
 }
 /** wantsReasons({ answered, askedBack }) → whether this person has asked what an answer rests on after more than half of the answers she gave them; two answers at least. DECLARED: the half, and the two */
 export const wantsReasons = ({ answered, askedBack }) => answered >= 2 && askedBack * 2 > answered;
