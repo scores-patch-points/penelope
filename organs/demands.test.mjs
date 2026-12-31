@@ -1,6 +1,6 @@
 // demands.test.mjs: she holds the Declaration's demands as her own, apart from what she believes is so (demands.mjs). The meanings are made by hand; the text is the Declaration's.
 import { test, handed } from "./given.mjs"; import assert from "node:assert/strict"; import { mkdtempSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import path from "node:path";
-const P = await handed("PHAROS_LIB"), can = { skip: typeof P.firstDemands === "function" ? false : "this log library holds no demands" }, { openPenelope, consider, belief } = await import("./beliefs.mjs"), { heldDemands, notice, mayI, weigh, question, readDemands, madeOf, meets, learn, bring, layArticles, sortsWanted, hearLanguages } = await import("./demands.mjs");
+const P = await handed("PHAROS_LIB"), can = { skip: typeof P.firstDemands === "function" ? false : "this log library holds no demands" }, { openPenelope, consider, belief } = await import("./beliefs.mjs"), { heldDemands, notice, mayI, weigh, question, spokenHere, readDemands, madeOf, meets, learn, bring, layArticles, sortsWanted, hearLanguages } = await import("./demands.mjs");
 const n = (key, lemma, upos, markers = [], feats = []) => ({ key, lemma, upos, markers, feats }), mk = (key, lemma, rel) => ({ key, lemma, rel, feats: [] }), arc = (from, to, rel) => ({ from, to, rel });
 const held = (who, what, by = "in", whoPos = "NOUN") => ({ nodes: [n("v", "hold", "VERB"), n("s", who, whoPos), n("o", what, "NOUN", ["c"])], markers: [mk("c", by, "case")], arcs: [arc(null, "v", "root"), arc("v", "s", "nsubj:pass"), arc("v", "o", "obl")] });
 const ban = () => { const m = held("one", "slavery", "in", "PRON"); m.nodes.push(n("x", "servitude", "NOUN")); m.arcs.push(arc("o", "x", "conj")); return m; };
@@ -47,8 +47,8 @@ test("she learns what the demands are made of by asks on the log: read, cut, wri
 });
 test("asked about it, she has what she holds to say; asked to do it, that is a crossing; both are shown in the Declaration's words, and nothing is shown where nothing is touched", can, async () => {
   const { h, read, tell } = world(); read(); tell("ada", held("worker", "slavery"), "affirm", { act: "question", asserted: false }); tell("ada", held("child", "servitude"), "affirm", { act: "request", asserted: false }); notice(h, PEOPLE); const E = P.entries(h), q = E.filter((e) => e.kind === "demand_asked"), r = crossings(h); assert.deepEqual([q.length, q[0].body.how, r.length, r[0].body.told], [1, "crosses", 1, "asked to be done"]);
-  const { words } = await import("../instance/words.mjs"), d = { article: 4, words: r[0].body.words }, base = { text: "x", act: "statement", asserted: true, holds: "waiting", gaps: [] };
-  assert.match(words({ said: [{ ...base, demands: [{ ...d, told: "as so" }] }] }), /only your word for it\.\n  If it is so, it is a wrong\. I hold: "No one shall be held in slavery or servitude" \(Universal Declaration of Human Rights, Article 4\)/); assert.equal(words({ said: [{ ...base, act: "request", demands: [{ ...d, told: "asked to be done" }] }] }).split("\n").length, 1); assert.doesNotMatch(words({ said: [base] }), /Declaration/); // regex-ok: our own frames
+  const { words } = await import("../instance/words.mjs"), d = { article: 4, words: r[0].body.words, heading: r[0].body.heading, title: r[0].body.title }, base = { text: "x", act: "statement", asserted: true, holds: "waiting", gaps: [] };
+  assert.equal(words({ said: [{ ...base, demands: [{ ...d, told: "as so" }] }] }), `≠ «No one shall be held in slavery or servitude» (${d.title}, ${d.heading})`, "and never that she did not know: a wrong told is not news to be thanked for"); assert.equal(words({ said: [{ ...base, act: "request", demands: [{ ...d, told: "asked to be done" }] }] }).split("\n").length, 1); assert.doesNotMatch(words({ said: [base] }), /Declaration/); // regex-ok: our own frames
 });
 
 test("what she learnt on the instance's log is brought to a talk's log within it, once, and again when learnt anew", can, () => {
@@ -92,4 +92,7 @@ test("in another language: the Articles of its edition, only where they say yes 
 
 test("the same thing under another doing, or without what the ban only sets beside it: she says what she holds and accuses nobody; a doing told of someone is no order", can, () => {
   const { h, read, tell } = world(); read(); const born = held("worker", "slavery"); born.nodes[0].lemma = "bear"; tell("ada", born, "affirm"); const told = held("worker", "slavery"); told.nodes[0].feats = [{ name: "Mood", value: "Imp" }]; tell("ben", told, "affirm", { asserted: false, gaps: [{ gap: "not_asserted" }] }); notice(h, PEOPLE); assert.deepEqual([crossings(h).length, near(h)], [0, [["another_doing:bear"], ["not_asserted"]]]); assert.equal(mayI(h, { meaning: born }).may, true);
+});
+test("a language spoken here before is learnt again ahead when the reader changes, after what is waited for now; one never spoken is not", can, () => {
+  const e = (language, reader) => ({ kind: "penelope.to_learn", body: { language, reader } }); assert.deepEqual(spokenHere([e("spa", "old"), e("fra", "old"), e("deu", "new"), e("spa", "new"), { kind: "act", body: {} }], "new"), ["deu", "spa", "fra"]); assert.deepEqual(spokenHere([], "new"), []);
 });

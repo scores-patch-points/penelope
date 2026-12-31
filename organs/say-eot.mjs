@@ -25,8 +25,8 @@ import { need } from "./outside.mjs";
 //   penelope.to_say    { saying, record, language }   → panini.words  { ask, text, gaps }
 //   penelope.to_agree  { saying, rows, subject, language } → panini.agreed { ask, rows, changed }
 // An answer that is a refusal (`refused`) is thrown as the error it names, so the caller's own typed gap is written, as when the kernel itself threw.
-export const ASK_KINDS = Object.freeze({ "penelope.to_record": "DEF·Ground", "penelope.to_say": "DEF·Ground", "penelope.to_agree": "DEF·Ground" });
-const ANSWERS = new Set(["panini.record", "panini.words", "panini.agreed"]);
+export const ASK_KINDS = Object.freeze({ "penelope.to_record": "DEF·Ground", "penelope.to_say": "DEF·Ground", "penelope.to_agree": "DEF·Ground", "penelope.to_word_for": "DEF·Ground", "penelope.to_sense": "DEF·Ground", "penelope.to_look_up": "SIG·Ground" });
+const ANSWERS = new Set(["panini.record", "panini.words", "panini.agreed", "panini.word_for", "panini.senses", "tekne.looked_up"]);
 export class Pending extends Error { constructor() { super("waiting for the reader's answer on the log"); this.name = "Pending"; this.pending = true; } }
 let ASK = null;
 /** askBy({ P, h, saying }) says where to ask (her step on a saying); askBy(null) goes back to the kit. → how many asks are waiting, as a function */
@@ -96,6 +96,29 @@ export function compose({ subj = [], pred, obj = [], aux = [], neg = [] }) {
 const featOf = (row, name) => String(row?.feats ?? "").split("|").map((kv) => kv.split("=")).find((x) => x[0] === name)?.[1] ?? null;
 const rowsOfRecord = (rec) => rec.surface.lines.map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".") && c[0][0] !== "#").map((c) => ({ id: +c[0], form: c[1], lemma: c[2], upos: c[3], xpos: c[4], feats: c[5], head: +c[6], deprel: c[7] }));
 
+/** turned(rows, W) -> rows with the one speaking and the one spoken to changed about ("I am tired", said back by her, is "You are tired"): the reader's own turnPersons */
+export async function turned(rows, W) {
+  if (!W?.constructions) return { rows: null, gaps: [{ gap: "no_constructions", language: W?.code ?? null }] };
+  if (ASK) { const a = ask("penelope.to_agree", { rows, turn: true, language: W.code }); return a.turned ? { rows: a.rows, gaps: [] } : { rows: null, gaps: [{ gap: "whose_i_is_unturned", why: "this reader does not turn persons" }] }; }
+  const out = rows.map((r) => ({ ...r })); (await kernel()).Z.turnPersons(out, W.constructions); return { rows: out, gaps: [] };
+}
+/** standsFor(language, said, held) -> what a saying stands for by the dictionary's explanations, as nameless nodes (panini reader/organs/stands-for.mjs), looked for among what is handed in (stands-against.mjs); null where it is no entry */
+/** lookUp(phrase) -> { told, phrase } what stands around it on the pages that hold it | null: where nobody on this log looks things up, or it was refused. ONLY THE PHRASE is on the ask (the owner's yes, 2026-12-30) */
+export const lookUp = (phrase) => { if (!ASK || !ASK.P.hasKind(ASK.h, "tekne.looked_up")) return null; try { const a = ask("penelope.to_look_up", { phrase }); return a.told ? { told: a.told, phrase: a.phrase } : null; } catch (e) { if (e?.pending) throw e; return null; } };
+export const standsFor = (language, said, held, { dative = [], wished = [], found = null } = {}) => { if (!ASK || !held.against.length) return null; const { P, h } = ASK; return ask("penelope.to_sense", { language, said, words: [], ...(dative.length ? { dative } : {}), ...(wished.length ? { wished } : {}), ...(found ? { told: found.told, phrase: found.phrase } : {}), stands: P.putBlob(h, Buffer.from(JSON.stringify(held))) }).stands ?? null; };
+/** sensesOf(language, words) -> { senses } the dictionary's of each, by the reader's answer on the log */
+export const sensesOf = (language, words) => { if (!ASK) return null; const { P, h } = ASK, a = ask("penelope.to_sense", { language, words, meaning: true }); return a.senses ? JSON.parse(P.getBlob(h, a.senses).toString("utf8")) : null; };
+/** wordFor(language, said) -> what the reader's dictionary says the saying is, and the words this language has for a move of hers. Off the log only */
+export const wordFor = (language, said) => (ASK ? ask("penelope.to_word_for", { language, said }) : { gap: "no_reply_words", language });
+
+/** deny(rows, C, code) -> gaps: the clause is denied the way this language usually denies one (its measured constructions). Rows are added in place */
+export function deny(rows, C, code = null) {
+  const D = C?.deny, base = (r) => String(r.deprel).split(":")[0], Pn = rows.find((r) => r.deprel === "root" || r.head === 0), kids = rows.filter((r) => r.head === Pn.id); if (!D) return [{ gap: "no_denial_measured", language: code }];
+  const carried = kids.some((k) => ["aux", "cop"].includes(base(k)));
+  if (Pn.upos === "VERB" && !carried && D.support && featOf(Pn, "VerbForm") === "Fin") { rows.push({ id: rows.length + 1, form: D.support.lemma, lemma: D.support.lemma, upos: "AUX", xpos: "_", feats: Pn.feats, head: Pn.id, deprel: "aux" }); Pn.feats = D.support.verbFeats || "_"; }
+  for (const w of D.words) rows.push({ id: rows.length + 1, form: w.lemma, lemma: w.lemma, upos: w.upos, xpos: "_", feats: w.feats || "_", head: Pn.id, deprel: w.deprel }); return [];
+}
+
 /** saidOf(rule, fact, W) -> { rows, gaps }: A RULE'S PREDICATE SAID OF THE ONE A FACT IS ABOUT, as one new clause (every man is mortal + Socrates is a man -> Socrates is mortal).
  *  The rule's subject is taken out and the fact's subject put in its place. What the language then requires is taken from its grammar's MEASURED constructions (the reader's
  *  kernel learnConstructions), never typed here: the words that agree with the new subject are given the features they usually carry beside such a subject; a denial that
@@ -128,11 +151,7 @@ export async function saidOf(rule, fact, W) {
   if (P.upos === "NOUN" && featOf(P, "Number") !== featOf({ feats: before.get(pred) }, "Number")) { const b = C.bare?.[featOf(P, "Number") ?? ""], has = rows.find((r) => r.head === pred && base(r) === "det");
     if (b && b.rate > 0.5 && !has && b.det) rows.push({ id: rows.length + 1, form: b.det.lemma, lemma: b.det.lemma, upos: b.det.upos, xpos: "_", feats: b.det.feats || "_", head: pred, deprel: "det" });
     else if (b && b.rate <= 0.5 && has) { const at = rows.indexOf(has); rows.splice(at, 1); const gone2 = has.id; for (const r of rows) { if (r.id > gone2) r.id -= 1; if (r.head > gone2) r.head -= 1; } } }
-  if (denied) { const D = C.deny, Pn = rows.find((r) => r.deprel === "root" || r.head === 0), kids = rows.filter((r) => r.head === Pn.id);
-    if (!D) gaps.push({ gap: "no_denial_measured", language: W.code });
-    else { const carried = kids.some((k) => ["aux", "cop"].includes(base(k)));
-      if (Pn.upos === "VERB" && !carried && D.support && featOf(Pn, "VerbForm") === "Fin") { rows.push({ id: rows.length + 1, form: D.support.lemma, lemma: D.support.lemma, upos: "AUX", xpos: "_", feats: Pn.feats, head: Pn.id, deprel: "aux" }); Pn.feats = D.support.verbFeats || "_"; }
-      for (const w of D.words) rows.push({ id: rows.length + 1, form: w.lemma, lemma: w.lemma, upos: w.upos, xpos: "_", feats: w.feats || "_", head: Pn.id, deprel: w.deprel }); } }
+  if (denied) gaps.push(...deny(rows, C, W.code));
   return { rows, gaps, changed };
 }
 
@@ -144,19 +163,23 @@ export async function saidOf(rule, fact, W) {
 export async function concludeOf({ premises, about = null, reach = null, asked = null, language = "eng", W }) {
   if (asked) { const q = rowsOfRecord(asked), qp = q.find((r) => r.head === 0), qs = qp && q.find((r) => r.head === qp.id && String(r.deprel).split(":")[0] === "nsubj"); reach = reach ?? qp?.lemma ?? null; about = about ?? qs?.lemma ?? null; } // what was asked, and of whom, read off the question's own record
   const low = (x) => String(x ?? "").toLowerCase(), base = (r) => String(r.deprel).split(":")[0], rootOf = (rows) => rows.find((r) => r.head === 0), subjOf = (rows) => { const p = rootOf(rows); return p ? rows.find((r) => r.head === p.id && base(r) === "nsubj") ?? null : null; };
-  const all = premises.map((rec) => ({ rec, rows: rowsOfRecord(rec) })).filter((x) => rootOf(x.rows) && subjOf(x.rows)), gaps = [];
-  let cur = all.find((x) => low(subjOf(x.rows).lemma) === low(about)); if (!cur) return { text: null, record: null, gaps: [{ gap: "chain_not_walked", why: "no premise is said of the one asked about" }] };
+  const all = premises.map((rec) => ({ rec, rows: rowsOfRecord(rec) })).filter((x) => rootOf(x.rows)), gaps = [], subj = (x) => low(subjOf(x.rows)?.lemma);
+  // a language that leaves the subject to the verb ("¿Estoy cansado?"): what was told with none written either, and says what was asked, is the one told of it
+  let cur = about ? all.find((x) => subj(x) === low(about)) : all.find((x) => !subjOf(x.rows) && low(rootOf(x.rows).lemma) === low(reach)); if (!cur) return { text: null, record: null, gaps: [{ gap: "chain_not_walked", why: "no premise is said of the one asked about" }] };
   const used = new Set([cur]); let rec = cur.rec, said = low(rootOf(cur.rows).lemma), steps = 0;
-  while (said !== low(reach)) { const rule = all.find((x) => !used.has(x) && low(subjOf(x.rows).lemma) === said); if (!rule) return { text: null, record: null, gaps: [...gaps, { gap: "chain_not_walked", why: `no rule about ${said}` }] };
+  while (said !== low(reach)) { const rule = all.find((x) => !used.has(x) && subjOf(x.rows) && subj(x) === said); if (!rule) return { text: null, record: null, gaps: [...gaps, { gap: "chain_not_walked", why: `no rule about ${said}` }] };
     used.add(rule); const made = await saidOf(rule.rec, rec, W); gaps.push(...made.gaps); if (!made.rows) return { text: null, record: null, gaps };
     rec = await recordOf(made.rows, { language }); said = low(rootOf(made.rows).lemma); steps++; }
   if (!steps) {
     // WHAT WAS TOLD UNDER A CONDITION, now told outright: the clause with the clauses hung on it (the condition) taken off. Read from the relation the reader gives
-    // (advcl), in any language; with nothing hung on it, what was asked is what was told and there is nothing to conclude.
-    const root = rootOf(cur.rows), hung = cur.rows.filter((r) => r.head === root.id && base(r) === "advcl"); if (!hung.length) return { text: null, record: null, gaps: [{ gap: "nothing_to_conclude", why: "what was asked is what was told" }] };
+    // (advcl), in any language; with nothing hung on it, what was asked is what was told, and that is what she says,
+    // written from its meaning like any other (2026-12-29: a typed frame said it for her until then).
+    const root = rootOf(cur.rows), hung = cur.rows.filter((r) => r.head === root.id && base(r) === "advcl");
     const off = new Set(hung.flatMap((h) => subtree(cur.rows, h.id).map((r) => r.id))), kept = cur.rows.filter((r) => !off.has(r.id) && r.upos !== "PUNCT").sort((a, b) => a.id - b.id), no = new Map(kept.map((r, i) => [r.id, i + 1]));
     rec = await recordOf(kept.map((r) => ({ ...r, id: no.get(r.id), head: r.head === 0 ? 0 : no.get(r.head) ?? no.get(root.id) })), { language });
   }
+  // SAID BACK BY HER, the teller's "I" is "you" and their "you" is "I"
+  { const rows = rowsOfRecord(rec); if (rows.some((r) => ["1", "2"].includes(featOf(r, "Person")))) { const t = await turned(rows, W); if (!t.rows) return { text: null, record: null, gaps: [...gaps, ...t.gaps] }; rec = await recordOf(t.rows, { language }); } }
   const closing = [...String(cur.rec.surface?.text ?? "").trim()].at(-1); rec.surface.text = `${rec.surface.text ?? ""}${closing ?? ""}`; // the new sentence closes as the told premise did (a statement's own stop in that script)
   const out = await write(rec, W); return { text: out.text, record: rec, gaps: [...gaps, ...out.gaps.filter((g) => g.gap === "form_unattested")] };
 }
