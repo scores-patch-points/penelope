@@ -7,6 +7,7 @@
 //     answer  { ask, as, n, answers }   `answers`: a blob, a JSON list in the same order, each { v } or { gap } (why this one was not weighed);   or { ask, as, refused }: the whole ask could not be done
 //             an ask that says pack: "br" has its list packed (brotli), and so is the answer, whose body says it too
 //   as "testimony"  each a list of what was said, [{ source, polarity: "affirm" | "deny" }]                → what stands on it (organs/beliefs.mjs judge: held, refused, contested, waiting, unheard; who it rests on)
+//      "imagined"   each { things: [{ id, verdict: falls | may | instead | stands, sources, claims }], told, words } → what a what-if is woven of, and what is left out and why (story.mjs); it is fiction, and never a belief
 //      "moved"      each { before, after }, counts over the same things                                    → how far that moved a belief, in nats (kernel/belief-movement.mjs)
 //      "kinds"      each { things: [[id, [mark, ...]], ...], draws, alpha, seed, population? }              → which things bind into a kind by the marks they share (kernel/characteristic-sets.mjs)
 //      "held"       each { within, name, keys }: every claim on the log `name` in the folder `within` of this one that she has not met yet is weighed (organs/beliefs.mjs consider), by entries of her own there
@@ -16,13 +17,14 @@
 // Run again it adds nothing. env: PHAROS_LIB (the log library's module; no default).
 // TYPED GAP: but for "held", what is weighed here is only what the ask carries: it is not joined to what she holds on the reading log.
 import path from "node:path"; import { existsSync, fstatSync, realpathSync } from "node:fs"; import { fileURLToPath, pathToFileURL } from "node:url"; import { brotliCompressSync, brotliDecompressSync, constants as Z } from "node:zlib";
-import { consider, judge, openPenelope } from "./beliefs.mjs"; import { learn, learnTexts } from "./demands.mjs"; import { klDirichlet } from "../kernel/belief-movement.mjs"; import { characteristicSetKinds } from "../kernel/characteristic-sets.mjs";
+import { consider, judge, openPenelope } from "./beliefs.mjs"; import { learn, learnTexts } from "./demands.mjs"; import { imagined } from "./story.mjs"; import { klDirichlet } from "../kernel/belief-movement.mjs"; import { characteristicSetKinds } from "../kernel/characteristic-sets.mjs";
 export const ASKS = ".to_weigh", ANSWER = "penelope.weighed", CELL = "EVA·Figure", LOG = "weighed";
 const said = (e) => String(e?.message ?? e).slice(0, 200), counts = (x) => Array.isArray(x) && x.length > 0 && x.every((n) => Number.isFinite(n) && n > 0);
 /** an ask that says pack: "br" has its list packed on the log, and its answer is packed too (its body says so): what is written stays small */
 const tight = (x, pack) => { const b = Buffer.from(JSON.stringify(x)); return pack ? brotliCompressSync(b, { params: { [Z.BROTLI_PARAM_QUALITY]: 9, [Z.BROTLI_PARAM_SIZE_HINT]: b.length } }) : b; }, loose = (b, pack) => { if (pack != null && pack !== "br") throw new Error(`no such way of packing: ${pack}`); return JSON.parse((pack ? brotliDecompressSync(b) : b).toString("utf8")); };
 const WAYS = {
   testimony(list) { if (!Array.isArray(list) || list.some((t) => typeof t?.source !== "string" || !["affirm", "deny"].includes(t.polarity))) throw new Error("testimony is a list of { source, polarity: affirm | deny }"); return judge(list); },
+  imagined: (x) => imagined(x),
   moved({ before, after }) { if (!counts(before) || !counts(after) || before.length !== after.length) throw new Error("before and after are counts above nought over the same things"); return klDirichlet(after, before); },
   kinds({ things, ...how }) { return characteristicSetKinds(new Map(things.map(([id, marks]) => [id, new Map(marks.map((m) => [m, true]))])), how); },
 };

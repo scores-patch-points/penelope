@@ -13,11 +13,15 @@ const sameDoer = (a, b) => a.roles["kartṛ"] && low(a.roles["kartṛ"]) === low
 
 /** collides({ claims, told, toldWords, opposite }) -> why | null. claims: [{ pred, deny, roles, eventRoles, names }] */
 export async function collides({ claims, told, toldWords, opposite = null }) {
+  const said = new Set(); if (opposite) for (const c of claims) for (const t of told) if (low(c.pred) !== low(t.pred) && sameDoer(c, t) && (await opposite(low(t.pred), low(c.pred)))) said.add(`${low(t.pred)} ${low(c.pred)}`);
+  return clash({ claims, told, toldWords, opposite: (a, b) => said.has(`${a} ${b}`) }); }
+/** the same, where what is opposite is known at once: opposite(told, new) -> true | false */
+export function clash({ claims, told, toldWords, opposite = null }) {
   if (!claims.length) return "no claim could be read";
   const name = claims.flatMap((c) => c.names ?? []).find((n) => !toldWords.has(low(n))); if (name) return `a name nobody told: ${name}`;
   for (const c of claims) for (const t of told) {
     const shared = CORE.filter((r) => c.roles[r] && low(c.roles[r]) === low(t.roles[r]));
-    if (low(c.pred) !== low(t.pred)) { if (opposite && sameDoer(c, t) && (await opposite(low(t.pred), low(c.pred)))) return `the opposite of what was told: ${c.pred} / ${t.pred}`; continue; }
+    if (low(c.pred) !== low(t.pred)) { if (opposite && sameDoer(c, t) && opposite(low(t.pred), low(c.pred))) return `the opposite of what was told: ${c.pred} / ${t.pred}`; continue; }
     if (!shared.length) continue;
     if (!!c.deny !== !!t.deny) return `denies what was told: ${t.pred}`;
     const other = CORE.find((r) => c.roles[r] && t.roles[r] && low(c.roles[r]) !== low(t.roles[r]) && !(c.eventRoles ?? []).includes(r) && !(t.eventRoles ?? []).includes(r));
@@ -25,6 +29,14 @@ export async function collides({ claims, told, toldWords, opposite = null }) {
   }
   return null;
 }
+
+/** imagined({ things: [{ id, verdict, sources, claims }], told, words, most }) -> { woven: [{ id, verdict }], left: [{ id, why }] }: WHAT A WHAT-IF IS WOVEN OF. (The owner, 2026-12-30: "she needs to be able to invent, to 'lie' as it were";
+ *  "penelope needs to be in there too".) Janus has said of each thing whether it falls, stands or may not have been; she keeps what bears on the supposing, turns away what collides with what was told, and orders it: what falls, then what may not have
+ *  been, the best borne out first, then who might have stood in the empty place (verdict "instead"). What stands is no part of it. It is fiction, and whoever writes it down marks it so. `told`: what is known and is not supposed away */
+export function imagined({ things, told = [], words = [], most = 4 }) { if (!Array.isArray(things)) throw new Error("what there is to weave is a list"); const RANK = { falls: 0, may: 1, instead: 2 }, toldWords = new Set(words.map(low)), woven = [], left = [];
+  for (const t of [...things].sort((a, b) => (RANK[a.verdict] ?? 9) - (RANK[b.verdict] ?? 9) || (b.sources ?? 1) - (a.sources ?? 1))) { if (!(t.verdict in RANK)) { left.push({ id: t.id, why: "it stands either way" }); continue; }
+    const why = t.verdict === "instead" ? clash({ claims: t.claims ?? [], told, toldWords }) : null; if (why) left.push({ id: t.id, why }); else if (t.verdict !== "instead" && woven.filter((x) => x.verdict !== "instead").length >= most) left.push({ id: t.id, why: "enough is said" }); else woven.push({ id: t.id, verdict: t.verdict }); }
+  return { woven, left }; }
 
 /** slotsFor({ hero, thing, event }) -> the empty slots. event: { pred, sentence } the last thing told about the hero */
 export function slotsFor({ hero, heroRef = null, thing = null, thingRef = null, event }) {
