@@ -30,7 +30,7 @@ test("a move of talk is answered with the language's own word for it, closed and
   assert.equal(at({ toHer: ["bare_word"] }, W("greeting")).text, "Miru.", "a greeting is given back"); assert.equal(at({}, W(null)).text, "Jata."); assert.equal(at({}, W("thanks")).move, "taken", "not said to her: a thing told, whatever word opens it");
   assert.equal(at({ toHer: ["bare_word"] }, W(null)).gap, "no_word_for_move"); assert.equal(at({}, W(null, {})).gap, "no_word_for_move"); assert.equal(at({}, null).gap, "no_reply_words"); });
 test("an answer that comes late is what is said to the telling that brought it; taking in is said once", () => {
-  assert.equal(words({ said: [{ act: "statement", asserted: true, text: "t", now: answer }] }), "Rex is loyal.");
+  assert.equal(words({ said: [{ act: "statement", asserted: true, text: "t", now: answer }] }), "Rex is loyal.\n  - Every dog is loyal.\n  - Rex is a dog.", "with what settled it: the question was some way back");
   const took = (t) => ({ act: "statement", asserted: true, text: t, own: { meant: { taken: t }, text: "Jata." } }); assert.equal(words({ said: [took("a"), took("b")] }), "Jata."); });
 test("a question that is a greeting by definition, and nothing more, is a greeting; it is given back as one, a slip in it left out", () => {
   const W = (o) => ({ hears: { is: "greeting", words: "miru sa", gloss: "g", ...o }, says: {} }), q = { act: "question", text: "miru s?" };

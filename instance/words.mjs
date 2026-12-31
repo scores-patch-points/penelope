@@ -2,6 +2,7 @@
 // organs/meant.mjs, or from the conclusion by say-eot.mjs), a value, or somebody's words given back in marks. It is the same for every language. Until 2026-12-29 English had some eighty typed frames here.
 // Where she has a thing to say and no sentence for it yet, a sign stands and never a line written for her: ✓ it follows, ✗ its denial follows, ∅ nothing.
 // WHAT AN ANSWER RESTS ON is always on the log and in the reply's own record. It is set out when it was asked for, or when this person has been asking for it (`reasons`).
+// AN ANSWER THAT COMES LATE (`now`) is set out with what it rests on, unasked: the question was some way back, and what was just told is only a part of what settled it.
 // WHAT AN ANSWER LEANS ON BEYOND WHAT WAS PLAINLY TOLD IS NEVER LEFT OUT: a reading of a pronoun (she = Olga, with ? where it is a best guess), a sense from the dictionary, a rule that has exceptions, a claim told
 // both ways (≠). Taking the frames away must not make her sound surer than she is.
 // STILL TYPED, one line, English only: that she will not help with what crosses a demand she holds. It stays until she can say it herself; to lose it first would be worse than to have it typed.
@@ -12,11 +13,13 @@ const signal = (x) => { const g = x.signal; return g.call === "nothing" ? "∅" 
 // what a saying stood for and she does not go along with, or asks about: no, in the language's own word for it; what is held, in that text's own edition; and what for. What is shared is only said back as the text says it. A language with no such word on file keeps the sign
 const ASKS = [[/\p{Script=Arabic}/u, "؟"], [/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, "？"], [/\p{Script=Greek}/u, ";"]], raised = (w) => w[0].toUpperCase() + w.slice(1); // regex-ok: a script's own closing mark for a question
 const calledFor = ({ state, say, words: w }) => [...(state === "declined" ? [w.denied ? `${raised(w.denied)}.` : "✗"] : []), ...say.map((d) => `${state === "open" ? "⚖ " : ""}${cited(d)}`), ...(state === "shared" ? [] : [w.why ? `${raised(w.why)}${ASKS.find(([s]) => s.test(w.why))?.[1] ?? "?"}` : "?"])];
+// what came near an answer and did not settle it, in the asker's own words (said.mjs stoppedBy): ≈ near, ≠ told both ways; and, where it is open which one is meant, the ones it may be, with the ? that a guess has
+const stood = ({ gap, near, may }) => [...(gap === "told_both_ways" ? [`≠ ${near.map(quoted).join(" ")}`] : near.map((t) => `≈ ${quoted(t)}`)), ...(may.length ? [`? ${may.join(" / ")}`] : [])];
 export function words(r) {
   const L = [], asked = r.said.some((x) => x.act !== "statement" || x.again), once = new Set(), say = (t) => { if (t && !once.has(t)) { once.add(t); L.push(t); } }, rest = (ts) => { for (const t of new Set((ts ?? []).filter(Boolean))) L.push(`  - ${t}`); };
   // a word of taking-in is said once, and only where the saying gave her nothing else to say
   const more = r.said.some((s) => s.now || s.own?.meant && !s.own.meant.taken || s.act !== "statement" || s.cannot?.length || s.demands?.length);
-  for (const s of r.said) { const x = s.again ?? s.now ?? s, why = !!s.again || !!x.reasons || !!s.reasons, D = x.demands ?? [];
+  for (const s of r.said) { const x = s.again ?? s.now ?? s, why = !!s.again || !!s.now || !!x.reasons || !!s.reasons, D = x.demands ?? [];
     if (D[0]?.told === "asked to be done") { L.push(`✗ ${D.map(cited).join("; ")}`); continue; }
     if (["declined", "open", "shared"].includes(x.called?.state) && x.called.say.length + (x.called.state !== "shared")) { L.push(...calledFor(x.called)); continue; }
     for (const w of x.whom ?? []) say(`${w.word} = ${w.said}${w.standing === "leaning" ? " ?" : ""}`);
@@ -29,7 +32,7 @@ export function words(r) {
     else if (x.answer) { const a = x.answer, leans = a.asRule || a.method === "default" || a.dictionary || x.standing === "undermined" || x.toldAgainst?.length; say(x.concluded?.text ?? (a.follows ? "✓" : "✗")); if (why || leans) rest(a.rests);
       for (const d of a.dictionary ?? []) L.push(`  - ${d.from} → ${d.to}: ${quoted(d.gloss)} (Wiktionary)`); for (const t of [...(a.overridden ?? []), ...(a.setAside ?? [])]) L.push(`  ≠ ${quoted(t)}`); if (x.standing === "undermined") L.push(`  ≠ ${(x.toldAgainst ?? []).join(", ")}`.trimEnd()); }
     else if (x.act === "statement" && x.asserted) { if (x.recalled) L.push(quoted(x.text)); else if (x.cannot?.length) { for (const set of x.cannot) L.push(`≠ ${set.map(quoted).join(" ")}`); } else if (!asked && !D.length && !(more && x.own?.meant?.taken !== undefined)) say(x.own?.text ?? (x.toHer ? "∅" : "✓")); }
-    else { say(x.own?.text ?? "∅"); for (const set of [x.unanswered?.clash ?? []]) if (set.length) L.push(`≠ ${set.map(quoted).join(" ")}`); }
+    else { say(x.own?.text ?? "∅"); for (const set of [x.unanswered?.clash ?? []]) if (set.length) L.push(`≠ ${set.map(quoted).join(" ")}`); if (x.unanswered?.stopped) L.push(...stood(x.unanswered.stopped)); }
     if (D.length) L.push(`${sign(D[0])} ${D.map(cited).join("; ")}`); }
   if (!r.said.length) L.push("∅");
   return L.join("\n");
