@@ -27,12 +27,12 @@ export function words(r) {
     else if (x.clock) say(`${x.clock.value}.`);
     else if (x.count) { say(`${x.count.value}.`); if (why) rest(x.count.rests); }
     else if (x.answer?.value !== undefined) say(x.answer.value === "true" ? `✓ ${x.answer.expression}` : x.answer.value === "false" ? `✗ ${x.answer.expression}` : `${x.answer.expression} = ${x.answer.value}`);
-    else if (x.filled) { say(x.filled.map((f) => f.said?.text ?? f.words ?? f.who).join(" ")); if (why) rest(x.filled.flatMap((f) => f.rests ?? [])); }
+    else if (x.filled) { say(x.filled.map((f) => f.said?.text ?? f.words ?? f.who).join(" ")); if (why || x.whom?.some((w) => w.standing === "leaning")) rest(x.filled.flatMap((f) => f.rests ?? [])); }
     else if (x.herself && !x.herself.gives?.gap) { const g = x.herself.gives; say(g.told ? quoted(g.told) : x.herWords?.said?.length ? x.herWords.said.map((w) => w.text).join(" ") : g.able?.length ? g.able.join("\n") : g.how ? g.how : g.can ?? (g.name ? `${g.name}.` : "∅")); if (g.edition) L.push(`  ${g.edition}`); }
     else if (x.answer) { const a = x.answer, leans = a.asRule || a.method === "default" || a.dictionary || x.standing === "undermined" || x.toldAgainst?.length; say(x.concluded?.text ?? (a.follows ? "✓" : "✗")); if (why || leans) rest(a.rests);
       for (const d of a.dictionary ?? []) L.push(`  - ${d.from} → ${d.to}: ${quoted(d.gloss)} (Wiktionary)`); for (const t of [...(a.overridden ?? []), ...(a.setAside ?? [])]) L.push(`  ≠ ${quoted(t)}`); if (x.standing === "undermined") L.push(`  ≠ ${(x.toldAgainst ?? []).join(", ")}`.trimEnd()); }
     else if (x.act === "statement" && x.asserted) { if (x.recalled) L.push(quoted(x.text)); else if (x.cannot?.length) { for (const set of x.cannot) L.push(`≠ ${set.map(quoted).join(" ")}`); } else if (!asked && !D.length && !(more && x.own?.meant?.taken !== undefined)) say(x.own?.text ?? (x.toHer ? "∅" : "✓")); }
-    else { say(x.own?.text ?? "∅"); for (const set of [x.unanswered?.clash ?? []]) if (set.length) L.push(`≠ ${set.map(quoted).join(" ")}`); if (x.unanswered?.stopped) L.push(...stood(x.unanswered.stopped)); }
+    else { say(x.own?.text ?? (x.unanswered?.clash?.length ? null : "∅")); for (const set of [x.unanswered?.clash ?? []]) if (set.length) L.push(`≠ ${set.map(quoted).join(" ")}`); if (x.unanswered?.stopped) L.push(...stood(x.unanswered.stopped)); }
     if (D.length) L.push(`${sign(D[0])} ${D.map(cited).join("; ")}`); }
   if (!r.said.length) L.push("∅");
   return L.join("\n");
