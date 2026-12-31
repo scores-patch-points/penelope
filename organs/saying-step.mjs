@@ -74,7 +74,7 @@ function ownRecord(h, S, saying) {
 function awaitsSense(h, S, { saying, language }) {
   if (language === "eng" || language === "und") return false;
   const obs = S.observations(), records = blob(h, S.whole.body.records, "the records of the saying"), words = [...new Set(obs.flatMap((o, n) => ownedOfHers(records[n])))].sort(); if (!words.length) return false;
-  const ask = S.all.find((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && !e.body.sorts), got = ask && S.all.find((e) => e.kind === "panini.senses" && e.body.ask === ask.id);
+  const ask = S.all.find((e) => e.kind === "penelope.to_sense" && e.body.saying === saying && !e.body.sorts && !e.body.stands && !e.body.meaning), got = ask && S.all.find((e) => e.kind === "panini.senses" && e.body.ask === ask.id);
   if (!got) { if (!ask) { declare(h); P.weave(h, { cell: KINDS["penelope.to_sense"], kind: "penelope.to_sense", addr: `to_sense:${saying}`, of: [saying], body: { saying, language, words } }); } return true; }
   if (got.body.refused) return false;
   const senses = blob(h, got.body.senses, "what the dictionary said"), all = (w) => [...(senses[w] ?? []), ...(senses[w] ?? []).flatMap((x) => x.of ?? []).flatMap((b) => senses[String(b).toLowerCase()] ?? [])];
@@ -191,7 +191,7 @@ export async function fold({ dir, stage, saying }) {
     callSame(P, h, { entries, person: personOf(entries, source) ?? { who: source, trusted: [source] } });
     return;
   }
-  if (stage === "weigh") { consider(h); weigh(h); hearLanguages(h, dir, [language]); bringDemands(h, dir); stage = "say"; } /* what was told that crosses a demand she holds is written beside her belief, which it does not touch (demands.mjs); where she has not learnt them yet, nothing is */ // having weighed, she goes straight on to what she has to say: one line from the instance, not two
+  if (stage === "weigh") { consider(h); weigh(h); if ([undefined, "open", "goes on"].includes(noteSignal(P, h, saying)?.body.call)) hearLanguages(h, dir, [language]); /* what is no language's words was said in none: which one the reader took it for is no reason to learn that one */ bringDemands(h, dir); stage = "say"; } /* what was told that crosses a demand she holds is written beside her belief, which it does not touch (demands.mjs); where she has not learnt them yet, nothing is */ // having weighed, she goes straight on to what she has to say: one line from the instance, not two
   if (stage === "say") {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
     if (awaitsSorts(h, S, saying)) return; if (awaitsSense(h, S, { saying, language })) return;
@@ -214,7 +214,7 @@ export async function fold({ dir, stage, saying }) {
 
 // HER STAGES AND WHAT EACH NEEDS, hers to say (`--watch <logdir>`: each is taken up whenever the log holds what it needs, and nobody tells her; pharos lib/tend.mjs reads the
 // marks). `say` asks the reader for a sentence's kernel and is started again when every ask has its answer; her reply on the log is what ends it.
-const HER_ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "penelope.to_sense": "panini.senses" });
+const HER_ASKS = Object.freeze({ "penelope.to_record": "panini.record", "penelope.to_say": "panini.words", "penelope.to_agree": "panini.agreed", "penelope.to_word_for": "panini.word_for", "penelope.to_sense": "panini.senses", "penelope.to_look_up": "tekne.looked_up" });
 export const STAGES = Object.freeze([
   { stage: "before", needs: ["reader.read"] },
   { stage: "notes", needs: ["khora.perceive"] },

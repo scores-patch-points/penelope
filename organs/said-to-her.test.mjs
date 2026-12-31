@@ -12,5 +12,8 @@ test("FALSIFIER: a claim about the world, a question, and a saying with another 
   assert.equal(signsSaidToHer(R([n("w", "how", "ADV", { PronType: "Int" }), n("y", "you", "PRON", YOU)], "w", [{ from: "w", to: "y", rel: "nsubj" }], [{ key: "c", upos: "AUX", rel: "cop" }])).meets, false);
   assert.equal(signsSaidToHer(R([n("s", "see", "VERB", { VerbForm: "Fin" }), n("y", "you", "PRON", YOU), n("t", "Tom", "PROPN")], "s", [{ from: "s", to: "t", rel: "nsubj", karaka: "kartṛ" }, { from: "s", to: "y", rel: "obj", karaka: "karman" }])).meets, false);
   assert.equal(signsSaidToHer(R([n("m", "mortal", "ADJ"), n("s", "man", "NOUN")], "m", [{ from: "m", to: "s", rel: "nsubj" }], [{ key: "c", upos: "AUX", rel: "cop" }])).meets, false); });
+test("one word with a copula is a claim whose subject the verb carries; without one it is a word alone", () => {
+  assert.equal(signsSaidToHer(R([n("c", "cansado", "ADJ")], "c", [], [{ key: "e", upos: "AUX", rel: "cop" }])).meets, false);
+  assert.deepEqual(signsSaidToHer(R([n("c", "cansado", "ADJ")], "c")).signs, ["bare_word"]); });
 test("written once on her log, and nothing when she does not take it so", () => { const wove = [], P = { hasKind: () => true, weave: (h, e) => (wove.push(e), e) };
   assert.equal(noteSaidToHer(P, {}, { observation: "o1", record: R([n("h", "hi", "INTJ")], "h") }).body.signs[0], "bare_word"); assert.equal(noteSaidToHer(P, {}, { observation: "o2", record: R([n("m", "mortal", "ADJ"), n("s", "man", "NOUN")], "m", [{ from: "m", to: "s", rel: "nsubj" }], [{ key: "c", upos: "AUX", rel: "cop" }]) }), null); });
