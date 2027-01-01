@@ -6,7 +6,7 @@
 // She loads no other part. A clause is read with its words from janus's `janus.worded` entry (worded.mjs); which clauses stand is read by the log's own rule (the newest at
 // an address, none taken back). What this turn's sayings were taken for comes from her own `penelope.before` entries; an earlier turn's from her `intent` entries.
 // By the log she may have to stop and wait for the reader (say-eot.mjs Pending): every sentence she needs is asked for before she stops, and nothing is written until all are answered.
-import { worded } from "./worded.mjs";
+import { worded } from "./worded.mjs"; import { heldAt } from "./demands.mjs";
 import { sayHerself } from "./herself.mjs";
 import * as SAY from "./say-eot.mjs";
 import { answerFrom, recordOfTalk } from "./mind-in-talk.mjs"; import { partiesOf } from "./between.mjs";
@@ -28,6 +28,12 @@ const ACT = { asks: "question", tells: "statement", requests: "request" };
 // EOT nodes handed on carry no `referent` at all — so janus's writeClause finds nothing to link and writes no `same_referent`. The earliest stage that goes wrong is the
 // reader's: the cast knows which mentions are one and the node it hands on does not say so. That is Panini's to fix (rule 9), not a patch here.
 /** callsFor({ entries, clause, source }) -> the calls a clause carries, as the reply states them. Reads only; no entry is made. */
+/** brokeBy(entries, source, clause, text, { heldAt, hers }) -> [{ demand, by }]: what this telling did against something told as what must be, in words (janus told_together `broke`). A demand of the first thing
+ *  laid (the Declaration, as the reader read it on the instance's log) is no entry of this log: janus gives its sentence as it is written there (`said`) and where its doing stands in that text (`at`).
+ *  THE SAME WRONG IS SAID ONCE: where she has herself noticed this telling crossing the demand that holds that place (`hers`: the ids of those demands; `heldAt`: a place -> the demand's id), it is hers to
+ *  say, with its Article, and janus's finding of it is not said beside it. Two ways of knowing one thing, one line. `text`: an entry's id -> its words */
+export const brokeBy = (entries, source, clause, text, { heldAt = () => null, hers = new Set() } = {}) => entries.filter((e) => e.kind === "told_together" && e.body.source === source).flatMap((e) => e.body.broke ?? []).filter((f) => f.completed === clause && !(f.first && f.at != null && hers.size && hers.has(heldAt(f.at)))).map((f) => ({ demand: f.said ?? text(f.demand), by: f.by.map(text) }));
+
 export function callsFor({ entries, clause, source }) {
   const refs = new Set([...(clause?.body?.meaning?.nodes ?? []), ...(clause?.body?.meaning?.markers ?? [])].map((n) => n?.referent).filter(Boolean));
   if (!refs.size) return [];
@@ -89,7 +95,7 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
         // what janus found when this telling came (told_together: the tellings that cannot all be true, new with this one), and what she took it to take back (took_back)
         const cannot = all.filter((e) => e.kind === "told_together" && e.body.source === source).flatMap((e) => e.body.found ?? []).filter((f) => f.completed === c.id).map((f) => f.clash.map((id) => textOf(byId.get(id))));
         // and what this telling did against something told as what must be (janus told_together `broke`: a wrong, not a contradiction; the demand and the telling both stand)
-        const broke = all.filter((e) => e.kind === "told_together" && e.body.source === source).flatMap((e) => e.body.broke ?? []).filter((f) => f.completed === c.id).map((f) => ({ demand: textOf(byId.get(f.demand)), by: f.by.map((id) => textOf(byId.get(id))) }));
+        const broke = brokeBy(all, source, c.id, (id) => textOf(byId.get(id)), { heldAt, hers: new Set([...articles].filter(([, d]) => d.told).map(([id]) => id)) });
         const tookBack = (all.findLast((e) => e.kind === "took_back" && e.body.observation === c.body.observation)?.body.takes ?? []).map((t) => byId.get(t.observation)?.body.records?.[0]?.surface.text ?? null).filter(Boolean);
         return { ...said, before: then.find((e) => e.kind === "clause" && (e.body.filed ?? e.body.key) === (c.body.filed ?? c.body.key) && (e.body.polarity ?? null) === (c.body.polarity ?? null) && e.body.asserted && e.body.source === source)?.id ?? null /* the same teller telling the same again: the filed key finds it. It is not a call that the two are one claim, which is beliefs.mjs's and needs their referents held one */, asserted: c.body.asserted, ...(c.body.gaps?.some((g) => g.hedge) ? { hedged: true } : {}) /* told, as something that may be so */, holds: b?.body.to ?? null, gaps: c.body.gaps?.map((g) => g.gap) ?? [], cannot, ...(broke.length ? { broke } : {}), tookBack }; }
       const inf = all.findLast((e) => e.kind === "inference" && e.body.asked === c.id), no = all.findLast((e) => e.kind === "unanswered" && e.body.asked === c.id); said.whom = (inf ?? no)?.body.whom ?? null;

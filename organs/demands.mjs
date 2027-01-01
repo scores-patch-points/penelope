@@ -77,6 +77,9 @@ export function leftOpen(D, C, { deny = false, head = null } = {}) {
 const own = (c) => c.meaning?.nodes && !(c.gaps ?? []).some((g) => g.gap === "embedded");
 /** of one sentence, what may be used: after a no, a yes in the same sentence is not (whether "no one shall be tortured or treated cruelly" carries its no to the second doing differs by language and by reading) */
 export const usable = (list) => { const L = list.filter(own); return L[0]?.polarity === "deny" ? L.filter((c) => c.polarity === "deny") : L; };
+/** heldAt(i) -> the demand whose doing, or else what it is done with, holds that place in the first text; null where none does. A place, never a word: whoever read that text and says where a doing stands in it
+ *  (the reader's records laid to it here, layTo; janus's first premises, its `at`) names a demand by it. null too where the log library hands no demands */
+export const heldAt = (i) => { if (i == null || typeof P.firstDemands !== "function") return null; const D = heldDemands(), inside = (d, k) => (d.spans[k] ?? []).some(([a, b]) => i >= a && i < b); return (D.find((x) => inside(x, "relation")) ?? D.find((x) => inside(x, "object")))?.id ?? null; };
 export function layTo(records, cut) {
   const text = P.firstDemands().text, D = heldDemands(), by = new Map(), inside = (d, k, i) => (d.spans[k] ?? []).some(([a, b]) => i >= a && i < b);
   records.forEach((r, n) => { const at = new Map(); let k = r.offset ?? 0; for (const l of r.surface?.lines ?? []) { const c = l.split("\t"); if (c[0].includes("-") || c[0].includes(".")) continue; const i = text.indexOf(c[1], k); if (i < 0) continue; at.set(r.surface.keyOfId?.[c[0]], i); k = i + c[1].length; }
