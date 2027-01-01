@@ -14,7 +14,7 @@
 //                                                                                                             → for each of `keys`, how it stands now, or null where nothing stands
 // usage: node organs/asked-step.mjs <logdir>           answers what is asked, and stops
 //        node organs/asked-step.mjs <logdir> --stay    goes on answering until it is stopped, or until whoever started it with a pipe on its input is gone
-// Run again it adds nothing. env: PHAROS_LIB (the log library's module; no default).
+// Run again it adds nothing. env: PHAROS_LIB (the log library's module; no default); PENELOPE_ASKED_ONLY=1: she answers what is asked on this log and learns nothing of her own there.
 // TYPED GAP: but for "held", what is weighed here is only what the ask carries: it is not joined to what she holds on the reading log.
 import path from "node:path"; import { existsSync, fstatSync, realpathSync } from "node:fs"; import { fileURLToPath, pathToFileURL } from "node:url"; import { brotliCompressSync, brotliDecompressSync, constants as Z } from "node:zlib";
 import { consider, judge, openPenelope } from "./beliefs.mjs"; import { NEEDS, learn, learnTexts } from "./demands.mjs"; import { imagined } from "./story.mjs"; import { klDirichlet } from "../kernel/belief-movement.mjs"; import { characteristicSetKinds } from "../kernel/characteristic-sets.mjs";
@@ -28,13 +28,15 @@ const WAYS = {
   moved({ before, after }) { if (!counts(before) || !counts(after) || before.length !== after.length) throw new Error("before and after are counts above nought over the same things"); return klDirichlet(after, before); },
   kinds({ things, ...how }) { return characteristicSetKinds(new Map(things.map(([id, marks]) => [id, new Map(marks.map((m) => [m, true]))])), how); },
 };
-/** openStep({ P, dir }) → { answerAll() → how many were answered } */
-export function openStep({ P, dir }) {
+/** openStep({ P, dir, askedOnly }) → { answerAll() → how many were answered } */
+export function openStep({ P, dir, askedOnly = false }) {
   const base = path.resolve(dir), h = P.open(LOG, { dir: base, writer: "penelope", members: false, only: (k) => k === ANSWER || k.endsWith(ASKS) || NEEDS.has(k) /* of the log, what is asked and answered here and what the learning goes by, and no more */ }), done = new Set(), ways = { ...WAYS, held({ within, name, keys }) { const to = path.resolve(base, String(within)); if (!to.startsWith(base + path.sep)) throw new Error("the folder named leads out of this log");
     const pen = openPenelope(to, name); consider(pen); const stands = new Map(P.entries(pen).filter((e) => e.kind === "belief_state").map((e) => [e.body.key, e.body.to])); return keys.map((k) => stands.get(k) ?? null); } }; if (!P.hasKind(h, ANSWER)) P.weave(h, { cell: "DEF·Figure", kind: "kind", addr: `kind:${ANSWER}`, body: { name: ANSWER, cell: CELL } });
   function weigh({ as, asks, pack }) { if (!Object.hasOwn(ways, String(as))) throw new Error(`no such way of weighing: ${as}`); const list = loose(P.getBlob(h, asks), pack); if (!Array.isArray(list)) throw new Error("the asks are not a list"); return list.map((x) => { try { return { v: ways[as](x) }; } catch (e) { return { gap: said(e) }; } }); }
   // WHAT SHE HERSELF ASKS FOR, by the same log: the Declaration read and cut, once for each reader, so that she can recognise what crosses a demand she holds (demands.mjs learn). One step each time round
-  let learning = true, still = -1; const learnOn = (at) => { if (!learning || at === still) return 0; /* she waits, and nothing was written since */ if ((P.spare?.() ?? Infinity) < P.LEARN) return 0; /* nobody waits for this: it is taken up when the machine has memory to spare */ const free = P.claim ? P.claim(path.join(base, ".claim-learn")) : () => {}; if (!free) return 0; /* another of her steps on this log is learning: once is enough */ try { const did = learn(h) ?? learnTexts(h); still = did ? -1 : at; return did ? 1 : 0; } catch (e) { learning = false; console.error(`penelope: the demands were not learnt here: ${said(e)}`); return 0; } finally { free(); } };
+  // ONLY WHAT IS ASKED (2027-01-01): a log opened for one person's notes and thrown away again had her read all her core texts on it from nothing, each time, and a question of four words stood behind that for 100 s. Whoever
+  // opens such a log says so (PENELOPE_ASKED_ONLY=1): then she answers there and learns nothing. What she weighs here never rested on what she learns; where sayings are heard she learns as before.
+  let learning = !askedOnly, still = -1; const learnOn = (at) => { if (!learning || at === still) return 0; /* she waits, and nothing was written since */ if ((P.spare?.() ?? Infinity) < P.LEARN) return 0; /* nobody waits for this: it is taken up when the machine has memory to spare */ const free = P.claim ? P.claim(path.join(base, ".claim-learn")) : () => {}; if (!free) return 0; /* another of her steps on this log is learning: once is enough */ try { const did = learn(h) ?? learnTexts(h); still = did ? -1 : at; return did ? 1 : 0; } catch (e) { learning = false; console.error(`penelope: the demands were not learnt here: ${said(e)}`); return 0; } finally { free(); } };
   function answerAll() { const all = P.entries(h), gone = P.takenBack(all); let n = learnOn(all.length); for (const e of all) if (e.kind === ANSWER && e.by === "penelope" && !gone.has(e.id)) done.add(e.body.ask);
     for (const e of all) if (e.kind.endsWith(ASKS) && !gone.has(e.id) && !done.has(e.id)) { const as = String(e.body.as); let body; try { const out = weigh(e.body); const { pack } = e.body; body = { ask: e.id, as, n: out.length, ...(pack ? { pack } : {}), answers: P.putBlob(h, tight(out, pack)) }; } catch (x) { body = { ask: e.id, as, refused: said(x) }; }
       P.weave(h, { cell: CELL, kind: ANSWER, addr: `weighed:${e.id}`, of: [e.id], body }); done.add(e.id); n++; }
@@ -44,7 +46,7 @@ export function openStep({ P, dir }) {
 if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) { // run as a command, by whatever path
   const [dir, stay, more] = process.argv.slice(2), lib = process.env.PHAROS_LIB, refuse = (why) => { console.error(`refused: ${why}`); process.exit(2); };
   if (!dir || more || (stay && stay !== "--stay")) refuse("usage: node organs/asked-step.mjs <logdir> [--stay]"); if (!lib) refuse("set PHAROS_LIB to the log library's module: she holds no log library of her own");
-  let step, L; try { L = await import(lib.startsWith("file:") ? lib : pathToFileURL(path.resolve(lib)).href); step = openStep({ P: L, dir: path.resolve(dir) }); } catch (e) { refuse(said(e)); }
+  let step, L; try { L = await import(lib.startsWith("file:") ? lib : pathToFileURL(path.resolve(lib)).href); step = openStep({ P: L, dir: path.resolve(dir), askedOnly: process.env.PENELOPE_ASKED_ONLY === "1" }); } catch (e) { refuse(said(e)); }
   const input = fstatSync(0); if (stay && (input.isFIFO() || input.isSocket())) { process.stdin.resume(); process.stdin.on("end", () => process.exit(0)); }
   let n = step.answerAll(); console.log(JSON.stringify({ penelope: "weighed", answered: n }));
   let idle = 0; while (stay) { await new Promise((r) => setTimeout(r, idle < 250 ? 10 : 200)); await L.giveWay?.(path.resolve(dir)); n = step.answerAll(); idle = n ? 0 : idle + 1; }
