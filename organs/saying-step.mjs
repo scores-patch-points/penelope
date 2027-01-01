@@ -28,7 +28,7 @@ import { unweaveFound } from "./unweave-step.mjs";
 import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { fileURLToPath } from "node:url";
 import { pharos as P } from "./outside.mjs";
 import { believeIntent, signsOf, noteIntent } from "./intent.mjs"; import { believeHeard, noteHeard } from "./heard.mjs"; import { noteHerself, namesField, ownedOfHers } from "./herself.mjs"; import { noteWhom } from "./whom-talk.mjs";
-import { noteSaidToHer } from "./said-to-her.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { doingsWanted, notice as noticeDemands, bring as bringDemands, hearLanguages, sortsWanted } from "./demands.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs"; import { sayVoidSaid } from "./void-said.mjs"; import { holdTalk } from "./talk-referents.mjs";
+import { noteSaidToHer } from "./said-to-her.mjs"; import { between, observationsIn, partiesOf, sayingsWith } from "./between.mjs"; import { noteTookBack } from "./took-back.mjs"; import { consider, openPenelope, weigh } from "./beliefs.mjs"; import { doingsWanted, notice as noticeDemands, bring as bringDemands, hearLanguages, sortsWanted } from "./demands.mjs"; import { replyTo } from "./said.mjs"; import { askBy } from "./say-eot.mjs"; import { meetsSaid } from "./meets-said.mjs"; import { holdLanguages } from "./language-held.mjs"; import { underCall } from "./rivals-called.mjs"; import { knowsOf } from "./mind-in-talk.mjs"; import { sayVoidSaid } from "./void-said.mjs"; import { holdTalk } from "./talk-referents.mjs";
 import { intoReply, noteInside, noteSignal } from "./signal-called.mjs"; import { lenses } from "./lens.mjs"; import { worded } from "./worded.mjs"; import * as U from "../kernel/undecided.mjs"; import * as TR from "../kernel/trail-rules.mjs";
 const LOG = "khora", ACT = { asks: "question", tells: "statement", requests: "request" };
 export const KINDS = Object.freeze({ "penelope.before": "REC·Ground", "penelope.said": "REC·Figure", "penelope.same_talk": "SYN·Figure", "penelope.knows": "INS·Figure", "penelope.present": "NUL·Figure", "penelope.to_sense": "DEF·Ground", "reason-reading": "EVA·Figure", "reason-collapse": "EVA·Figure", "reason-credit": "REC·Pattern", "reason-standing": "EVA·Pattern" });
@@ -49,16 +49,16 @@ function sayingOn(h, saying) {
 }
 
 /** what this saying tells, as who did and was told what (mind-in-talk.mjs), written once: the whole talk of this asker is read for what is a place; only tellings are kept */
-function noteKnows(h, { saying, source, obs, befores, all }) {
+function noteKnows(h, { saying, source, obs, befores, all, s }) {
   if (all.some((e) => e.kind === "penelope.knows" && e.body.saying === saying)) return;
-  const mine = new Set(obs.map((o) => o.id)), earlier = all.filter((e) => e.kind === "observation" && e.body.source === source && !mine.has(e.id)), records = [...earlier, ...obs].flatMap((e) => e.body.records ?? []);
+  const mine = new Set(obs.map((o) => o.id)), parties = partiesOf(s, all.findLast((e) => e.kind === "instance.record")?.body), earlier = observationsIn(all, sayingsWith(all, s)).filter((e) => !mine.has(e.id)), records = [...earlier, ...obs].flatMap((e) => e.body.records ?? []);
   const whom = P.entries(h).filter((e) => e.kind === "whom_in_talk" && mine.has(e.body.observation));
   const whomAt = (i, id) => { const key = obs[i]?.body.records?.[0]?.surface.keyOfId?.[id], w = key && whom.findLast((e) => e.body.observation === obs[i].id && e.body.key === key); return w?.body.to ? String(w.body.to).toLowerCase() : null; };
   const count = obs.flatMap((o) => o.body.records ?? []).length, tells = (i) => befores[i]?.body.act === "statement";
-  const { events, forms } = knowsOf({ records, count, tells, whomAt });
+  const { events, forms } = knowsOf({ records, count, tells, whomAt, parties });
   // every telling keeps its place in the order, so an event's `n` names the words it rests on
   const told = obs.map((o, i) => ({ observation: o.id, text: befores[i]?.body.text ?? "", lemmas: tells(i) ? (o.body.records?.[0]?.meaning?.nodes ?? []).filter((n) => n.upos === "NOUN" || n.upos === "PROPN").map((n) => String(n.lemma ?? "").toLowerCase()) : null }));
-  declare(h); P.weave(h, { cell: KINDS["penelope.knows"], kind: "penelope.knows", addr: `knows:${saying}`, of: obs.map((o) => o.id), body: { saying, source, events: events.filter((e) => e.kind !== "present"), told, forms } });
+  declare(h); P.weave(h, { cell: KINDS["penelope.knows"], kind: "penelope.knows", addr: `knows:${saying}`, of: obs.map((o) => o.id), body: { saying, source, ...(between(s) ? { talk: s.body.talk } : {}), parties, events: events.filter((e) => e.kind !== "present"), told, forms } });
   // WHO IS STILL HERE is asserted, one entry for each being each sentence shows: nothing transformed, with what showed it. Nobody absent is written
   for (const e of new Map(events.filter((x) => x.kind === "present").map((x) => [`${x.n}:${x.being}`, x])).values()) P.weave(h, { cell: KINDS["penelope.present"], kind: "penelope.present", addr: `present:${saying}:${e.n}:${e.being}`, of: [obs[e.n]?.id ?? obs[0].id], body: { saying, source, n: e.n, being: e.being, by: e.by, sure: e.sure } });
 }
@@ -152,7 +152,7 @@ export async function fold({ dir, stage, saying }) {
   const h = openPenelope(dir, LOG), S = sayingOn(h, saying), source = S.s.body.source, language = S.s.body.language ?? S.all.findLast((e) => e.kind === "panini.language" && e.body.saying === saying)?.body.language ?? "und"; // as given, else as the reader told it on the log; never English by default
   if (stage === "before") {
     if (S.befores.length) return; declare(h);
-    const records = blob(h, S.whole.body.records, "the records of the saying"), follows = S.all.filter((e) => e.kind === "observation" && e.body.source === source).at(-1)?.id ?? null; // the saying this one comes after: the asker's last on the log
+    const records = blob(h, S.whole.body.records, "the records of the saying"), follows = observationsIn(S.all, sayingsWith(S.all, S.s)).at(-1)?.id ?? null; // the saying this one comes after: the last of this talk, the asker's or, between others, whoever spoke
     records.forEach((r, n) => { const b = believeIntent(signsOf(r, { follows })), read = S.reads[n]; if (!read) throw new Error(`the reader's read of sentence ${n} alone is not on the log`);
       P.weave(h, { cell: KINDS["penelope.before"], kind: "penelope.before", addr: `before:${saying}:${n}`, of: [read.id], body: { saying, read: read.id, n, act: ACT[b.intent] ?? "statement", intent: b, text: r.surface.text, taken: blob(h, read.body.records, `the records of sentence ${n}`).map(taking) } }); });
     return;
@@ -162,11 +162,11 @@ export async function fold({ dir, stage, saying }) {
     const records = blob(h, S.whole.body.records, "the records of the saying"); for (const r of records) { const t = taking(r); if (t) r.taken = t; }
     obs.forEach((o, n) => noteIntent(P, h, { observation: o.id, belief: { ...S.befores[n].body.intent, text: S.befores[n].body.text } }));
     const mine = new Set(obs.map((o) => o.id)); for (const o of P.entries(h).filter((e) => mine.has(e.id))) o.body.records.forEach((rec, i) => { if (rec.taken) noteHeard(P, h, { observation: o.id, record: i, belief: rec.taken }); });
-    obs.forEach((o, n) => noteHerself(P, h, { observation: o.id, record: records[n], own: ownRecord(h, S, saying), field: (lemma) => namesField(lemma, language) }));
+    if (!between(S.s)) obs.forEach((o, n) => noteHerself(P, h, { observation: o.id, record: records[n], own: ownRecord(h, S, saying), field: (lemma) => namesField(lemma, language) }));
     const whom = S.all.find((e) => e.kind === "panini.whom" && e.body.saying === saying); // the reader says who is possible; she holds whom the word is taken for
     if (whom && !whom.body.gap) for (const x of whom.body.words) noteWhom(P, h, { observation: obs[x.n].id, record: 0, key: x.key, word: x.word, line: whom.body.line ?? null });
-    obs.forEach((o, n) => noteSaidToHer(P, h, { observation: o.id, record: records[n] }));
-    noteKnows(h, { saying, source, obs, befores: S.befores, all: S.all });
+    if (!between(S.s)) obs.forEach((o, n) => noteSaidToHer(P, h, { observation: o.id, record: records[n] }));
+    noteKnows(h, { saying, source, obs, befores: S.befores, all: S.all, s: S.s });
     return;
   }
   if (stage === "referents") { const { holdEntities } = await import("./entity.mjs"); for (const doc of new Set(S.observations().map((o) => o.body.doc).filter(Boolean))) holdEntities({ P, dir, doc }); holdTalk({ P, dir, source, saying }); return; }
@@ -196,6 +196,7 @@ export async function fold({ dir, stage, saying }) {
   if (stage === "weigh") { consider(h); weigh(h); if ([undefined, "open", "goes on"].includes(noteSignal(P, h, saying)?.body.call)) hearLanguages(h, dir, [language]); /* what is no language's words was said in none: which one the reader took it for is no reason to learn that one */ bringDemands(h, dir); stage = "say"; } /* what was told that crosses a demand she holds is written beside her belief, which it does not touch (demands.mjs); where she has not learnt them yet, nothing is */ // having weighed, she goes straight on to what she has to say: one line from the instance, not two
   if (stage === "say") {
     if (P.entries(h).some((e) => e.kind === "penelope.said" && e.body.saying === saying)) return;
+    if (between(S.s)) { declare(h); P.weave(h, { cell: KINDS["penelope.said"], kind: "penelope.said", addr: `said:${saying}`, of: [saying], body: { saying, said: [], read: S.whole.body.gaps ?? [], gaps: [], overheard: true } }); return; } // nobody spoke to her: she has heard it, and says nothing
     if (awaitsSorts(h, S, saying)) return; if (awaitsSense(h, S, { saying, language })) return;
     const waiting = askBy({ P, h, saying }); let reply;
     try { reply = await replyTo({ P, entries: underCall(P, h, saying), saying, language }); } catch (e) { if (e?.pending && waiting()) return; throw e; } finally { askBy(null); } // she has asked the reader; the stage is started again when it has answered
