@@ -121,8 +121,9 @@ export function deny(rows, C, code = null) {
   // what the clause already carries of the denial is not put in again (French "ne" beside a denied subject: only "pas" is missing); a clause that carries all of it is denied already, and a second denial would say another thing
   const there = kids.filter((k) => featOf(k, "Polarity") === "Neg").map((k) => String(k.lemma).toLowerCase()), missing = D.words.filter((w) => !there.includes(String(w.lemma).toLowerCase())); if (!missing.length) return [{ gap: "denied_already", language: code }];
   // a denying word that is an auxiliary (the grammar's `bears`) takes the person and number the clause was told in, and what it denies goes into the form it has there. A tense never met so is not guessed
-  const cop = kids.find((k) => base(k) === "cop"), at = D.bears?.[cop ? "cop" : "verb"] ?? {}, bearer = Object.keys(at).length && missing.some((w) => w.upos === "AUX") ? cop ?? (Pn.upos === "VERB" ? Pn : null) : null, bore = bearer && { feats: bearer.feats };
-  if (bearer) { const under = at[featOf(bearer, "Tense") ?? ""] ?? at[""]; if (under === undefined) return [{ gap: "no_form_under_denial", language: code, tense: featOf(bearer, "Tense") }]; bearer.feats = under || "_"; made(bearer); }
+  const bearer = D.bears && missing.some((w) => w.upos === "AUX") ? [...kids.filter((k) => ["aux", "cop"].includes(base(k))), Pn].find((r) => featOf(r, "VerbForm") === "Fin") ?? null : null, at = (bearer && D.bears[base(bearer) === "cop" ? "cop" : "verb"]) ?? {}, bore = bearer && Object.keys(at).length ? { feats: bearer.feats } : null;
+  if (bore) { const own = at[`${featOf(bearer, "Mood") ?? ""}|${featOf(bearer, "Tense") ?? ""}`], under = own ?? at["|"], pass = featOf(bearer, "Voice") === "Pass" && !String(under).includes("Voice=Pass"); if (under === undefined || pass) return [{ gap: "no_form_under_denial", language: code, mood: featOf(bearer, "Mood"), tense: featOf(bearer, "Tense"), voice: featOf(bearer, "Voice") }];
+    const as = under.replace("Number=*", `Number=${featOf(bearer, "Number") ?? "Sing"}`); if (as !== bearer.feats) { bearer.feats = as || "_"; made(bearer); } }
   const marks = (w) => (bore && w.upos === "AUX" ? String(w.feats || "_").split("|").map((kv) => { const k = kv.split("=")[0], v = ["Person", "Number"].includes(k) ? featOf(bore, k) : null; return v ? `${k}=${v}` : kv; }).join("|") : w.feats || "_");
   for (const w of missing) rows.push(made({ id: rows.length + 1, form: w.lemma, lemma: w.lemma, upos: w.upos, xpos: "_", feats: marks(w), head: Pn.id, deprel: w.deprel })); return [];
 }
@@ -213,7 +214,6 @@ export async function recordOf(rows, { text = null, language = "eng" } = {}) {
 /** write(record, W) -> { text, gaps }. Through the grammar's measured order and form table; English adds the kernel's measured irregular table and regular tail. */
 export async function write(record, W, { met = false } = {}) { // met: the clause was told, but for the words marked as hers; the told ones keep the form they were told in
   if (!W || W.gap) return { text: null, gaps: [W ?? { gap: "no_grammar" }] };
-  if (met) record = { ...record, surface: { ...record.surface, lines: (record.surface?.lines ?? []).filter((l) => l.split("\t")[9] !== MADE) } };
   const NO_LEMMAS = "not written: this language's grammar was learned from sentences with no dictionary forms, so it cannot tell which word a meaning names";
   if (ASK) { const a = ask("penelope.to_say", { record, language: W.code, ...(met ? { met: true } : {}) }); // the reader writes it through its own grammar file; its gaps begin with the grammar's own, in order
     if (a.text == null && a.gaps.some((g) => g.gap === "treebank_has_no_lemmas")) return { text: null, gaps: a.gaps, by: NO_LEMMAS };
