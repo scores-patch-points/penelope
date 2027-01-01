@@ -9,7 +9,7 @@
 import { worded } from "./worded.mjs";
 import { sayHerself } from "./herself.mjs";
 import * as SAY from "./say-eot.mjs";
-import { answerFrom, recordOfTalk } from "./mind-in-talk.mjs";
+import { answerFrom, recordOfTalk } from "./mind-in-talk.mjs"; import { partiesOf } from "./between.mjs";
 import { meaningAsked, meaningOf, placesFor, purposeOf, sayIn, weighCall } from "./called-for.mjs"; import { heldFor } from "./stands-against.mjs";
 import { greets, meantBy, moveOf, notKnown, sayMeant, voidsOf, wantsReasons } from "./meant.mjs";
 
@@ -109,7 +109,7 @@ export async function replyTo({ P, entries, saying, language = "eng" }) {
   // ASKED IN FORM, A GREETING BY DEFINITION ("How are you?", "how are yo"): said to her, and neither asked of her record nor of a library (meant.mjs greets)
   for (const x of out) if (x && x.act !== "statement" && !x.toHer) { const W = await tryFor(async () => SAY.wordFor(language, x.text)); if (W && greets(x, W)) Object.assign(x, { toHer: ["defined_greeting"], herself: null, herWords: null, ...(W.hears.near ? { near: W.hears.near } : {}) }); }
   if (waiting) throw waiting;
-  const T = recordOfTalk(entries, source), mindful = [];
+  const T = recordOfTalk(entries, source, { parties: partiesOf(s, entries.findLast((e) => e.kind === "instance.record")?.body) }), mindful = [];
   for (const x of out) {
     const o = [...mine].find((id) => believed.get(id)?.text === x.text), owed = entries.findLast((e) => e.kind === "janus.owed" && e.body.observation === o)?.body.places;
     const open = o && !x.nothingRead && x.act !== "statement" && !x.answer && !x.filled && !x.count && !x.clock && !x.unanswered?.gaps?.some((g) => g.gap === "readings_differ"); // an answer that hangs on how a passage is read is not filled from one reading of it
