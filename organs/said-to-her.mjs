@@ -2,7 +2,7 @@
 // knows asking, telling and requesting; a saying like these is none of the three, and taking it as a claim ("You told me: Thank you") is a misreading. Whether a saying is of
 // this kind is a belief of hers, formed like the others: from signs in the meaning record the one reader made. None is a word of any language.
 // SIGNS
-//   nothing_predicated  nothing in it is said OF anything: no finite verb, no copula, no asking word ("good morning", "hello there", "good night, and thanks for the chat")
+//   nothing_predicated  nothing in it is said OF anything: no finite verb, no copula, no asking word, and no word that something is said of (many languages write no "is": "Рекс верный?" has one that it is said of) ("good morning", "hello there", "good night, and thanks for the chat")
 //   bare_word           one word alone, whatever the reader made of it ("goodbye", "hi")
 //   to_you              the one spoken to (Person=2, PronType=Prs) takes part in what the head says, nothing is asked, and nobody else is in it: no third-person pronoun,
 //                       no name ("thank you", "see you tomorrow", "nice to meet you")
@@ -19,7 +19,8 @@ export function signsSaidToHer(record) {
   const m = record?.meaning ?? { nodes: [], arcs: [], markers: [] }, words = m.nodes.filter((n) => n.upos !== "PUNCT"), all = [...words, ...(m.markers ?? [])], signs = []; if (!words.length) return { meets: false, signs };
   const asks = all.some((x) => ["Int", "Rel"].includes(feat(x, "PronType"))), finite = all.some((x) => feat(x, "VerbForm") === "Fin"), cop = (m.markers ?? []).some((x) => x.upos === "AUX" || base(x.rel) === "cop");
   if (words.length === 1 && !asks && !cop) signs.push("bare_word"); // with a copula one word is a claim whose subject the verb carries ("Estoy cansado.")
-  if (!asks && !finite && !cop && words.length > 1) signs.push("nothing_predicated");
+  const of = m.arcs.some((a) => a.from != null && (a.karaka === "kartṛ" || base(a.rel) === "nsubj"));
+  if (!asks && !finite && !cop && !of && words.length > 1) signs.push("nothing_predicated");
   const node = new Map(m.nodes.map((n) => [n.key, n])), you = (x) => x?.upos === "PRON" && feat(x, "Person") === "2" && feat(x, "PronType") === "Prs" && feat(x, "Reflex") !== "Yes"; // "tell me about yourself" speaks OF her, and is hers to answer another way (herself.mjs)
   const taken = m.arcs.some((a) => a.from != null && node.has(a.from) && you(node.get(a.to)) && (["karman", "sampradāna"].includes(a.karaka) || ["obj", "iobj"].includes(base(a.rel))));
   if (!asks && taken && !words.some((x) => x.upos === "PROPN" || (x.upos === "PRON" && feat(x, "Person") === "3"))) signs.push("to_you");
