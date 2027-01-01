@@ -57,7 +57,7 @@ test("what she learnt on the instance's log is brought to a talk's log within it
 });
 
 test("a language nobody spoke here is asked for at once and once, whoever reads and whether or not she has learnt any yet; on a log of its own nothing is asked", { skip: typeof P.firstEditions === "function" ? false : "this log library holds no editions" }, () => {
-  const up = mkdtempSync(path.join(tmpdir(), "demands-hear-")), dir = path.join(up, "talk"), top = openPenelope(up, "khora"), h = openPenelope(dir, "khora"), asked = () => P.entries(top).filter((e) => e.kind === "penelope.to_learn").map((e) => e.body.language); P.weave(top, { cell: "DEF·Figure", kind: "kind", addr: "kind:x", body: { name: "x", cell: "SIG·Ground" } });
+  const up = path.join(mkdtempSync(path.join(tmpdir(), "demands-hear-")), "instance") /* in a room of its own: a log some other program left in the temporary folder would stand above it */, dir = path.join(up, "talk"), top = openPenelope(up, "khora"), h = openPenelope(dir, "khora"), asked = () => P.entries(top).filter((e) => e.kind === "penelope.to_learn").map((e) => e.body.language); P.weave(top, { cell: "DEF·Figure", kind: "kind", addr: "kind:x", body: { name: "x", cell: "SIG·Ground" } });
   const t = Date.now(); assert.deepEqual(hearLanguages(h, dir, ["deu"]), ["deu"]); assert.ok(Date.now() - t < 5000, "she does not wait for it to be learnt"); hearLanguages(h, dir, ["deu"]); hearLanguages(h, dir, ["eng"]); hearLanguages(h, dir, ["und"]); assert.deepEqual(asked(), ["deu"]); hearLanguages(h, dir, ["swa"]); assert.deepEqual(asked(), ["deu", "swa"]);
   assert.deepEqual(hearLanguages(top, up, ["fra"]), []);
 });
