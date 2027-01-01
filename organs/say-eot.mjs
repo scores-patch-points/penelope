@@ -94,7 +94,9 @@ export function compose({ subj = [], pred, obj = [], aux = [], neg = [] }) {
 }
 
 const featOf = (row, name) => String(row?.feats ?? "").split("|").map((kv) => kv.split("=")).find((x) => x[0] === name)?.[1] ?? null;
-const rowsOfRecord = (rec) => rec.surface.lines.map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".") && c[0][0] !== "#").map((c) => ({ id: +c[0], form: c[1], lemma: c[2], upos: c[3], xpos: c[4], feats: c[5], head: +c[6], deprel: c[7] }));
+// A WORD OF HERS: one she put into a told clause, or whose marks she changed. Every other word of it stands as the teller wrote it, and is written so; the grammar is asked only for the form of hers
+const MADE = "Made=Yes", made = (r) => { r.misc = MADE; return r; }, madeWhere = (rows, was) => { for (const r of rows) { const w = was.get(r.id); if (!w || w.feats !== r.feats || w.lemma !== r.lemma) made(r); } return rows; }, asWas = (rows) => new Map(rows.map((r) => [r.id, { feats: r.feats, lemma: r.lemma }]));
+const rowsOfRecord = (rec) => rec.surface.lines.map((l) => l.split("\t")).filter((c) => c.length >= 8 && !c[0].includes("-") && !c[0].includes(".") && c[0][0] !== "#").map((c) => ({ id: +c[0], form: c[1], lemma: c[2], upos: c[3], xpos: c[4], feats: c[5], head: +c[6], deprel: c[7], ...(c[9] === MADE ? { misc: MADE } : {}) }));
 
 /** turned(rows, W) -> rows with the one speaking and the one spoken to changed about ("I am tired", said back by her, is "You are tired"): the reader's own turnPersons */
 export async function turned(rows, W) {
@@ -115,8 +117,15 @@ export const wordFor = (language, said) => (ASK ? ask("penelope.to_word_for", { 
 export function deny(rows, C, code = null) {
   const D = C?.deny, base = (r) => String(r.deprel).split(":")[0], Pn = rows.find((r) => r.deprel === "root" || r.head === 0), kids = rows.filter((r) => r.head === Pn.id); if (!D) return [{ gap: "no_denial_measured", language: code }];
   const carried = kids.some((k) => ["aux", "cop"].includes(base(k)));
-  if (Pn.upos === "VERB" && !carried && D.support && featOf(Pn, "VerbForm") === "Fin") { rows.push({ id: rows.length + 1, form: D.support.lemma, lemma: D.support.lemma, upos: "AUX", xpos: "_", feats: Pn.feats, head: Pn.id, deprel: "aux" }); Pn.feats = D.support.verbFeats || "_"; }
-  for (const w of D.words) rows.push({ id: rows.length + 1, form: w.lemma, lemma: w.lemma, upos: w.upos, xpos: "_", feats: w.feats || "_", head: Pn.id, deprel: w.deprel }); return [];
+  if (Pn.upos === "VERB" && !carried && D.support && featOf(Pn, "VerbForm") === "Fin") { rows.push(made({ id: rows.length + 1, form: D.support.lemma, lemma: D.support.lemma, upos: "AUX", xpos: "_", feats: Pn.feats, head: Pn.id, deprel: "aux" })); Pn.feats = D.support.verbFeats || "_"; made(Pn); }
+  // what the clause already carries of the denial is not put in again (French "ne" beside a denied subject: only "pas" is missing); a clause that carries all of it is denied already, and a second denial would say another thing
+  const there = kids.filter((k) => featOf(k, "Polarity") === "Neg").map((k) => String(k.lemma).toLowerCase()), missing = D.words.filter((w) => !there.includes(String(w.lemma).toLowerCase())); if (!missing.length) return [{ gap: "denied_already", language: code }];
+  // a denying word that is an auxiliary (the grammar's `bears`) takes the person and number the clause was told in, and what it denies goes into the form it has there. A tense never met so is not guessed
+  const bearer = D.bears && missing.some((w) => w.upos === "AUX") ? [...kids.filter((k) => ["aux", "cop"].includes(base(k))), Pn].find((r) => featOf(r, "VerbForm") === "Fin") ?? null : null, at = (bearer && D.bears[base(bearer) === "cop" ? "cop" : "verb"]) ?? {}, bore = bearer && Object.keys(at).length ? { feats: bearer.feats } : null;
+  if (bore) { const own = at[`${featOf(bearer, "Mood") ?? ""}|${featOf(bearer, "Tense") ?? ""}`], under = own ?? at["|"], pass = featOf(bearer, "Voice") === "Pass" && !String(under).includes("Voice=Pass"); if (under === undefined || pass) return [{ gap: "no_form_under_denial", language: code, mood: featOf(bearer, "Mood"), tense: featOf(bearer, "Tense"), voice: featOf(bearer, "Voice") }];
+    const as = under.replace("Number=*", `Number=${featOf(bearer, "Number") ?? "Sing"}`); if (as !== bearer.feats) { bearer.feats = as || "_"; made(bearer); } }
+  const marks = (w) => (bore && w.upos === "AUX" ? String(w.feats || "_").split("|").map((kv) => { const k = kv.split("=")[0], v = ["Person", "Number"].includes(k) ? featOf(bore, k) : null; return v ? `${k}=${v}` : kv; }).join("|") : w.feats || "_");
+  for (const w of missing) rows.push(made({ id: rows.length + 1, form: w.lemma, lemma: w.lemma, upos: w.upos, xpos: "_", feats: marks(w), head: Pn.id, deprel: w.deprel })); return [];
 }
 
 /** saidOf(rule, fact, W) -> { rows, gaps }: A RULE'S PREDICATE SAID OF THE ONE A FACT IS ABOUT, as one new clause (every man is mortal + Socrates is a man -> Socrates is mortal).
@@ -141,15 +150,19 @@ export async function saidOf(rule, fact, W) {
   { const told = [fp, ...F.filter((r) => r.head === fp.id && ["aux", "cop"].includes(base(r)))].find((r) => featOf(r, "VerbForm") === "Fin"), S = rows.find((r) => r.id === subj);
     if (told && S) { const pairs = String(S.feats || "_").split("|").filter((x) => x.includes("=")).map((x) => x.split("=")), fixed = [];
       for (const kv of pairs) { const v = featOf(told, kv[0]); if (v && v !== kv[1]) { fixed.push({ feature: kv[0], read: kv[1], told: v }); kv[1] = v; } }
-      if (fixed.length) { S.feats = pairs.map((kv) => kv.join("=")).join("|"); gaps.push({ gap: "subject_read_against_told_agreement", word: S.lemma, fixed }); } } }
+      if (fixed.length) { S.feats = pairs.map((kv) => kv.join("=")).join("|"); if (fixed.some((x) => x.feature === "Number" && x.told === "Sing")) S.lemma = S.form; /* one, and told so: the word as it was written is its singular, and the dictionary form read off it as a plural ("sócrate") was part of the same misreading */ gaps.push({ gap: "subject_read_against_told_agreement", word: S.lemma, fixed }); } } }
   const before = new Map(rows.map((r) => [r.id, r.feats])); let changed;
   if (ASK) { const a = ask("penelope.to_agree", { rows, subject: subj, language: W.code }); rows.splice(0, rows.length, ...a.rows); changed = a.changed; } // the reader agrees them by its own measured constructions, and says which it changed
   else changed = (await kernel()).Z.agreeFrom(rows, subj, C);
+  // A MARK THE TOLD WORD DID NOT CARRY IS NOT PUT ON IT: "warm" in "Kein Reptil ist warm" was told with no case and no gender, and takes none from a new subject. Agreement changes the value of a mark that is there
+  for (const c of changed) { const r = rows.find((x) => x.id === c.id), was = before.get(c.id); if (!r || was === undefined || was === r.feats) continue; const had = new Set(String(was || "_").split("|").map((kv) => kv.split("=")[0])), kept = String(r.feats || "_").split("|").filter((kv) => had.has(kv.split("=")[0])); r.feats = kept.length ? kept.join("|") : was; if (r.feats !== was) made(r); }
   for (const c of changed) if (c.assumed) gaps.push({ gap: "agreement_assumed", word: rows.find((r) => r.id === c.id)?.lemma ?? null, features: c.assumed, why: "the new subject does not carry these; the usual value beside a subject of its class was written (a name ending in ? has no usual value and was left as it stood)" });
   // a predicate noun whose number changed: the determiner such a noun usually has, or none
   const P = rows.find((r) => r.id === pred);
-  if (P.upos === "NOUN" && featOf(P, "Number") !== featOf({ feats: before.get(pred) }, "Number")) { const b = C.bare?.[featOf(P, "Number") ?? ""], has = rows.find((r) => r.head === pred && base(r) === "det");
-    if (b && b.rate > 0.5 && !has && b.det) rows.push({ id: rows.length + 1, form: b.det.lemma, lemma: b.det.lemma, upos: b.det.upos, xpos: "_", feats: b.det.feats || "_", head: pred, deprel: "det" });
+  { const was = featOf({ feats: before.get(pred) }, "Number"), now = featOf(P, "Number"), then = C.caseBy?.[`${P.upos}|${was}`], to = C.caseBy?.[`${P.upos}|${now}`]; if (was !== now && then && to && then !== to && featOf(P, "Case") === then) { P.feats = P.feats.split("|").map((kv) => (kv === `Case=${then}` ? `Case=${to}` : kv)).join("|"); made(P); } } // told in the case several usually stand in; said of one, it goes into the case one usually stands in
+  if (P.upos === "NOUN" && featOf(P, "Number") !== featOf({ feats: before.get(pred) }, "Number")) { const own = fp.upos === "NOUN" && featOf(fp, "Number") === featOf(P, "Number") ? { det: F.find((r) => r.head === fp.id && base(r) === "det") ?? null } : null; // how THIS teller says a kind of one ("Sócrates es un hombre") comes before how the language mostly does
+    const b = own ? { rate: own.det ? 1 : 0, det: own.det && { lemma: own.det.lemma, upos: own.det.upos, feats: featOf(P, "Gender") ? String(own.det.feats).replace(/Gender=[^|]+/, `Gender=${featOf(P, "Gender")}`) /* regex-ok: a feature column */ : own.det.feats } } : C.bare?.[featOf(P, "Number") ?? ""], has = rows.find((r) => r.head === pred && base(r) === "det");
+    if (b && b.rate > 0.5 && !has && b.det) rows.push(made({ id: rows.length + 1, form: b.det.lemma, lemma: b.det.lemma, upos: b.det.upos, xpos: "_", feats: b.det.feats || "_", head: pred, deprel: "det" }));
     else if (b && b.rate <= 0.5 && has) { const at = rows.indexOf(has); rows.splice(at, 1); const gone2 = has.id; for (const r of rows) { if (r.id > gone2) r.id -= 1; if (r.head > gone2) r.head -= 1; } } }
   if (denied) gaps.push(...deny(rows, C, W.code));
   return { rows, gaps, changed };
@@ -184,14 +197,14 @@ export async function concludeOf({ premises, about = null, reach = null, asked =
   if (asked) { const there = new Set(rowsOfRecord(rec).map((r) => low(r.lemma))), q = rowsOfRecord(asked), lost = q.filter((r) => IN_IT.has(base(r)) && !OPEN.has(r.upos) && !there.has(low(r.lemma)) && !q.some((k) => k.head === r.id && String(featOf(k, "PronType") ?? "").split(",").includes("Int")));
     if (lost.length) return { text: null, record: null, gaps: [...gaps, { gap: "not_what_was_asked", without: lost.map((r) => r.lemma) }] }; }
   // SAID BACK BY HER, the teller's "I" is "you" and their "you" is "I"
-  { const rows = rowsOfRecord(rec); if (rows.some((r) => ["1", "2"].includes(featOf(r, "Person")))) { const t = await turned(rows, W); if (!t.rows) return { text: null, record: null, gaps: [...gaps, ...t.gaps] }; rec = await recordOf(t.rows, { language }); } }
+  { const rows = rowsOfRecord(rec); if (rows.some((r) => ["1", "2"].includes(featOf(r, "Person")))) { const was = asWas(rows), t = await turned(rows, W); if (!t.rows) return { text: null, record: null, gaps: [...gaps, ...t.gaps] }; rec = await recordOf(madeWhere(t.rows.map((r) => ({ ...r, misc: rows.find((x) => x.id === r.id)?.misc })), was), { language }); } }
   const closing = [...String(cur.rec.surface?.text ?? "").trim()].at(-1); rec.surface.text = `${rec.surface.text ?? ""}${closing ?? ""}`; // the new sentence closes as the told premise did (a statement's own stop in that script)
-  const out = await write(rec, W); return { text: out.text, record: rec, gaps: [...gaps, ...out.gaps.filter((g) => g.gap === "form_unattested")] };
+  const out = await write(rec, W, { met: true }); return { text: out.text, record: rec, gaps: [...gaps, ...out.gaps.filter((g) => g.gap === "form_unattested")] };
 }
 
 /** recordOf(rows, { text, language }) -> an EOTRich@1 meaning record, by khora's own toEot. */
 export async function recordOf(rows, { text = null, language = "eng" } = {}) {
-  const tokens = rows.map((r) => ({ id: r.id, form: r.form, lemma: r.lemma, upos: r.upos, xpos: r.xpos ?? "_", feats: r.feats ?? "_", head: r.head, deprel: r.deprel, deps: "_", misc: "_" }));
+  const tokens = rows.map((r) => ({ id: r.id, form: r.form, lemma: r.lemma, upos: r.upos, xpos: r.xpos ?? "_", feats: r.feats ?? "_", head: r.head, deprel: r.deprel, deps: "_", misc: r.misc ?? "_" }));
   const lines = tokens.map((t) => [t.id, t.form, t.lemma, t.upos, t.xpos, t.feats, t.head, t.deprel, t.deps, t.misc].join("\t")); // the clause's own rows go with it, so a clause made here can be built on again
   const doc = { tokens, lines, comments: [], multi: [], empty: [], sentId: null, text: text ?? tokens.map((t) => t.form).join(" ") };
   if (ASK) return ask("penelope.to_record", { doc, language }).record;
@@ -199,14 +212,14 @@ export async function recordOf(rows, { text = null, language = "eng" } = {}) {
 }
 
 /** write(record, W) -> { text, gaps }. Through the grammar's measured order and form table; English adds the kernel's measured irregular table and regular tail. */
-export async function write(record, W) {
+export async function write(record, W, { met = false } = {}) { // met: the clause was told, but for the words marked as hers; the told ones keep the form they were told in
   if (!W || W.gap) return { text: null, gaps: [W ?? { gap: "no_grammar" }] };
   const NO_LEMMAS = "not written: this language's grammar was learned from sentences with no dictionary forms, so it cannot tell which word a meaning names";
-  if (ASK) { const a = ask("penelope.to_say", { record, language: W.code }); // the reader writes it through its own grammar file; its gaps begin with the grammar's own, in order
+  if (ASK) { const a = ask("penelope.to_say", { record, language: W.code, ...(met ? { met: true } : {}) }); // the reader writes it through its own grammar file; its gaps begin with the grammar's own, in order
     if (a.text == null && a.gaps.some((g) => g.gap === "treebank_has_no_lemmas")) return { text: null, gaps: a.gaps, by: NO_LEMMAS };
     return { text: a.text, gaps: a.gaps, by: "the reader's kernel/eot-realize.js::realizeRecord: the grammar's measured order, its form table, and the patterns measured from that table for a form it never attested" }; }
   const { Z } = await kernel(), gaps = [...(W.grammarGaps ?? [])];
   if (gaps.some((g) => g.gap === "treebank_has_no_lemmas")) return { text: null, gaps, by: NO_LEMMAS };
-  const text = Z.realizeRecord(record, { forms: W.forms, params: W.order, pairs: W.pairs, context: W.context, spaced: W.spaced, gaps });
+  const text = Z.realizeRecord(record, { forms: W.forms, params: W.order, pairs: W.pairs, context: W.context, spaced: W.spaced, gaps, met });
   return { text, gaps, by: "the reader's kernel/eot-realize.js::realizeRecord: the grammar's measured order, its form table, and the patterns measured from that table for a form it never attested" };
 }
