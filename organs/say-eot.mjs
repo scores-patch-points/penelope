@@ -159,9 +159,12 @@ export async function saidOf(rule, fact, W) {
  *  `premises` are the meaning records an inference rests on (janus names them); `about` is the lemma of the one asked about and `reach` the lemma of what was asked of it
  *  (both read off `asked`, the question's record, when that is handed in instead).
  *  Starting from the premise said of that one, each rule whose kind is what was last said of it is applied in turn (saidOf), until what was asked is reached. The sentence is
- *  written from the last clause's meaning through the grammar (write). If the chain does not reach what was asked, nothing is said: the typed gap `chain_not_walked`. */
+ *  written from the last clause's meaning through the grammar (write). If the chain does not reach what was asked, nothing is said: the typed gap `chain_not_walked`.
+ *  WHAT WAS ASKED IS THE DOING AND THOSE IN IT. Until 2026-12-31 only the doing and its subject were looked at, so "Paul worked before Hugo" was said in answer to whether he worked before
+ *  Nora: one of the two tellings the proof rests on, and not what was proved. Now each one the question names beside the doing has to be in the clause said, or nothing is (`not_what_was_asked`). */
 export async function concludeOf({ premises, about = null, reach = null, asked = null, language = "eng", W }) {
   if (asked) { const q = rowsOfRecord(asked), qp = q.find((r) => r.head === 0), qs = qp && q.find((r) => r.head === qp.id && String(r.deprel).split(":")[0] === "nsubj"); reach = reach ?? qp?.lemma ?? null; about = about ?? qs?.lemma ?? null; } // what was asked, and of whom, read off the question's own record
+  const IN_IT = new Set(["obj", "iobj", "obl", "nmod"]), OPEN = new Set(["PRON", "DET"]); // the relations that put another in the doing; a pronoun or an asking word names no one to look for
   const low = (x) => String(x ?? "").toLowerCase(), base = (r) => String(r.deprel).split(":")[0], rootOf = (rows) => rows.find((r) => r.head === 0), subjOf = (rows) => { const p = rootOf(rows); return p ? rows.find((r) => r.head === p.id && base(r) === "nsubj") ?? null : null; };
   const all = premises.map((rec) => ({ rec, rows: rowsOfRecord(rec) })).filter((x) => rootOf(x.rows)), gaps = [], subj = (x) => low(subjOf(x.rows)?.lemma);
   // a language that leaves the subject to the verb ("¿Estoy cansado?"): what was told with none written either, and says what was asked, is the one told of it
@@ -178,6 +181,8 @@ export async function concludeOf({ premises, about = null, reach = null, asked =
     const off = new Set(hung.flatMap((h) => subtree(cur.rows, h.id).map((r) => r.id))), kept = cur.rows.filter((r) => !off.has(r.id) && r.upos !== "PUNCT").sort((a, b) => a.id - b.id), no = new Map(kept.map((r, i) => [r.id, i + 1]));
     rec = await recordOf(kept.map((r) => ({ ...r, id: no.get(r.id), head: r.head === 0 ? 0 : no.get(r.head) ?? no.get(root.id) })), { language });
   }
+  if (asked) { const there = new Set(rowsOfRecord(rec).map((r) => low(r.lemma))), q = rowsOfRecord(asked), lost = q.filter((r) => IN_IT.has(base(r)) && !OPEN.has(r.upos) && !there.has(low(r.lemma)) && !q.some((k) => k.head === r.id && String(featOf(k, "PronType") ?? "").split(",").includes("Int")));
+    if (lost.length) return { text: null, record: null, gaps: [...gaps, { gap: "not_what_was_asked", without: lost.map((r) => r.lemma) }] }; }
   // SAID BACK BY HER, the teller's "I" is "you" and their "you" is "I"
   { const rows = rowsOfRecord(rec); if (rows.some((r) => ["1", "2"].includes(featOf(r, "Person")))) { const t = await turned(rows, W); if (!t.rows) return { text: null, record: null, gaps: [...gaps, ...t.gaps] }; rec = await recordOf(t.rows, { language }); } }
   const closing = [...String(cur.rec.surface?.text ?? "").trim()].at(-1); rec.surface.text = `${rec.surface.text ?? ""}${closing ?? ""}`; // the new sentence closes as the told premise did (a statement's own stop in that script)
