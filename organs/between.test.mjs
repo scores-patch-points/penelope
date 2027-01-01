@@ -1,6 +1,6 @@
 // a talk between others: "you" is the one spoken to, what one tells the other is told and never seen, and a saying said to her is as it was
 import test from "node:test"; import assert from "node:assert/strict";
-import { knowsOf, recordOfTalk, SELF, SPEAKER } from "./mind-in-talk.mjs"; import { joinNew } from "./talk-referents.mjs"; import { between, mindsOf, observationsIn, partiesOf, sayingsWith } from "./between.mjs";
+import { knowsOf, recordOfTalk, SELF, SPEAKER } from "./mind-in-talk.mjs"; import { joinNew } from "./talk-referents.mjs"; import { between, mindsOf, observationsWith, partiesOf, sayingsWith } from "./between.mjs";
 const rec = (rows) => ({ surface: { lines: rows.map((r, i) => [i + 1, r[0], r[1], r[2], "_", r[5] ?? "_", r[3], r[4]].join("\t")), keyOfId: Object.fromEntries(rows.map((_, i) => [i + 1, `n${i + 1}`])) }, meaning: { nodes: rows.map((r, i) => ({ key: `n${i + 1}`, lemma: r[1] })), arcs: [] } });
 const pron = (w, p) => [w, w.toLowerCase(), "PRON", 2, "nsubj", `Person=${p}|PronType=Prs`];
 const put = (who, where) => rec([who, ["put", "put", "VERB", 0, "root"], ["key", "key", "NOUN", 2, "obj"], ["in", "in", "ADP", 5, "case"], [where, where, "NOUN", 2, "obl"]]);
@@ -37,7 +37,8 @@ test("a talk between others and what the same one says to her stay apart", () =>
   const a = saying("Ana", ["Ben"]), b = { ...saying("Ben", ["Ana"]), id: "s-b" }, hers = { ...saying("Ana", [], null), id: "s-h" }, other = { ...saying("Ana", ["Cy"], "u"), id: "s-u" }, E = [a, b, hers, other];
   assert.deepEqual([...sayingsWith(E, b)], [a.id, b.id]); assert.deepEqual([...sayingsWith(E, hers)], [hers.id]);
   assert.equal(recordOfTalk([knows(a, [put(pron("I", 1), "drawer")])], "asker:Ana").texts.length, 0);
-  const L = [a, { kind: "panini.sentence_read", id: "r", body: { saying: a.id } }, { kind: "held_text", id: "h", of: ["r"] }, { kind: "observation", id: "o", body: { held: "h" } }]; assert.deepEqual(observationsIn(L, sayingsWith(L, a)).map((e) => e.id), ["o"]);
+  const L = [a, { kind: "panini.sentence_read", id: "r", body: { saying: a.id } }, { kind: "held_text", id: "h", of: ["r"] }, { kind: "observation", id: "o", body: { held: "h", source: a.body.source } }, { kind: "observation", id: "p", body: { source: a.body.source } }];
+  assert.deepEqual(observationsWith(L, a).map((e) => e.id), ["o"]); assert.deepEqual(observationsWith(L, hers).map((e) => e.id), ["p"], "her own talk with Ana is found by who asked, as ever, without what Ana told Ben");
 });
 test("'you' said to one person is the one their own 'I' is on, in either order", () => {
   const I = { person: "1", number: "Sing", quoted: false }, YOU = { person: "2", number: null, quoted: false }, go = (place, says, speaker, listener, voices = new Map()) => joinNew({ mentions: [place], weights: new Map(), held: new Map(), says: new Map([[place, says]]), speaker, listener, voices });

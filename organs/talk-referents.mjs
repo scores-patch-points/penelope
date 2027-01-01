@@ -11,7 +11,7 @@
 // only among itself, over the same beliefs with the lean taken out (the reader's `undared`): nearer the truth in most texts and still wrong about one time in eight (unopened English texts: guesses 80.5% right, firmer 87.5%, a fifth of the right ones lost; German, never learned from: 74.2 and 82.0%;
 // Turkish, nine texts: 88.8 and 84.6%, worse), so not a certainty. Null where the reader did not say what it is without the lean, or did not for an earlier saying.
 // TYPED GAPS: a speaker who was named before they first say "I" is not tied to that name; a talk where one asker's door is used by two people is heard as one speaker; an earlier join is not revised by what is said later. What is offered to a word is what the reader listed. With no weights on the log, each mention stands on its own.
-import { idOf, layerIn } from "./entity.mjs"; import { sayingsWith } from "./between.mjs";
+import { idOf, layerIn } from "./entity.mjs"; import { between, sayingsWith } from "./between.mjs";
 export const KIND = "penelope.talk_referents", CELL = "REC·Figure", NO_WEIGHTS = "what_the_new_words_point_back_to_was_not_weighed";
 
 /** the new mentions of a saying joined to the talk's referents — pure. `mentions`: places in the order said; `weights`: Map place → [{ to: place | null, belief }]; `held`: Map place → referent, from before;
@@ -46,8 +46,8 @@ export function holdTalk({ P, dir, source, saying }) {
   if (live.some((e) => e.kind === KIND && e.body.saying === saying)) return null;
   const reads = new Set(live.filter((e) => e.kind === "panini.sentence_read" && e.body.saying === saying).map((e) => e.id)), heldText = new Set(live.filter((e) => e.kind === "held_text" && (e.of ?? []).some((id) => reads.has(id))).map((e) => e.id));
   const mine = live.filter((e) => e.kind === "observation" && e.by === "khora" && heldText.has(e.body.held));
-  const said = live.find((e) => e.id === saying), one = said ? sayingsWith(live, said) : new Set(), listener = said?.body.talk != null && said.body.to?.length === 1 ? said.body.to[0] : null;
-  const earlier = live.filter((e) => e.kind === KIND && one.has(e.body.saying)), held = new Map(earlier.flatMap((e) => Object.entries(e.body.referents)));
+  const said = live.find((e) => e.id === saying), one = said ? sayingsWith(live, said) : new Set(), others = new Set(live.filter(between).map((e) => e.id)), listener = said?.body.talk != null && said.body.to?.length === 1 ? said.body.to[0] : null;
+  const earlier = live.filter((e) => e.kind === KIND && (said?.body.talk != null ? one.has(e.body.saying) : e.body.source === source && !others.has(e.body.saying))), held = new Map(earlier.flatMap((e) => Object.entries(e.body.referents)));
   const link = live.filter((e) => e.kind === "panini.talk_links" && e.body.saying === saying).at(-1), place = (x) => `sha256:${x.doc}#s${x.order}t${x.row}:${x.kind}`;
   const weights = new Map((link?.body.words ?? []).map((w) => [place(w.at), w.possible.map((c) => ({ to: place(c), belief: c.belief }))]));
   const says = new Map((link?.body.words ?? []).filter((w) => w.says).map((w) => [place(w.at), w.says])), speaker = live.find((e) => e.id === saying)?.body.who ?? null, voices = new Map(earlier.flatMap((e) => Object.entries(e.body.voices ?? {})));

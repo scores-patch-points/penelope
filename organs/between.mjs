@@ -15,10 +15,12 @@ export function sayingsWith(entries, saying) {
   const talk = saying.body.talk ?? null;
   return new Set(entries.filter((e) => e.kind === "instance.saying" && (e.body.talk ?? null) === talk && (talk !== null || e.body.source === saying.body.source)).map((e) => e.id));
 }
-/** observationsIn(entries, sayings) → khôra's observations of those sayings, in order: an observation rests on a held text, and that on the reader's read of a sentence */
-export function observationsIn(entries, sayings) {
-  const reads = new Set(entries.filter((e) => e.kind === "panini.sentence_read" && sayings.has(e.body.saying)).map((e) => e.id)), held = new Set(entries.filter((e) => e.kind === "held_text" && (e.of ?? []).some((id) => reads.has(id))).map((e) => e.id));
-  return entries.filter((e) => e.kind === "observation" && held.has(e.body.held));
+/** observationsWith(entries, saying) → khôra's observations of its talk, in order. Of a talk between others, those resting (held text, the reader's read of a sentence) on a saying that names it; of the asker's own, every one from
+ *  them as ever, but for what they said between others */
+export function observationsWith(entries, saying) {
+  const talk = saying.body.talk ?? null, said = new Map(entries.filter((e) => e.kind === "instance.saying" && between(e)).map((e) => [e.id, e.body.talk])), held = new Map();
+  const read = new Map(entries.filter((e) => e.kind === "panini.sentence_read" && said.has(e.body.saying)).map((e) => [e.id, said.get(e.body.saying)])); for (const e of entries) if (e.kind === "held_text") for (const id of e.of ?? []) if (read.has(id)) held.set(e.id, read.get(id));
+  return entries.filter((e) => e.kind === "observation" && (talk === null ? e.body.source === saying.body.source && !held.has(e.body.held) : held.get(e.body.held) === talk));
 }
 /** partiesOf(saying, own) → { me, you, to }: who "I" and "you" are in it, as beings of her record, by their own names. Said to the chatbot, "you" is the chatbot (`own`: the instance's record, which names it) and no special self */
 export function partiesOf(saying, own = null) {
