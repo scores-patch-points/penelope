@@ -22,3 +22,10 @@ test("leaving is written as leaving, never as being at the place left, nor as an
   const k = knowsOf({ records: [put("Sally", "puts"), out], count: 2, tells: () => true });
   assert.deepEqual(k.events.filter((e) => e.kind === "left"), [{ n: 1, kind: "left", being: "sally", from: "room" }]); assert.ok(!k.events.some((e) => e.kind === "move" && e.being === "sally"));
 });
+test("a question asked with an order (who did it FIRST) is not filled from who did what: the order is janus's to answer or leave open", () => {
+  const sang = (who) => rec([[who, who, "PROPN", 2, "nsubj"], ["sang", "sing", "VERB", 0, "root"]], [[2, "kartṛ", 1]]), asked = rec([["who", "who", "PRON", 2, "nsubj", "PronType=Int"], ["sang", "sing", "VERB", 0, "root"], ["first", "first", "ADV", 2, "advmod"]], [[2, "kartṛ", 1]]);
+  const T = recordOfTalk(logOf([sang("Alba"), sang("Felix")]), "a"), places = [{ at: "n1", place: "kartṛ", record: 0 }], plain = answerFrom({ T, records: [asked], places });
+  assert.equal(answerFrom({ T, records: [{ ...asked, time_order: [{ doing: "n2", at: "n3", way: "first", than: null, words: ["n3"] }] }], places }), null);
+  assert.ok(plain === null || plain.who || plain.place || plain.told, "without the mark it is answered as ever, whatever that is");
+});
+

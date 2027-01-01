@@ -85,11 +85,14 @@ export function recordOfTalk(entries, source, { talk = null, parties = { me: SPE
   return { record, events, texts, forms, beings, parties, things: new Set(events.filter((e) => !e.party).map((e) => e.thing).filter(Boolean)), places: new Set(events.map((e) => e.place).filter(Boolean)) };
 }
 
-/** answerFrom({ T, records, places }) — T: recordOfTalk; records: the question's; places: janus.owed's */
+/** answerFrom({ T, records, places }) — T: recordOfTalk; records: the question's; places: janus.owed's. A place of a record that marks an order is left alone. */
 export function answerFrom({ T, records, places }) {
   const { me, you } = T.parties;
   for (const p of places ?? []) {
-    const rec = records[p.record ?? 0]; if (!rec) continue; const rows = rowsOf(rec), id = Object.entries(rec.surface.keyOfId ?? {}).find(([, k]) => k === p.at)?.[0], asked = rows.find((r) => r.id === +id); if (!asked) continue;
+    const rec = records[p.record ?? 0]; if (!rec) continue;
+    // ASKED WITH AN ORDER ("Wer sang zuerst?", who sang FIRST): the reader marks which came first on the record (`time_order`), and who did it is then not what is asked. Janus answers such a question or says it is open; it is not
+    // filled from who did what (2027-01-01: with two told and neither before the other, janus left it open and "Felix" was said all the same, a name from the tellings).
+    if (rec.time_order?.length) continue; const rows = rowsOf(rec), id = Object.entries(rec.surface.keyOfId ?? {}).find(([, k]) => k === p.at)?.[0], asked = rows.find((r) => r.id === +id); if (!asked) continue;
     const persons = new Set(rows.map(person).filter(Boolean));
     const mentions = rows.flatMap((r) => (person(r) === "1" ? [{ name: me, row: r }] : person(r) === "2" ? [{ name: you, row: r }] : NOMINAL.has(r.upos) ? [{ name: nameOf(rows, r), row: r }] : []));
     const thing = mentions.find((m) => T.things.has(m.name))?.name ?? null, holders = mentions.filter((m) => T.beings.includes(m.name) && m.name !== thing).map((m) => m.name);
