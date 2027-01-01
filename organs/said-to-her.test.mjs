@@ -12,6 +12,9 @@ test("FALSIFIER: a claim about the world, a question, and a saying with another 
   assert.equal(signsSaidToHer(R([n("w", "how", "ADV", { PronType: "Int" }), n("y", "you", "PRON", YOU)], "w", [{ from: "w", to: "y", rel: "nsubj" }], [{ key: "c", upos: "AUX", rel: "cop" }])).meets, false);
   assert.equal(signsSaidToHer(R([n("s", "see", "VERB", { VerbForm: "Fin" }), n("y", "you", "PRON", YOU), n("t", "Tom", "PROPN")], "s", [{ from: "s", to: "t", rel: "nsubj", karaka: "kartṛ" }, { from: "s", to: "y", rel: "obj", karaka: "karman" }])).meets, false);
   assert.equal(signsSaidToHer(R([n("m", "mortal", "ADJ"), n("s", "man", "NOUN")], "m", [{ from: "m", to: "s", rel: "nsubj" }], [{ key: "c", upos: "AUX", rel: "cop" }])).meets, false); });
+test("something is said of a subject where the language writes no \"is\"; the same words with nobody they are said of are still a greeting's", () => {
+  assert.equal(signsSaidToHer(R([n("r", "Рекс", "PROPN"), n("v", "верный", "ADJ")], "v", [{ from: "v", to: "r", rel: "nsubj" }])).meets, false);
+  assert.deepEqual(signsSaidToHer(R([n("r", "Рекс", "PROPN"), n("v", "верный", "ADJ")], "v", [{ from: "v", to: "r", rel: "vocative" }])).signs, ["nothing_predicated"]); });
 test("one word with a copula is a claim whose subject the verb carries; without one it is a word alone", () => {
   assert.equal(signsSaidToHer(R([n("c", "cansado", "ADJ")], "c", [], [{ key: "e", upos: "AUX", rel: "cop" }])).meets, false);
   assert.deepEqual(signsSaidToHer(R([n("c", "cansado", "ADJ")], "c")).signs, ["bare_word"]); });
