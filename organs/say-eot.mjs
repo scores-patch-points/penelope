@@ -194,6 +194,14 @@ export async function concludeOf({ premises, about = null, reach = null, asked =
     const off = new Set(hung.flatMap((h) => subtree(cur.rows, h.id).map((r) => r.id))), kept = cur.rows.filter((r) => !off.has(r.id) && r.upos !== "PUNCT").sort((a, b) => a.id - b.id), no = new Map(kept.map((r, i) => [r.id, i + 1]));
     rec = await recordOf(kept.map((r) => ({ ...r, id: no.get(r.id), head: r.head === 0 ? 0 : no.get(r.head) ?? no.get(root.id) })), { language });
   }
+  // HOW THE ASKER WROTE IT IS A WITNESS TOO. "¿Mara es roja?" shows what Mara is taken for, which no telling had shown ("Mara es un reptil"), and "¿Luna es un animal?" shows how one of that kind is said.
+  // Where the clause reached says the same thing of the same one, its predicate takes the class and the agreeing marks the question gave it, and the determiner it was asked with.
+  if (asked && steps) { const q = rowsOfRecord(asked), qp = rootOf(q), rows = rowsOfRecord(rec), P = rootOf(rows), detOf = (rs, p) => rs.find((r) => r.head === p.id && base(r) === "det") ?? null;
+    if (qp && P && low(qp.lemma) === low(P.lemma) && low(subjOf(q)?.lemma) === low(subjOf(rows)?.lemma) && qp.upos !== "VERB" && P.upos !== "VERB") { const was = asWas(rows), d = detOf(q, qp);
+      P.upos = qp.upos; P.feats = qp.feats;
+      const has = detOf(rows, P), plain = d && !["Int", "Neg"].includes(featOf(d, "PronType")); if (plain && has && (has.lemma !== d.lemma || has.feats !== d.feats)) { has.lemma = d.lemma; has.upos = d.upos; has.feats = d.feats; made(has); } // "una flor", where the word told of several was read as another gender
+      if (plain && !has) rows.push(made({ id: rows.length + 1, form: d.lemma, lemma: d.lemma, upos: d.upos, xpos: "_", feats: d.feats, head: P.id, deprel: "det" }));
+      if (rows.length > was.size || rows.some((r) => r.feats !== was.get(r.id).feats || r.lemma !== was.get(r.id).lemma)) { if (P.feats !== was.get(P.id).feats) made(P); gaps.push({ gap: "said_as_asked", word: P.lemma }); rec = await recordOf(rows, { language }); } } }
   if (asked) { const there = new Set(rowsOfRecord(rec).map((r) => low(r.lemma))), q = rowsOfRecord(asked), lost = q.filter((r) => IN_IT.has(base(r)) && !OPEN.has(r.upos) && !there.has(low(r.lemma)) && !q.some((k) => k.head === r.id && String(featOf(k, "PronType") ?? "").split(",").includes("Int")));
     if (lost.length) return { text: null, record: null, gaps: [...gaps, { gap: "not_what_was_asked", without: lost.map((r) => r.lemma) }] }; }
   // SAID BACK BY HER, the teller's "I" is "you" and their "you" is "I"
