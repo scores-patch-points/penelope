@@ -1,6 +1,6 @@
 // words.mjs — a reply read off the log, set out line by line. NO SENTENCE IS TYPED HERE (owner, 2026-12-29: "take out the pre written things"): a line is her own sentence (written from what she means by
 // organs/meant.mjs, or from the conclusion by say-eot.mjs), a value, or somebody's words given back in marks. It is the same for every language. Until 2026-12-29 English had some eighty typed frames here.
-// Where she has a thing to say and no sentence for it yet, a sign stands and never a line written for her: ✓ it follows, ✗ its denial follows, ∅ nothing.
+// Where she has a thing to say and no sentence for it yet, a sign stands and never a line written for her: ✓ it follows, ✗ its denial follows, ∅ nothing. ⚖ ? after a line: what she holds could not be read here yet, so the saying was not held against it.
 // WHAT AN ANSWER RESTS ON is always on the log and in the reply's own record. It is set out when it was asked for, or when this person has been asking for it (`reasons`).
 // AN ANSWER THAT COMES LATE (`now`) is set out with what it rests on, unasked: the question was some way back, and what was just told is only a part of what settled it.
 // WHAT AN ANSWER LEANS ON BEYOND WHAT WAS PLAINLY TOLD IS NEVER LEFT OUT: a reading of a pronoun (she = Olga, with ? where it is a best guess), a sense from the dictionary, a rule that has exceptions, a claim told
@@ -34,7 +34,7 @@ export function words(r) {
       for (const d of a.dictionary ?? []) L.push(`  - ${d.from} → ${d.to}: ${quoted(d.gloss)} (Wiktionary)`); for (const g of a.ground ?? []) L.push(`  - ${quoted(g.said)}${named(g)}`); /* what it rests on of the first thing laid: said unasked, with its place */ for (const t of [...(a.overridden ?? []), ...(a.setAside ?? [])]) L.push(`  ≠ ${quoted(t)}`); if (x.standing === "undermined") L.push(`  ≠ ${(x.toldAgainst ?? []).join(", ")}`.trimEnd()); }
     else if (x.act === "statement" && x.asserted) { if (x.recalled) L.push(quoted(x.text)); else if (x.cannot?.length || x.broke?.length) { for (const set of x.cannot ?? []) L.push(`≠ ${set.map(quoted).join(" ")}`); /* ✗: told as done, against what was told must be; the demand first, then the telling. A wrong, not a contradiction (≠) */ for (const b of x.broke ?? []) L.push(`✗ ${quoted(b.demand)} ${b.by.map(quoted).join(" ")}`); } else if (!asked && !D.length && !(more && x.own?.meant?.taken !== undefined)) say(x.own?.text ?? (x.toHer ? "∅" : "✓")); }
     else { say(x.own?.text ?? (x.unanswered?.clash?.length ? null : "∅")); for (const set of [x.unanswered?.clash ?? []]) if (set.length) L.push(`≠ ${set.map(quoted).join(" ")}`); if (x.unanswered?.stopped) L.push(...stood(x.unanswered.stopped)); }
-    if (D.length) L.push(`${sign(D[0])} ${D.map(cited).join("; ")}`); }
+    if (D.length) L.push(`${sign(D[0])} ${D.map(cited).join("; ")}`); else if (s.unheld) L.push("⚖ ?"); } // ⚖ ?: it could not be held against what she holds (not read here yet): said, never passed over
   if (!r.said.length) L.push("∅");
   return L.join("\n");
 }

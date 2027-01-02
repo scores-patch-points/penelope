@@ -102,3 +102,10 @@ test("the same thing under another doing, or without what the ban only sets besi
 test("a language spoken here before is learnt again ahead when the reader changes, after what is waited for now; one never spoken is not", can, () => {
   const e = (language, reader) => ({ kind: "penelope.to_learn", body: { language, reader } }); assert.deepEqual(spokenHere([e("spa", "old"), e("fra", "old"), e("deu", "new"), e("spa", "new"), { kind: "act", body: {} }], "new"), ["deu", "spa", "fra"]); assert.deepEqual(spokenHere([], "new"), []);
 });
+test("a saying heard before any demand can be recognised is written down as not held against them, once; it is looked at when the whole log is gone over again, and what is heard after is not marked", can, () => {
+  const { h, read, tell } = world(), un = () => P.entries(h).filter((e) => e.kind === "demands_unread"), c = tell("ada", held("worker", "slavery"), "affirm"), first = notice(h, PEOPLE);
+  assert.equal(un().length, 1); assert.equal(un()[0].body.gap, "declaration_not_read_here"); assert.equal(un()[0].body.observation, c.body.observation); assert.equal(first.unheld.length, 1); assert.equal(crossings(h).length, 0);
+  assert.equal(notice(h, PEOPLE).unheld, undefined); assert.equal(un().length, 1); // once
+  read(); notice(h, PEOPLE); assert.equal(crossings(h).length, 1); assert.equal(crossings(h)[0].body.clause, c.id); // read now: the earlier saying is held against it
+  tell("bo", held("child", "servitude"), "affirm"); notice(h, PEOPLE); assert.equal(un().length, 1); assert.equal(crossings(h).length, 2);
+});

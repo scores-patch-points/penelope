@@ -63,3 +63,9 @@ test("something said of nothing, no greeting and no call: she says she did not m
   assert.equal(moveOf(x("Gorp trods you.", ["to_you"]), W).gap, "no_word_for_move"); assert.equal(moveOf(x("Gorp of murl", ["nothing_predicated"]), { hears: null, says: {} }).gap, "no_word_for_move"); });
 test("FALSIFIER: a greeting is not given back while it is not known where it leads", async () => { const { moveOf } = await import("./meant.mjs"), W = { hears: { is: "greeting", words: "Gorp" }, says: {} }, x = { act: "statement", text: "Gorp!", toHer: ["defined_greeting"] };
   assert.equal(moveOf({ ...x, walked: false }, W).gap, "not_known_where_it_leads"); assert.equal(moveOf({ ...x, walked: true }, W).text, "Gorp!"); });
+test("a saying that could not be held against what she holds says so after its own line, by a sign and no typed sentence", () => {
+  const told = { act: "statement", asserted: true, text: "Ye-jin was subjected to torture in a cell.", own: { text: "Mi woto." } };
+  assert.equal(words({ said: [{ ...told, unheld: { gap: "declaration_not_read_here" } }] }), "Mi woto.\n⚖ ?"); assert.equal(words({ said: [told] }), "Mi woto.");
+  assert.equal(words({ said: [{ ...told, unheld: { gap: "declaration_not_read_here" }, demands: [{ told: "as so", words: "No one shall be held in slavery or servitude", article: 4 }] }] }), "≠ «No one shall be held in slavery or servitude» (§ 4)"); // a demand she did recognise is said, and no sign of not having looked
+});
+
