@@ -10,7 +10,7 @@
 //     heldDemands()                -> the demands, all of them, always
 //     readDemands(entries)         -> { by: Map(demand id -> [{ made, polarity, from }]), unread: [demand id] }     unread: held, but she cannot yet recognise what crosses it
 //     touches(meaning, polarity, R)-> [{ demand, how: "crosses" | "bears_out", near: [what was missing] }]     by one doing and what it is done with, the denial the other way round
-//     notice(h)                    -> (and demands_unread, SIG·Ground, for a saying heard while no demand could be recognised: it was not held against them, and her reply says so) writes demand_crossed (EVA·Figure) for each clause on the log that crosses a demand: who told it, and whether as so, as allowed, or asked to be done; and demand_asked
+//     notice(h)                    -> (and demands_unread, SIG·Ground, for a telling, an order or a question after the means of a doing, heard while no demand could be recognised: it was not held against them, and her reply says so) writes demand_crossed (EVA·Figure) for each clause on the log that crosses a demand: who told it, and whether as so, as allowed, or asked to be done; and demand_asked
 //                                     for a question a demand bears on, either way: what she holds is then hers to say
 //     sortsWanted(h, only)         -> the nouns whose sort is to be asked of the reader first; hearLanguages(h, dir, languages) has the Declaration learnt in a language not spoken before
 //     mayI(h, doing)               -> { may, crosses, near, unread }     may is null where she cannot tell; unread: the demands this could not be held against. Asked of something she would do, before it is done
@@ -272,7 +272,11 @@ export function notice(h, { only = null, sorts = {}, natures = {}, doings = {} }
   // her reply carries it (said.mjs, words.mjs) and does not pass for a saying that was looked at. Found on a first start: two told wrongs were answered as if nothing stood against them.
   // NOT YET DONE: once the demands are learnt, what was heard before is looked at again only by a notice() over the whole log (`only` left out), not by the next saying's step.
   const unheld = [], readings = new Map(), of = (l) => readings.get(l) ?? readings.set(l, readWith(all, l)).get(l), marked = new Set(all.filter((e) => e.kind === "demands_unread").map((e) => e.body.observation)), touched = new Set([...all.filter((e) => KS.includes(e.kind)), ...wrote].map((e) => e.body.observation));
-  for (const e of worded(all)) { if (e.kind !== "clause" || !e.body.meaning?.nodes || (only && !only.has(e.body.observation)) || e.body.observation === R.observation || marked.has(e.body.observation) || touched.has(e.body.observation)) continue;
+  // ONLY WHERE A WRONG COULD PASS: what is told (as so, as allowed, as wished), what is asked to be done, and a question that asks for the means of a doing. A question that only asks what is so ("What day is it?")
+  // tells of no doing and asks for none: unread, it would at most have had a demand shown beside its answer, so it carries no mark (2027-01-01: a date asked in French on a fresh log was answered with the sign).
+  const W = worded(all), same = (e) => W.filter((x) => x.kind === "clause" && x.body.observation === e.body.observation);
+  for (const e of W) { if (e.kind !== "clause" || !e.body.meaning?.nodes || (only && !only.has(e.body.observation)) || e.body.observation === R.observation || marked.has(e.body.observation) || touched.has(e.body.observation)) continue;
+    if ((e.body.act ?? "statement") === "question" && aimOf(e, same(e))?.part !== "means") continue;
     const language = e.body.language ?? "eng", L = of(language); if (L.by.size || L.words.does.size || L.core?.clauses.length) continue; marked.add(e.body.observation); declare(h);
     unheld.push(P.weave(h, { cell: KINDS.demands_unread, kind: "demands_unread", addr: `demands_unread:${e.body.observation}`, of: [e.body.observation], body: { observation: e.body.observation, source: e.body.source ?? null, language, gap: L.gap ?? "no_demand_can_be_recognised_here" } })); }
   return { wrote, ...(unheld.length ? { unheld } : {}), ...(R.gap && !wrote.length ? { gap: R.gap } : {}) };

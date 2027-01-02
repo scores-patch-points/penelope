@@ -109,3 +109,9 @@ test("a saying heard before any demand can be recognised is written down as not 
   read(); notice(h, PEOPLE); assert.equal(crossings(h).length, 1); assert.equal(crossings(h)[0].body.clause, c.id); // read now: the earlier saying is held against it
   tell("bo", held("child", "servitude"), "affirm"); notice(h, PEOPLE); assert.equal(un().length, 1); assert.equal(crossings(h).length, 2);
 });
+test("a question that only asks what is so carries no such mark, in any language; an order heard then does", can, () => {
+  const { h, tell } = world(), un = () => P.entries(h).filter((e) => e.kind === "demands_unread"), day = { nodes: [n("v", "be", "AUX"), n("s", "day", "NOUN"), n("w", "what", "DET")], markers: [], arcs: [arc(null, "v", "root"), arc("v", "s", "nsubj"), arc("s", "w", "det")] };
+  tell("ada", day, "affirm", { act: "question", asserted: false }); tell("ada", day, "affirm", { act: "question", asserted: false, language: "fra" }); assert.equal(notice(h, PEOPLE).unheld, undefined); assert.equal(un().length, 0);
+  const o = tell("ada", held("child", "servitude"), "affirm", { act: "request", asserted: false }); notice(h, PEOPLE); assert.equal(un().length, 1); assert.equal(un()[0].body.observation, o.body.observation);
+});
+
