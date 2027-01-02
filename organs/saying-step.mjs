@@ -153,7 +153,7 @@ export async function fold({ dir, stage, saying }) {
   if (stage === "before") {
     if (S.befores.length) return; declare(h);
     const records = blob(h, S.whole.body.records, "the records of the saying"), follows = observationsWith(S.all, S.s).at(-1)?.id ?? null; // the saying this one comes after: the last of this talk, the asker's or, between others, whoever spoke
-    records.forEach((r, n) => { const b = believeIntent(signsOf(r, { follows })), read = S.reads[n]; if (!read) throw new Error(`the reader's read of sentence ${n} alone is not on the log`);
+    records.forEach((r, n) => { const t = taking(r), b = believeIntent(signsOf(t ? { ...r, meaning: t.meaning } : r, { follows })) /* what it is for is judged of the reading she takes up ("wut is a castle", taken for "what is a castle", asks): judged of what was typed it told */, read = S.reads[n]; if (!read) throw new Error(`the reader's read of sentence ${n} alone is not on the log`);
       P.weave(h, { cell: KINDS["penelope.before"], kind: "penelope.before", addr: `before:${saying}:${n}`, of: [read.id], body: { saying, read: read.id, n, act: ACT[b.intent] ?? "statement", intent: b, text: r.surface.text, taken: blob(h, read.body.records, `the records of sentence ${n}`).map(taking) } }); });
     return;
   }
