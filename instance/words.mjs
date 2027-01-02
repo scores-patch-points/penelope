@@ -34,7 +34,7 @@ export function words(r) {
       for (const d of a.dictionary ?? []) L.push(`  - ${d.from} → ${d.to}: ${quoted(d.gloss)} (Wiktionary)`); for (const g of a.ground ?? []) L.push(`  - ${quoted(g.said)}${named(g)}`); /* what it rests on of the first thing laid: said unasked, with its place */ for (const t of [...(a.overridden ?? []), ...(a.setAside ?? [])]) L.push(`  ≠ ${quoted(t)}`); if (x.standing === "undermined") L.push(`  ≠ ${(x.toldAgainst ?? []).join(", ")}`.trimEnd()); }
     else if (x.act === "statement" && x.asserted) { if (x.recalled) L.push(quoted(x.text)); else if (x.cannot?.length || x.broke?.length) { for (const set of x.cannot ?? []) L.push(`≠ ${set.map(quoted).join(" ")}`); /* ✗: told as done, against what was told must be; the demand first, then the telling. A wrong, not a contradiction (≠) */ for (const b of x.broke ?? []) L.push(`✗ ${quoted(b.demand)} ${b.by.map(quoted).join(" ")}`); } else if (!asked && !D.length && !(more && x.own?.meant?.taken !== undefined)) say(x.own?.text ?? (x.toHer ? "∅" : "✓")); }
     else { say(x.own?.text ?? (x.unanswered?.clash?.length ? null : "∅")); for (const set of [x.unanswered?.clash ?? []]) if (set.length) L.push(`≠ ${set.map(quoted).join(" ")}`); if (x.unanswered?.stopped) L.push(...stood(x.unanswered.stopped)); }
-    if (D.length) L.push(`${sign(D[0])} ${D.map(cited).join("; ")}`); else if (s.unheld) L.push("⚖ ?"); } // ⚖ ?: it could not be held against what she holds (not read here yet): said, never passed over
+    if (D.length) L.push(`${sign(D[0])} ${D.map(cited).join("; ")}`); else if (s.unheld) say("⚖ ?"); } // ⚖ ?: it could not be held against what she holds (not read here yet): said once in a reply, never passed over
   if (!r.said.length) L.push("∅");
   return L.join("\n");
 }

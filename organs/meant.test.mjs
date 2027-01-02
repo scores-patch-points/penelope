@@ -68,4 +68,8 @@ test("a saying that could not be held against what she holds says so after its o
   assert.equal(words({ said: [{ ...told, unheld: { gap: "declaration_not_read_here" } }] }), "Mi woto.\n⚖ ?"); assert.equal(words({ said: [told] }), "Mi woto.");
   assert.equal(words({ said: [{ ...told, unheld: { gap: "declaration_not_read_here" }, demands: [{ told: "as so", words: "No one shall be held in slavery or servitude", article: 4 }] }] }), "≠ «No one shall be held in slavery or servitude» (§ 4)"); // a demand she did recognise is said, and no sign of not having looked
 });
+test("a saying of many sentences that could not be held against what she holds carries the sign once, not once a sentence", () => {
+  const one = (text) => ({ act: "statement", asserted: true, text, own: { text: "Mi woto." }, unheld: { gap: "declaration_not_read_here" } });
+  assert.equal(words({ said: [one("a."), one("b."), one("c.")] }), "Mi woto.\n⚖ ?");
+});
 
