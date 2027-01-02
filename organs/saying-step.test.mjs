@@ -89,6 +89,22 @@ test("what was told is said for an answer only where it says what was asked: ano
   assert.equal(go(told, L("Mia", "city", [["whi", "DET", 4, "det", "PronType=Int"]])).text, "Mia woto pru Leo", "what is asked for is not looked for");
 });
 
+test("the conclusion is said as the question said it: the article and the gender the asker gave, where the telling gave another or none", needs, () => {
+  // made-up words again. "Every dax is fep", "Lun is a dax"; asked "Lun is una fep?" with the article and a gender no telling showed
+  const R_ = (rows) => ({ language: "spa", meaning: { nodes: [] }, surface: { text: `${rows.map((r) => r[0]).join(" ")}.`, lines: rows.map(([w, l, u, f, h, d], i) => [i + 1, w, l, u, "_", f, h, d, "_", "_"].join("\t")) } });
+  const cop = ["bi", "bi", "AUX", "VerbForm=Fin", 0, "cop"], at = (r, h) => [...r.slice(0, 4), h, r[5]], src = fs.readFileSync(path.join(HERE, "say-eot.mjs"), "utf8"); assert.ok(src.includes("said_as_asked"));
+  const rule = R_([["tot", "tot", "DET", "PronType=Tot", 2, "det"], ["dax", "dax", "NOUN", "_", 4, "nsubj"], at(cop, 4), ["fep", "fep", "ADJ", "Gender=Masc", 0, "root"]]), fact = R_([["Lun", "Lun", "PROPN", "_", 4, "nsubj"], at(cop, 4), ["un", "un", "DET", "Gender=Masc", 4, "det"], ["dax", "dax", "NOUN", "_", 0, "root"]]);
+  const asked = R_([["Lun", "Lun", "PROPN", "_", 4, "nsubj"], at(cop, 4), ["una", "un", "DET", "Gender=Fem", 4, "det"], ["fep", "fep", "NOUN", "Gender=Fem", 0, "root"]]);
+  const dir = tmp(), I = P.open("khora", { dir, writer: "elinor" }), R = P.open("khora", { dir, writer: "panini" }); kind(I, "instance.saying", "INS·Figure"); for (const k of ["panini.record", "panini.words"]) kind(R, k, "INS·Figure");
+  const saying = P.weave(I, { cell: "INS·Figure", kind: "instance.saying", addr: "saying:0", body: { source: "asker:test", text: "x", language: "spa" } }).id; let out = null;
+  for (let i = 0; i < 9 && !out?.gaps; i++) { out = alone(`import { pharos as P } from "./outside.mjs"; import * as SAY from "./say-eot.mjs"; const h = P.open("khora", { dir: ${JSON.stringify(dir)}, writer: "penelope" }); SAY.askBy({ P, h, saying: ${JSON.stringify(saying)} }); let out;
+      try { out = await SAY.concludeOf({ premises: ${JSON.stringify([rule, fact])}, asked: ${JSON.stringify(asked)}, language: "spa", W: { code: "spa" } }); } catch (e) { if (!e.pending) throw e; out = { pending: true }; } console.log(JSON.stringify(out));`);
+    const all = P.entries(P.open("khora", { dir, writer: "look" })), done = new Set(all.map((e) => e.body?.ask));
+    for (const e of all.filter((x) => x.kind.startsWith("penelope.to_") && !done.has(x.id))) { const [k, body] = e.kind === "penelope.to_record" ? ["panini.record", { record: { meaning: {}, surface: { text: "", lines: e.body.doc.lines } } }] : ["panini.words", { text: e.body.record.surface.lines.map((l) => l.split("\t")[1]).join(" "), gaps: [] }]; P.weave(R, { cell: "INS·Figure", kind: k, addr: `answer:${e.id}`, of: [e.id], body: { ask: e.id, ...body } }); } }
+  fs.rmSync(dir, { recursive: true, force: true }); const rows = out.record.surface.lines.map((l) => l.split("\t")), pred = rows.find((r) => r[6] === "0"), det = rows.find((r) => r[7] === "det");
+  assert.ok(out.gaps.some((g) => g.gap === "said_as_asked"), JSON.stringify(out.gaps)); assert.deepEqual([pred[3], pred[5], det?.[2], det?.[5]], ["NOUN", "Gender=Fem", "un", "Gender=Fem"]);
+});
+
 test("earlier: which earlier talk of the same person this one is taken for stands on the log as her entry, with the talks janus may ask; nobody named, none; a second fold adds nothing", needs, () => {
   const dir = tmp(), I = P.open("khora", { dir, writer: "elinor" }), R = P.open("khora", { dir, writer: "panini" }), K = P.open("khora", { dir, writer: "khora" }), J = P.open("khora", { dir, writer: "janus" });
   kind(I, "instance.saying", "INS·Figure"); kind(R, "panini.sentence_read", "INS·Figure"); kind(R, "panini.saying_read", "INS·Figure"); kind(K, "observation", "INS·Figure"); kind(J, "clause", "SEG·Figure"); kind(J, "janus.worded", "SIG·Figure");
